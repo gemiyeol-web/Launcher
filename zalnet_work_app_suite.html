@@ -2047,7 +2047,7 @@
        ========================================================================= */
     function updateHeaderViewControls() {
       const isAppView = activeViewId !== 'dashboard' && activeViewId !== 'settings';
-      const hasRunning = openTabOrder.length > 0;
+      const hasMultipleRunning = openTabOrder.length >= 2;
       const reloadBtn = document.getElementById('btn-reload-current-app');
       const closeBtn = document.getElementById('btn-close-current-app');
       const closeAllBtn = document.getElementById('btn-close-all-apps');
@@ -2063,8 +2063,8 @@
         closeBtn.classList.toggle('flex', isAppView);
       }
       if (closeAllBtn) {
-        closeAllBtn.classList.toggle('hidden', !hasRunning);
-        closeAllBtn.classList.toggle('flex', hasRunning);
+        closeAllBtn.classList.toggle('hidden', !hasMultipleRunning);
+        closeAllBtn.classList.toggle('flex', hasMultipleRunning);
       }
       if (headerCountEl) {
         headerCountEl.innerText = openTabOrder.length;
