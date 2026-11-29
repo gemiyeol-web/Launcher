@@ -4,11 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZALNET WORK APP SUITE</title>
+  <!-- Tailwind CSS CDN 로드 -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
+    /* Tailwind 디자인 토큰 및 CSS 변수 매핑 */
     tailwind.config = {
       theme: {
         extend: {
@@ -33,42 +36,61 @@
     };
   </script>
   <style>
+    /* 라이트 모드 기본 테마 변수 */
     :root {
-      --bg-canvas: #f7f7f5;
+      --bg-canvas: #f5f5f3;
       --bg-surface: #ffffff;
-      --bg-subtle: #efefec;
-      --border-line: #d6d6d2;
-      --border-light: #e6e6e2;
+      --bg-surface-hover: #fcfcfb;
+      --bg-subtle: #eeeeea;
+      --border-line: #dadad5;
+      --border-light: #e8e8e3;
       --text-ink: #141414;
-      --text-sec: #686864;
-      --text-muted: #969692;
+      --text-sec: #646460;
+      --text-muted: #92928d;
       --bg-artblue: #ebf2fe;
       --btn-solid-bg: #141414;
       --btn-solid-fg: #ffffff;
-      --btn-solid-hover: #333333;
-      --icon-box-bg: #f5f5f2;
+      --btn-solid-hover: #2e2e2c;
+      --card-shadow-hover: 0 10px 24px -12px rgba(20, 20, 20, 0.14), 0 2px 6px -2px rgba(20, 20, 20, 0.06);
+      --badge-run-bg: rgba(16, 185, 129, 0.1);
+      --badge-run-fg: #047857;
+      --badge-run-border: rgba(16, 185, 129, 0.38);
+      --badge-upd-bg: rgba(245, 158, 11, 0.1);
+      --badge-upd-fg: #b45309;
+      --badge-upd-border: rgba(245, 158, 11, 0.42);
     }
 
+    /* 다크 모드 3단 명도 계층 (캔버스 -> 기본 카드 -> 호버 카드) */
     html.theme-dark {
-      --bg-canvas: #141413;
-      --bg-surface: #1e1e1c;
-      --bg-subtle: #282825;
-      --border-line: #3a3a36;
-      --border-light: #2c2c29;
-      --text-ink: #f3f3f0;
-      --text-sec: #a6a6a0;
-      --text-muted: #767670;
-      --bg-artblue: #17253f;
-      --btn-solid-bg: #f3f3f0;
-      --btn-solid-fg: #141414;
-      --btn-solid-hover: #dcdcd8;
-      --icon-box-bg: #262623;
+      --bg-canvas: #0d0e10;
+      --bg-surface: #141518;
+      --bg-surface-hover: #1a1c20;
+      --bg-subtle: #202227;
+      --border-line: #2a2d33;
+      --border-light: #212329;
+      --text-ink: #f3f4f6;
+      --text-sec: #9ca0a8;
+      --text-muted: #686d76;
+      --bg-artblue: #14223b;
+      --btn-solid-bg: #f3f4f6;
+      --btn-solid-fg: #101114;
+      --btn-solid-hover: #dcdde1;
+      --card-shadow-hover: 0 14px 28px -12px rgba(0, 0, 0, 0.65);
+      --badge-run-bg: rgba(16, 185, 129, 0.12);
+      --badge-run-fg: #34d399;
+      --badge-run-border: rgba(52, 211, 153, 0.35);
+      --badge-upd-bg: rgba(245, 158, 11, 0.12);
+      --badge-upd-fg: #fbbf24;
+      --badge-upd-border: rgba(251, 191, 36, 0.38);
     }
 
     * { box-sizing: border-box; }
+
+    /* 집중 전체화면 모드 토글 */
     body.focus-fullscreen #top-header { display: none !important; }
     body.focus-fullscreen #exit-fullscreen-pill { display: flex !important; }
 
+    /* 고대비 솔리드 버튼 */
     .btn-solid {
       background-color: var(--btn-solid-bg);
       color: var(--btn-solid-fg);
@@ -79,6 +101,113 @@
       border-color: var(--btn-solid-hover);
     }
 
+    /* 여백형 앱 카드 + 마우스 호버 시그니처 하이라이트 */
+    .app-card {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: 6px;
+      transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+    }
+
+    .app-card:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--card-border-hover, var(--border-line));
+      box-shadow: var(--card-shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .app-card.is-running {
+      border-color: var(--card-border-running, var(--text-ink));
+    }
+
+    /* 상단 2px 시그니처 컬러 하이라이트 라인 */
+    .app-card .card-top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--card-accent);
+      transform: scaleX(0);
+      transform-origin: left center;
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .app-card.is-running .card-top-bar {
+      transform: scaleX(0.32);
+      opacity: 0.72;
+    }
+
+    .app-card:hover .card-top-bar {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    /* 호버 시 좌상단에서 은은하게 퍼지는 컬러 글로우 */
+    .app-card .card-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(360px circle at 18% 0%, var(--card-glow-color), transparent 68%);
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-card:hover .card-glow {
+      opacity: 1;
+    }
+
+    .app-card > .card-layer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 앱 컬러 스퀘어클 아이콘 */
+    .app-icon-squircle {
+      background: var(--card-icon-bg);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 3px 8px -2px var(--card-icon-shadow);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+
+    .app-card:hover .app-icon-squircle {
+      transform: scale(1.05);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 14px -3px var(--card-icon-shadow);
+    }
+
+    /* 아웃라인 틴트 상태 배지 */
+    .badge-running {
+      background-color: var(--badge-run-bg);
+      color: var(--badge-run-fg);
+      border: 1px solid var(--badge-run-border);
+    }
+
+    .badge-update {
+      background-color: var(--badge-upd-bg);
+      color: var(--badge-upd-fg);
+      border: 1px solid var(--badge-upd-border);
+    }
+
+    /* 카드 하단 OPEN 버튼 */
+    .btn-open-card {
+      background-color: var(--bg-surface);
+      color: var(--text-ink);
+      border-color: var(--border-line);
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .app-card:hover .btn-open-card {
+      border-color: var(--card-border-hover, var(--border-line));
+    }
+    .btn-open-card:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    /* 멀티 워크스페이스 iframe 레이어 */
     .app-frame {
       position: absolute;
       inset: 0;
@@ -98,15 +227,16 @@
       z-index: 5;
     }
 
+    /* 커스텀 스크롤바 */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: var(--bg-canvas); }
-    ::-webkit-scrollbar-thumb { background: var(--border-line); }
+    ::-webkit-scrollbar-thumb { background: var(--border-line); border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
   </style>
 </head>
 <body class="bg-canvas text-ink font-sans h-screen flex flex-col overflow-hidden select-none">
 
-  <!-- 상단 헤더 바 (ArtCraft Suite 스타일) -->
+  <!-- 상단 헤더 바 -->
   <header id="top-header" class="h-12 bg-surface border-b border-line flex items-center justify-between px-4 shrink-0 z-30">
     <div class="flex items-center gap-3 min-w-0 flex-1">
       <button type="button" onclick="showDashboard()" title="런처 홈으로 이동 (Ctrl+0)" class="font-black text-[15px] tracking-[0.08em] text-ink flex items-center gap-2 hover:opacity-75 transition-opacity shrink-0">
@@ -114,31 +244,31 @@
       </button>
       <div class="w-px h-4 bg-line shrink-0"></div>
       <span class="font-mono text-[11px] text-inksec tracking-[0.06em] hidden xl:inline shrink-0">WORK APP SUITE</span>
-      <span id="sandbox-header-badge" class="hidden font-mono text-[10px] font-bold px-2 py-0.5 bg-amber-500/20 text-amber-600 border border-amber-500/40 shrink-0">SANDBOX MODE</span>
+      <span id="sandbox-header-badge" class="hidden font-mono text-[10px] font-bold px-2 py-0.5 bg-amber-500/20 text-amber-600 border border-amber-500/40 rounded shrink-0">SANDBOX MODE</span>
 
-      <!-- 실행 및 등록 앱 빠른 전환 탭 -->
-      <nav id="quick-tabs" class="flex items-center gap-1 ml-1 overflow-x-auto max-w-[58vw]"></nav>
+      <!-- 실행 중인 앱 빠른 전환 탭 -->
+      <nav id="quick-tabs" class="flex items-center gap-1 ml-1 overflow-x-auto max-w-[56vw]"></nav>
     </div>
 
     <!-- 우측 유틸리티 액션 버튼 -->
     <div class="flex items-center gap-1.5 shrink-0">
-      <button type="button" id="btn-reload-current-app" onclick="openOrSwitchApp(activeViewId, true)" title="현재 앱의 최신 GitHub 코드 즉시 새로고침" class="hidden h-[30px] px-2.5 bg-surface border border-line text-ink text-xs font-medium hover:bg-subtle transition-colors items-center gap-1 rounded-none">
+      <button type="button" id="btn-reload-current-app" onclick="openOrSwitchApp(activeViewId, true)" title="현재 앱의 최신 GitHub 코드 즉시 새로고침" class="hidden h-[30px] px-2.5 bg-surface border border-line text-ink text-xs font-medium hover:bg-subtle transition-colors items-center gap-1 rounded">
         <span>↻</span>
         <span class="hidden sm:inline">새로고침</span>
       </button>
-      <button type="button" id="btn-close-current-app" onclick="closeRunningApp(activeViewId)" title="현재 실행 중인 프로그램 닫기" class="hidden h-[30px] px-2.5 bg-red-500/10 border border-red-400/50 text-red-600 text-xs font-medium hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors items-center gap-1 rounded-none">
+      <button type="button" id="btn-close-current-app" onclick="closeRunningApp(activeViewId)" title="현재 실행 중인 프로그램 닫기" class="hidden h-[30px] px-2.5 bg-red-500/10 border border-red-400/50 text-red-600 text-xs font-medium hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors items-center gap-1 rounded">
         <span>✕</span>
         <span>현재 앱 닫기</span>
       </button>
-      <button type="button" id="btn-close-all-apps" onclick="closeAllRunningApps()" title="실행 중인 모든 프로그램 일괄 닫기" class="hidden h-[30px] px-2.5 bg-surface border border-red-400/50 text-red-600 text-xs font-medium hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors items-center gap-1 rounded-none">
+      <button type="button" id="btn-close-all-apps" onclick="closeAllRunningApps()" title="실행 중인 모든 프로그램 일괄 닫기" class="hidden h-[30px] px-2.5 bg-surface border border-red-400/50 text-red-600 text-xs font-medium hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors items-center gap-1 rounded">
         <span>✕</span>
         <span>전체 닫기 (<span id="header-running-count">0</span>)</span>
       </button>
-      <button type="button" id="btn-nav-settings" onclick="showSettingsView()" title="런처 환경설정 (저장폴더·백업·프로그램 추가·트레이·자동실행)" class="h-[30px] px-2.5 bg-surface border border-line text-ink text-xs hover:bg-subtle transition-colors flex items-center gap-1.5 rounded-none">
+      <button type="button" id="btn-nav-settings" onclick="showSettingsView()" title="런처 환경설정 (저장폴더·백업·프로그램 추가·트레이·자동실행)" class="h-[30px] px-2.5 bg-surface border border-line text-ink text-xs hover:bg-subtle transition-colors flex items-center gap-1.5 rounded">
         <span>⚙️</span>
         <span class="hidden sm:inline">설정</span>
       </button>
-      <button type="button" onclick="toggleFocusFullscreen()" title="전체화면 집중 모드 (F11)" class="h-[30px] px-2.5 btn-solid border text-xs transition-colors flex items-center gap-1.5 rounded-none">
+      <button type="button" onclick="toggleFocusFullscreen()" title="전체화면 집중 모드 (F11)" class="h-[30px] px-2.5 btn-solid border text-xs transition-colors flex items-center gap-1.5 rounded">
         <span>⛶</span>
         <span class="hidden sm:inline">전체화면</span>
       </button>
@@ -148,32 +278,37 @@
   <!-- 메인 콘텐츠 영역 -->
   <main id="main-body" class="flex-1 relative overflow-hidden">
 
-    <!-- 1. 대시보드 (런처 그리드 화면) -->
+    <!-- 1. 대시보드 (여백형 런처 그리드 화면) -->
     <section id="dashboard-view" class="absolute inset-0 overflow-y-auto px-5 md:px-7 pt-5 pb-12 bg-canvas z-10 flex flex-col">
 
       <!-- 필터 및 검색 툴바 -->
       <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
         <div class="flex items-center gap-1.5">
-          <button type="button" id="tab-all" onclick="setFilter('all')" class="h-8 px-3.5 font-mono text-[11px] font-semibold border btn-solid tracking-[0.04em]">
+          <button type="button" id="tab-all" onclick="setFilter('all')" class="h-8 px-3.5 font-mono text-[11px] font-semibold border btn-solid tracking-[0.04em] rounded">
             ALL APPS (<span id="total-count">7</span>)
           </button>
-          <button type="button" id="tab-running" onclick="setFilter('running')" class="h-8 px-3.5 font-mono text-[11px] font-semibold border border-line bg-surface text-inksec hover:text-ink tracking-[0.04em]">
+          <button type="button" id="tab-running" onclick="setFilter('running')" class="h-8 px-3.5 font-mono text-[11px] font-semibold border border-line bg-surface text-inksec hover:text-ink tracking-[0.04em] rounded">
             RUNNING (<span id="running-count">0</span>)
           </button>
-          <button type="button" id="btn-sync-all" onclick="syncAllMetadataFromGitHub(true)" title="GitHub에서 모든 앱의 최신 버전 및 업데이트 일자 확인" class="w-8 h-8 rounded-full border border-line bg-surface hover:bg-subtle flex items-center justify-center text-sm transition-transform duration-300">
+          <button type="button" id="btn-sync-all" onclick="syncAllMetadataFromGitHub(true)" title="GitHub에서 모든 앱의 최신 버전 및 업데이트 일자 확인" class="w-8 h-8 border border-line bg-surface hover:bg-subtle flex items-center justify-center text-sm transition-transform duration-300 rounded">
             ↻
           </button>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="btn-update-all" onclick="updateAllAvailableApps()" class="hidden h-8 px-3.5 btn-solid border font-mono text-[11px] font-semibold tracking-[0.05em] transition-colors items-center gap-1.5 rounded">
+            <span>UPDATE ALL (<span id="update-all-count">0</span>)</span>
+          </button>
           <span class="font-mono text-[10px] text-inkmuted hidden sm:inline">SORT</span>
-          <select id="sort-select" onchange="renderDashboard()" class="h-8 px-2.5 border border-line bg-surface text-xs text-ink outline-none focus:border-ink">
+          <select id="sort-select" onchange="renderDashboard()" class="h-8 px-2.5 border border-line bg-surface text-xs text-ink outline-none focus:border-ink rounded">
             <option value="custom">기본 순서</option>
             <option value="name">이름순 (가나다/A-Z)</option>
           </select>
-          <input type="text" id="search-input" placeholder="Search apps..." oninput="renderDashboard()" class="h-8 px-2.5 border border-line bg-surface text-xs text-ink outline-none focus:border-ink w-36 sm:w-48" />
-          <button type="button" onclick="toggleViewMode('grid')" title="그리드 보기" class="h-8 w-8 border border-line bg-surface hover:bg-subtle flex items-center justify-center text-xs">⊞</button>
-          <button type="button" onclick="toggleViewMode('list')" title="리스트 보기" class="h-8 w-8 border border-line bg-surface hover:bg-subtle flex items-center justify-center text-xs">☰</button>
+          <input type="text" id="search-input" placeholder="Search apps..." oninput="renderDashboard()" class="h-8 px-2.5 border border-line bg-surface text-xs text-ink outline-none focus:border-ink w-36 sm:w-48 rounded" />
+          <div class="inline-flex">
+            <button type="button" id="btn-view-grid" onclick="toggleViewMode('grid')" title="그리드 보기" class="h-8 w-8 border border-line btn-solid flex items-center justify-center text-xs transition-colors rounded-l">⊞</button>
+            <button type="button" id="btn-view-list" onclick="toggleViewMode('list')" title="리스트 보기" class="h-8 w-8 border border-l-0 border-line bg-surface text-inksec hover:bg-subtle flex items-center justify-center text-xs transition-colors rounded-r">☰</button>
+          </div>
         </div>
       </div>
 
@@ -187,23 +322,23 @@
           </button>
         </div>
         <div class="flex items-center gap-2 max-w-full">
-          <span id="data-path-preview" class="truncate max-w-[300px] sm:max-w-[440px]">STORAGE: READY</span>
-          <button type="button" onclick="changeDataFolder()" class="px-1.5 py-0.5 bg-surface border border-line text-ink hover:bg-subtle text-[10px] shrink-0">경로 변경</button>
-          <button type="button" id="btn-reset-path" onclick="resetDataFolder()" class="hidden px-1.5 py-0.5 bg-surface border border-line text-inksec hover:bg-subtle text-[10px] shrink-0">기본경로</button>
+          <span id="data-path-preview" class="truncate max-w-[260px] sm:max-w-[440px]">STORAGE: READY</span>
+          <button type="button" onclick="changeDataFolder()" class="px-1.5 py-0.5 bg-surface border border-line text-ink hover:bg-subtle text-[10px] rounded shrink-0">경로 변경</button>
+          <button type="button" id="btn-reset-path" onclick="resetDataFolder()" class="hidden px-1.5 py-0.5 bg-surface border border-line text-inksec hover:bg-subtle text-[10px] rounded shrink-0">기본경로</button>
         </div>
       </div>
 
-      <!-- 앱 카드 그리드 -->
+      <!-- 여백형 앱 카드 그리드 -->
       <div id="apps-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-      <!-- 하단 상태 안내 배너 (최하단 배치) -->
-      <div id="status-banner" class="bg-artbluebg border border-artblue/30 px-3.5 py-2.5 flex items-center justify-between mt-8 text-[13px] gap-3">
+      <!-- 하단 상태 안내 배너 -->
+      <div id="status-banner" class="bg-artbluebg border border-artblue/30 px-3.5 py-2.5 flex items-center justify-between mt-8 text-[13px] gap-3 rounded-md flex-wrap sm:flex-nowrap">
         <div class="flex items-center gap-2.5 min-w-0">
-          <span class="bg-artblue text-white font-mono text-[10px] font-bold px-2 py-0.5 tracking-[0.05em] shrink-0">GITHUB SYNC</span>
+          <span class="bg-artblue text-white font-mono text-[10px] font-bold px-2 py-0.5 tracking-[0.05em] rounded shrink-0">GITHUB SYNC</span>
           <span id="banner-text" class="text-ink truncate">GitHub 저장소의 최신 버전이 자동 반영되며, 프로그램을 전환해도 작업 화면과 로컬 데이터가 그대로 유지됩니다.</span>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="openDataFolder()" class="btn-solid font-mono text-[11px] px-3 py-1.5 tracking-[0.04em] transition-colors">
+          <button type="button" onclick="openDataFolder()" class="btn-solid font-mono text-[11px] px-3 py-1.5 tracking-[0.04em] transition-colors rounded">
             OPEN DATA FOLDER
           </button>
           <button type="button" onclick="document.getElementById('status-banner').style.display='none'" class="text-inksec hover:text-ink px-1.5 text-sm">✕</button>
@@ -211,7 +346,7 @@
       </div>
     </section>
 
-    <!-- 2. ArtCraft 스타일 전용 환경설정 화면 (SETTINGS) -->
+    <!-- 2. 전용 환경설정 화면 (SETTINGS) -->
     <section id="settings-view" class="hidden absolute inset-0 overflow-y-auto px-5 md:px-7 pt-6 pb-14 bg-canvas z-20">
       <div class="max-w-5xl mx-auto flex flex-col gap-5">
         <div class="flex items-center justify-between border-b border-line pb-3">
@@ -219,25 +354,25 @@
             <div class="font-mono text-[10px] text-inkmuted tracking-[0.08em]">ZALNET LAUNCHER PREFERENCES</div>
             <h1 class="text-lg font-extrabold tracking-tight text-ink mt-0.5">런처 환경설정 (SETTINGS)</h1>
           </div>
-          <button type="button" onclick="showDashboard()" class="h-8 px-3.5 bg-surface border border-line text-xs font-medium hover:bg-subtle flex items-center gap-1.5">
+          <button type="button" onclick="showDashboard()" class="h-8 px-3.5 bg-surface border border-line text-xs font-medium hover:bg-subtle flex items-center gap-1.5 rounded">
             <span>←</span>
             <span>대시보드로 돌아가기</span>
           </button>
         </div>
 
-        <!-- 2단 카드 그리드 (ArtCraft 설정 UI 구조) -->
+        <!-- 2단 카드 그리드 -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
 
           <!-- 좌측 컬럼 -->
           <div class="flex flex-col gap-4">
 
-            <!-- 카드 1: UPDATES (업데이트 방식 및 알림) -->
-            <div class="bg-surface border border-line p-4 flex flex-col gap-3.5">
+            <!-- 카드 1: UPDATES -->
+            <div class="bg-surface border border-line p-4 flex flex-col gap-3.5 rounded-md">
               <div class="font-mono text-[10px] font-bold text-inkmuted tracking-[0.08em]">UPDATES</div>
 
               <div class="flex items-center justify-between gap-3">
                 <label for="setting-update-mode" class="text-[13px] font-medium text-ink">Check for updates (업데이트 방식)</label>
-                <select id="setting-update-mode" onchange="updateLauncherSetting('updateMode', this.value)" class="h-8 px-3 border border-line bg-surface text-xs text-ink font-medium outline-none focus:border-ink min-w-[165px]">
+                <select id="setting-update-mode" onchange="updateLauncherSetting('updateMode', this.value)" class="h-8 px-3 border border-line bg-surface text-xs text-ink font-medium outline-none focus:border-ink min-w-[165px] rounded">
                   <option value="auto">Automatically (자동)</option>
                   <option value="manual">Manually (수동)</option>
                 </select>
@@ -255,18 +390,18 @@
               <div class="border-t border-linelight pt-3 flex items-center justify-between gap-2">
                 <div>
                   <div class="text-xs font-medium text-ink">Launcher version</div>
-                  <div class="font-mono text-[11px] text-inkmuted mt-0.5">v2.2.0 (GitHub Cloud Sync)</div>
+                  <div class="font-mono text-[11px] text-inkmuted mt-0.5">v2.3.0 (Color Accent UI + Cloud Sync)</div>
                 </div>
-                <button type="button" onclick="syncAllMetadataFromGitHub(true)" class="h-8 px-3 bg-surface border border-line text-xs font-mono hover:bg-subtle">
+                <button type="button" onclick="syncAllMetadataFromGitHub(true)" class="h-8 px-3 bg-surface border border-line text-xs font-mono hover:bg-subtle rounded">
                   CHECK ALL NOW
                 </button>
               </div>
             </div>
 
-            <!-- 카드 2: APPEARANCE (화면 테마) -->
-            <div class="bg-surface border border-line p-4 flex flex-col gap-3">
+            <!-- 카드 2: APPEARANCE -->
+            <div class="bg-surface border border-line p-4 flex flex-col gap-3 rounded-md">
               <div class="font-mono text-[10px] font-bold text-inkmuted tracking-[0.08em]">APPEARANCE</div>
-              <div class="inline-flex border border-line self-start">
+              <div class="inline-flex border border-line self-start rounded overflow-hidden">
                 <button type="button" id="theme-btn-system" onclick="updateLauncherSetting('theme', 'system')" class="h-8 px-3.5 font-mono text-[11px] font-semibold tracking-[0.04em] border-r border-line transition-colors">
                   MATCH SYSTEM
                 </button>
@@ -280,8 +415,8 @@
               <p class="text-[11px] text-inksec">런처 프레임의 색상 테마를 설정합니다. (개별 업무 프로그램 화면은 원본 색상이 유지됩니다.)</p>
             </div>
 
-            <!-- 카드 3: SANDBOX / TEST MODE (샌드박스 모드) -->
-            <div class="bg-surface border border-line p-4 flex flex-col gap-2.5">
+            <!-- 카드 3: SANDBOX / TEST MODE -->
+            <div class="bg-surface border border-line p-4 flex flex-col gap-2.5 rounded-md">
               <div class="font-mono text-[10px] font-bold text-inkmuted tracking-[0.08em]">SANDBOX / TEST MODE</div>
               <label class="flex items-center gap-2.5 text-[13px] font-medium text-ink cursor-pointer">
                 <input type="checkbox" id="setting-sandbox-mode" onchange="updateLauncherSetting('sandboxMode', this.checked)" class="w-4 h-4 accent-ink" />
@@ -292,8 +427,8 @@
               </p>
             </div>
 
-            <!-- 카드 4: QUICK LINKS (업무 바로가기) -->
-            <div class="bg-surface border border-line p-4 flex flex-col gap-3">
+            <!-- 카드 4: QUICK LINKS -->
+            <div class="bg-surface border border-line p-4 flex flex-col gap-3 rounded-md">
               <div class="flex items-center justify-between">
                 <div class="font-mono text-[10px] font-bold text-inkmuted tracking-[0.08em]">QUICK WORK LINKS</div>
                 <button type="button" onclick="openQuickLinksEditor()" class="font-mono text-[10px] text-inksec hover:text-ink underline">링크 편집</button>
@@ -307,49 +442,49 @@
           <!-- 우측 컬럼 -->
           <div class="flex flex-col gap-4">
 
-            <!-- 카드 5: APPS & BACKUP MANAGEMENT (프로그램 추가·백업·저장폴더 빠른 실행) -->
-            <div class="bg-surface border border-line p-4 flex flex-col gap-3">
+            <!-- 카드 5: APPS & BACKUP MANAGEMENT -->
+            <div class="bg-surface border border-line p-4 flex flex-col gap-3 rounded-md">
               <div class="font-mono text-[10px] font-bold text-inkmuted tracking-[0.08em]">APPS &amp; BACKUP MANAGEMENT</div>
               <p class="text-xs text-inksec">새 GitHub HTML 프로그램을 등록하거나 전체 JSON 백업 및 로컬 저장 폴더를 관리합니다.</p>
               <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="openAddAppModal()" class="h-8 px-3.5 btn-solid border text-xs font-medium flex items-center gap-1.5">
+                <button type="button" onclick="openAddAppModal()" class="h-8 px-3.5 btn-solid border text-xs font-medium flex items-center gap-1.5 rounded">
                   <span>+</span>
                   <span>프로그램 추가</span>
                 </button>
-                <button type="button" onclick="openBackupModal()" class="h-8 px-3.5 bg-surface border border-line text-ink text-xs font-medium hover:bg-subtle flex items-center gap-1.5">
+                <button type="button" onclick="openBackupModal()" class="h-8 px-3.5 bg-surface border border-line text-ink text-xs font-medium hover:bg-subtle flex items-center gap-1.5 rounded">
                   <span>💾</span>
                   <span>백업관리</span>
                 </button>
-                <button type="button" onclick="openDataFolder()" class="h-8 px-3.5 bg-surface border border-line text-ink text-xs font-medium hover:bg-subtle flex items-center gap-1.5">
+                <button type="button" onclick="openDataFolder()" class="h-8 px-3.5 bg-surface border border-line text-ink text-xs font-medium hover:bg-subtle flex items-center gap-1.5 rounded">
                   <span>📁</span>
                   <span>저장폴더</span>
                 </button>
               </div>
             </div>
 
-            <!-- 카드 6: DATA STORAGE FOLDER (기본 저장 폴더) -->
-            <div class="bg-surface border border-line p-4 flex flex-col gap-3">
+            <!-- 카드 6: DATA STORAGE FOLDER -->
+            <div class="bg-surface border border-line p-4 flex flex-col gap-3 rounded-md">
               <div class="font-mono text-[10px] font-bold text-inkmuted tracking-[0.08em]">DATA STORAGE FOLDER</div>
               <div class="text-[13px] font-medium text-ink">Storage folder (데이터 JSON 저장 위치)</div>
-              <div id="settings-data-path" class="font-mono text-xs text-inksec bg-subtle border border-line px-3 py-2 break-all">
+              <div id="settings-data-path" class="font-mono text-xs text-inksec bg-subtle border border-line px-3 py-2 break-all rounded">
                 Loading...
               </div>
               <p class="text-[11px] text-inksec">모든 프로그램의 작업 데이터와 백업 스냅샷이 이 폴더에 저장됩니다.</p>
               <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="changeDataFolder()" class="h-8 px-3.5 bg-surface border border-line font-mono text-[11px] font-semibold hover:bg-subtle tracking-[0.04em]">
+                <button type="button" onclick="changeDataFolder()" class="h-8 px-3.5 bg-surface border border-line font-mono text-[11px] font-semibold hover:bg-subtle tracking-[0.04em] rounded">
                   BROWSE...
                 </button>
-                <button type="button" onclick="resetDataFolder()" class="h-8 px-3.5 bg-surface border border-line font-mono text-[11px] font-semibold hover:bg-subtle tracking-[0.04em]">
+                <button type="button" onclick="resetDataFolder()" class="h-8 px-3.5 bg-surface border border-line font-mono text-[11px] font-semibold hover:bg-subtle tracking-[0.04em] rounded">
                   USE DEFAULT
                 </button>
-                <button type="button" onclick="openDataFolder()" class="h-8 px-3.5 btn-solid border font-mono text-[11px] font-semibold tracking-[0.04em]">
+                <button type="button" onclick="openDataFolder()" class="h-8 px-3.5 btn-solid border font-mono text-[11px] font-semibold tracking-[0.04em] rounded">
                   OPEN FOLDER
                 </button>
               </div>
             </div>
 
-            <!-- 카드 7: RUNNING IN THE BACKGROUND (트레이 최소화 & 윈도우 자동 실행) -->
-            <div class="bg-surface border border-line p-4 flex flex-col gap-3.5">
+            <!-- 카드 7: RUNNING IN THE BACKGROUND -->
+            <div class="bg-surface border border-line p-4 flex flex-col gap-3.5 rounded-md">
               <div class="font-mono text-[10px] font-bold text-inkmuted tracking-[0.08em]">RUNNING IN THE BACKGROUND</div>
 
               <label class="flex items-start gap-2.5 text-[13px] text-ink cursor-pointer">
@@ -368,7 +503,7 @@
                 </div>
               </label>
 
-              <div id="native-status-note" class="font-mono text-[10px] text-inkmuted bg-canvas border border-linelight px-2.5 py-1.5">
+              <div id="native-status-note" class="font-mono text-[10px] text-inkmuted bg-canvas border border-linelight px-2.5 py-1.5 rounded">
                 ENV CHECKING...
               </div>
             </div>
@@ -383,54 +518,65 @@
   </main>
 
   <!-- 전체화면 해제 플로팅 버튼 -->
-  <button type="button" id="exit-fullscreen-pill" onclick="toggleFocusFullscreen(false)" class="hidden fixed top-2.5 right-3.5 z-[9999] bg-ink/90 text-surface border border-white/20 px-3 py-1.5 text-[11px] font-mono hover:opacity-90 backdrop-blur-sm items-center gap-1.5">
+  <button type="button" id="exit-fullscreen-pill" onclick="toggleFocusFullscreen(false)" class="hidden fixed top-2.5 right-3.5 z-[9999] bg-ink/90 text-surface border border-white/20 px-3 py-1.5 text-[11px] font-mono hover:opacity-90 backdrop-blur-sm items-center gap-1.5 rounded">
     <span>⛶ 전체화면 종료 (ESC)</span>
   </button>
 
   <!-- 알림 토스트 -->
-  <div id="toast-box" class="hidden fixed bottom-4 right-4 bg-ink text-surface px-4 py-2.5 text-xs font-mono z-[999] shadow-lg border border-white/10 max-w-md"></div>
+  <div id="toast-box" class="hidden fixed bottom-4 right-4 bg-ink text-surface px-4 py-2.5 text-xs font-mono z-[999] shadow-lg border border-white/10 max-w-md rounded"></div>
 
   <!-- 모달 1: 프로그램 정보 수정 및 신규 추가 -->
   <div id="edit-modal" class="hidden fixed inset-0 bg-black/45 items-center justify-center z-50 p-4">
-    <div class="bg-surface border border-ink w-full max-w-lg max-h-[88vh] flex flex-col shadow-xl">
+    <div class="bg-surface border border-ink w-full max-w-lg max-h-[88vh] flex flex-col shadow-xl rounded-md overflow-hidden">
       <div class="px-4 py-3.5 border-b border-line flex justify-between items-center font-bold text-sm">
         <span id="edit-modal-title">프로그램 정보 및 이름 변경</span>
-        <button type="button" onclick="closeModal('edit-modal')" class="h-7 w-7 border border-line bg-surface hover:bg-subtle flex items-center justify-center text-xs">✕</button>
+        <button type="button" onclick="closeModal('edit-modal')" class="h-7 w-7 border border-line bg-surface hover:bg-subtle flex items-center justify-center text-xs rounded">✕</button>
       </div>
       <div class="p-4 overflow-y-auto flex flex-col gap-3.5 text-[13px]">
         <input type="hidden" id="edit-app-id" />
+        <input type="hidden" id="edit-app-color" value="indigo" />
         <div class="flex flex-col gap-1">
           <label class="text-xs font-semibold text-inksec">GitHub HTML 주소 (일반 주소 또는 Raw 주소)</label>
           <div class="flex gap-1.5">
-            <input type="text" id="edit-app-url" placeholder="https://github.com/아이디/저장소/blob/main/파일.html" class="flex-1 h-8 px-2.5 border border-line bg-surface text-ink text-xs font-mono outline-none focus:border-ink" />
-            <button type="button" onclick="autoFillFromGitHubUrl()" class="h-8 px-2.5 bg-subtle border border-line text-xs font-medium hover:opacity-80 shrink-0">자동 인식</button>
+            <input type="text" id="edit-app-url" placeholder="https://github.com/아이디/저장소/blob/main/파일.html" class="flex-1 h-8 px-2.5 border border-line bg-surface text-ink text-xs font-mono outline-none focus:border-ink rounded" />
+            <button type="button" onclick="autoFillFromGitHubUrl()" class="h-8 px-2.5 bg-subtle border border-line text-xs font-medium hover:opacity-80 shrink-0 rounded">자동 인식</button>
           </div>
         </div>
-        <div class="flex flex-col gap-1">
-          <label class="text-xs font-semibold text-inksec">프로그램 표시 이름</label>
-          <input type="text" id="edit-app-name" placeholder="예: 마진 시뮬레이터" class="h-8 px-2.5 border border-line bg-surface text-ink text-xs outline-none focus:border-ink" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="sm:col-span-2 flex flex-col gap-1">
+            <label class="text-xs font-semibold text-inksec">프로그램 표시 이름</label>
+            <input type="text" id="edit-app-name" placeholder="예: 마진 시뮬레이터" class="h-8 px-2.5 border border-line bg-surface text-ink text-xs outline-none focus:border-ink rounded" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-semibold text-inksec">카테고리 태그</label>
+            <input type="text" id="edit-app-category" placeholder="예: FINANCE" maxlength="16" class="h-8 px-2.5 border border-line bg-surface text-ink text-xs font-mono uppercase outline-none focus:border-ink rounded" />
+          </div>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-semibold text-inksec">시그니처 컬러</label>
+          <div id="edit-app-color-picker" class="flex flex-wrap gap-2"></div>
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-xs font-semibold text-inksec">부제목 (역할 요약)</label>
-          <input type="text" id="edit-app-subtitle" placeholder="예: Margin & Cost Simulator" class="h-8 px-2.5 border border-line bg-surface text-ink text-xs outline-none focus:border-ink" />
+          <input type="text" id="edit-app-subtitle" placeholder="예: Margin & Cost Simulator" class="h-8 px-2.5 border border-line bg-surface text-ink text-xs outline-none focus:border-ink rounded" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-xs font-semibold text-inksec">상세 설명</label>
-          <input type="text" id="edit-app-desc" placeholder="프로그램에 대한 간단한 설명" class="h-8 px-2.5 border border-line bg-surface text-ink text-xs outline-none focus:border-ink" />
+          <input type="text" id="edit-app-desc" placeholder="프로그램에 대한 간단한 설명" class="h-8 px-2.5 border border-line bg-surface text-ink text-xs outline-none focus:border-ink rounded" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-xs font-semibold text-inksec">버전 태그 (AUTO 입력 시 GitHub 코드에서 자동 감지)</label>
-          <input type="text" id="edit-app-version" placeholder="AUTO" class="h-8 px-2.5 border border-line bg-surface text-ink text-xs font-mono outline-none focus:border-ink" />
+          <input type="text" id="edit-app-version" placeholder="AUTO" class="h-8 px-2.5 border border-line bg-surface text-ink text-xs font-mono outline-none focus:border-ink rounded" />
         </div>
       </div>
       <div class="px-4 py-3 border-t border-line bg-canvas flex justify-between items-center gap-2">
         <div class="flex gap-1.5">
-          <button type="button" id="btn-reload-source" onclick="reloadAppFromModal()" class="h-8 px-2.5 bg-surface border border-line text-xs hover:bg-subtle">🔄 최신 코드 재시작</button>
-          <button type="button" id="btn-delete-app" onclick="deleteAppFromModal()" class="h-8 px-2.5 bg-surface border border-red-400 text-red-600 text-xs hover:bg-red-500/10">삭제</button>
+          <button type="button" id="btn-reload-source" onclick="reloadAppFromModal()" class="h-8 px-2.5 bg-surface border border-line text-xs hover:bg-subtle rounded">🔄 최신 코드 재시작</button>
+          <button type="button" id="btn-delete-app" onclick="deleteAppFromModal()" class="h-8 px-2.5 bg-surface border border-red-400 text-red-600 text-xs hover:bg-red-500/10 rounded">삭제</button>
         </div>
         <div class="flex gap-1.5">
-          <button type="button" onclick="closeModal('edit-modal')" class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle">취소</button>
-          <button type="button" onclick="saveAppEdit()" class="h-8 px-3.5 btn-solid border text-xs font-medium">저장하기</button>
+          <button type="button" onclick="closeModal('edit-modal')" class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle rounded">취소</button>
+          <button type="button" onclick="saveAppEdit()" class="h-8 px-3.5 btn-solid border text-xs font-medium rounded">저장하기</button>
         </div>
       </div>
     </div>
@@ -438,27 +584,27 @@
 
   <!-- 모달 2: 백업 데이터 관리 및 저장 경로 설정 -->
   <div id="backup-modal" class="hidden fixed inset-0 bg-black/45 items-center justify-center z-50 p-4">
-    <div class="bg-surface border border-ink w-full max-w-xl max-h-[88vh] flex flex-col shadow-xl">
+    <div class="bg-surface border border-ink w-full max-w-xl max-h-[88vh] flex flex-col shadow-xl rounded-md overflow-hidden">
       <div class="px-4 py-3.5 border-b border-line flex justify-between items-center font-bold text-sm">
         <span>💾 백업 데이터 및 저장 폴더 관리</span>
-        <button type="button" onclick="closeModal('backup-modal')" class="h-7 w-7 border border-line bg-surface hover:bg-subtle flex items-center justify-center text-xs">✕</button>
+        <button type="button" onclick="closeModal('backup-modal')" class="h-7 w-7 border border-line bg-surface hover:bg-subtle flex items-center justify-center text-xs rounded">✕</button>
       </div>
       <div class="p-4 overflow-y-auto flex flex-col gap-3.5 text-[13px]">
-        <div class="bg-canvas border border-line p-3 flex flex-col gap-2">
+        <div class="bg-canvas border border-line p-3 flex flex-col gap-2 rounded">
           <div class="flex justify-between items-center">
             <span class="font-mono text-[10px] font-bold text-inksec tracking-[0.06em]">DATA STORAGE DIRECTORY</span>
             <div class="flex gap-1.5">
-              <button type="button" onclick="changeDataFolder()" class="h-6 px-2 btn-solid text-[11px]">폴더 선택</button>
-              <button type="button" onclick="resetDataFolder()" class="h-6 px-2 bg-surface border border-line text-ink text-[11px] hover:bg-subtle">기본값 복원</button>
+              <button type="button" onclick="changeDataFolder()" class="h-6 px-2 btn-solid text-[11px] rounded">폴더 선택</button>
+              <button type="button" onclick="resetDataFolder()" class="h-6 px-2 bg-surface border border-line text-ink text-[11px] hover:bg-subtle rounded">기본값 복원</button>
             </div>
           </div>
-          <div id="modal-data-path" class="font-mono text-[11px] text-ink break-all bg-surface border border-linelight px-2 py-1.5"></div>
+          <div id="modal-data-path" class="font-mono text-[11px] text-ink break-all bg-surface border border-linelight px-2 py-1.5 rounded"></div>
         </div>
 
         <div class="flex gap-2 flex-wrap">
-          <button type="button" onclick="createFullBackup()" class="h-8 px-3 btn-solid text-xs font-medium">+ 현재 전체 데이터 백업 생성</button>
-          <button type="button" onclick="exportBackupFile()" class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle">📤 JSON 파일로 내보내기</button>
-          <label class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle flex items-center cursor-pointer">
+          <button type="button" onclick="createFullBackup()" class="h-8 px-3 btn-solid text-xs font-medium rounded">+ 현재 전체 데이터 백업 생성</button>
+          <button type="button" onclick="exportBackupFile()" class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle rounded">📤 JSON 파일로 내보내기</button>
+          <label class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle flex items-center cursor-pointer rounded">
             <span>📥 백업 파일 불러오기</span>
             <input type="file" accept=".json" class="hidden" onchange="importBackupFile(event)" />
           </label>
@@ -475,115 +621,207 @@
         <div class="font-mono text-[10px] text-inkmuted tracking-[0.08em] pb-1.5 border-b border-linelight mt-2 flex justify-between items-center">
           <span>INDIVIDUAL APP DATA RESET (개별 데이터 초기화)</span>
         </div>
-        <div id="app-reset-list" class="border border-linelight divide-y divide-linelight"></div>
+        <div id="app-reset-list" class="border border-linelight divide-y divide-linelight rounded overflow-hidden"></div>
       </div>
       <div class="px-4 py-3 border-t border-line bg-canvas flex justify-end">
-        <button type="button" onclick="closeModal('backup-modal')" class="h-8 px-3.5 bg-surface border border-line text-xs hover:bg-subtle">닫기</button>
+        <button type="button" onclick="closeModal('backup-modal')" class="h-8 px-3.5 bg-surface border border-line text-xs hover:bg-subtle rounded">닫기</button>
       </div>
     </div>
   </div>
 
   <!-- 모달 3: 빠른 업무 링크 편집 -->
   <div id="links-modal" class="hidden fixed inset-0 bg-black/45 items-center justify-center z-50 p-4">
-    <div class="bg-surface border border-ink w-full max-w-lg max-h-[85vh] flex flex-col shadow-xl">
+    <div class="bg-surface border border-ink w-full max-w-lg max-h-[85vh] flex flex-col shadow-xl rounded-md overflow-hidden">
       <div class="px-4 py-3.5 border-b border-line flex justify-between items-center font-bold text-sm">
         <span>🔗 빠른 업무 바로가기 링크 편집</span>
-        <button type="button" onclick="closeModal('links-modal')" class="h-7 w-7 border border-line bg-surface hover:bg-subtle flex items-center justify-center text-xs">✕</button>
+        <button type="button" onclick="closeModal('links-modal')" class="h-7 w-7 border border-line bg-surface hover:bg-subtle flex items-center justify-center text-xs rounded">✕</button>
       </div>
       <div class="p-4 overflow-y-auto flex flex-col gap-3 text-xs">
         <div id="quick-links-editor-list" class="flex flex-col gap-2"></div>
-        <button type="button" onclick="addQuickLinkRow()" class="h-8 px-3 bg-subtle border border-line text-ink font-medium hover:opacity-80 self-start">
+        <button type="button" onclick="addQuickLinkRow()" class="h-8 px-3 bg-subtle border border-line text-ink font-medium hover:opacity-80 self-start rounded">
           + 바로가기 버튼 추가
         </button>
       </div>
       <div class="px-4 py-3 border-t border-line bg-canvas flex justify-end gap-1.5">
-        <button type="button" onclick="closeModal('links-modal')" class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle">취소</button>
-        <button type="button" onclick="saveQuickLinksEditor()" class="h-8 px-3.5 btn-solid text-xs font-medium">저장하기</button>
+        <button type="button" onclick="closeModal('links-modal')" class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle rounded">취소</button>
+        <button type="button" onclick="saveQuickLinksEditor()" class="h-8 px-3.5 btn-solid text-xs font-medium rounded">저장하기</button>
       </div>
     </div>
   </div>
 
-  <!-- 모달 4: 커스텀 확인 대화상자 -->
+  <!-- 모달 4: 커스텀 확인 대화상자 (alert/confirm 대체) -->
   <div id="confirm-modal" class="hidden fixed inset-0 bg-black/50 items-center justify-center z-[60] p-4">
-    <div class="bg-surface border border-ink w-full max-w-sm flex flex-col shadow-xl">
+    <div class="bg-surface border border-ink w-full max-w-sm flex flex-col shadow-xl rounded-md overflow-hidden">
       <div class="px-4 py-3 border-b border-line font-bold text-sm" id="confirm-title">확인</div>
       <div class="p-4 text-xs text-inksec leading-relaxed whitespace-pre-line" id="confirm-message"></div>
       <div class="px-4 py-2.5 border-t border-line bg-canvas flex justify-end gap-1.5">
-        <button type="button" id="confirm-cancel-btn" class="h-7 px-3 bg-surface border border-line text-xs hover:bg-subtle">취소</button>
-        <button type="button" id="confirm-ok-btn" class="h-7 px-3 btn-solid text-xs font-medium">확인</button>
+        <button type="button" id="confirm-cancel-btn" class="h-7 px-3 bg-surface border border-line text-xs hover:bg-subtle rounded">취소</button>
+        <button type="button" id="confirm-ok-btn" class="h-7 px-3 btn-solid text-xs font-medium rounded">확인</button>
       </div>
     </div>
   </div>
 
   <script>
+    /* =========================================================================
+       1. 앱별 시그니처 컬러 팔레트 및 기본 앱/설정 정의
+       ========================================================================= */
+    const APP_COLOR_PALETTE = {
+      coral: {
+        label: '코랄 오렌지',
+        swatch: '#f97316',
+        rgb: '249, 115, 22',
+        iconBg: 'linear-gradient(135deg, #fb923c 0%, #ea580c 100%)',
+        lightText: '#c2410c',
+        darkText: '#fb923c'
+      },
+      sky: {
+        label: '로켓 블루',
+        swatch: '#0ea5e9',
+        rgb: '14, 165, 233',
+        iconBg: 'linear-gradient(135deg, #38bdf8 0%, #0284c7 100%)',
+        lightText: '#0369a1',
+        darkText: '#38bdf8'
+      },
+      violet: {
+        label: '바이올렛',
+        swatch: '#8b5cf6',
+        rgb: '139, 92, 246',
+        iconBg: 'linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%)',
+        lightText: '#6d28d9',
+        darkText: '#a78bfa'
+      },
+      emerald: {
+        label: '에메랄드',
+        swatch: '#10b981',
+        rgb: '16, 185, 129',
+        iconBg: 'linear-gradient(135deg, #34d399 0%, #059669 100%)',
+        lightText: '#047857',
+        darkText: '#34d399'
+      },
+      amber: {
+        label: '앰버 골드',
+        swatch: '#f59e0b',
+        rgb: '245, 158, 11',
+        iconBg: 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)',
+        lightText: '#b45309',
+        darkText: '#fbbf24'
+      },
+      teal: {
+        label: '틸 민트',
+        swatch: '#14b8a6',
+        rgb: '20, 184, 166',
+        iconBg: 'linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%)',
+        lightText: '#0f766e',
+        darkText: '#2dd4bf'
+      },
+      indigo: {
+        label: '인디고',
+        swatch: '#6366f1',
+        rgb: '99, 102, 241',
+        iconBg: 'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)',
+        lightText: '#4338ca',
+        darkText: '#818cf8'
+      },
+      rose: {
+        label: '로즈 레드',
+        swatch: '#f43f5e',
+        rgb: '244, 63, 94',
+        iconBg: 'linear-gradient(135deg, #fb7185 0%, #e11d48 100%)',
+        lightText: '#be123c',
+        darkText: '#fb7185'
+      },
+      slate: {
+        label: '슬레이트',
+        swatch: '#64748b',
+        rgb: '100, 116, 139',
+        iconBg: 'linear-gradient(135deg, #64748b 0%, #334155 100%)',
+        lightText: '#334155',
+        darkText: '#94a3b8'
+      }
+    };
+
     const DEFAULT_APPS = [
       {
         id: 'beurer',
         name: '보이러 관리',
+        category: 'BRAND HUB',
+        accentColor: 'coral',
         subtitle: 'Product & N-Delivery Hub',
         desc: '보이러 제품 라인업, N배송 출고 및 재고 데이터를 통합 관리합니다.',
-        version: 'CHECKING...',
-        lastUpdated: '',
+        version: 'V1.4',
+        lastUpdated: '2026-11-28',
         iconType: 'beurer',
         rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/beurer/main/%EB%B3%B4%EC%9D%B4%EB%9F%AC%EA%B4%80%EB%A6%AC.html'
       },
       {
         id: 'coupang',
         name: '쿠팡 관리',
+        category: 'LOGISTICS',
+        accentColor: 'sky',
         subtitle: 'Rocket Delivery & Inventory',
         desc: '쿠팡 로켓배송 발주 변환 및 재고 소진 예측을 수행합니다.',
-        version: 'CHECKING...',
-        lastUpdated: '',
+        version: 'V2.1',
+        lastUpdated: '2026-11-29',
         iconType: 'coupang',
         rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/coupang/main/%EC%BF%A0%ED%8C%A1%EA%B4%80%EB%A6%AC.html'
       },
       {
         id: 'ad',
         name: '광고 관리',
+        category: 'MARKETING',
+        accentColor: 'violet',
         subtitle: 'Coupang Ads & ROAS Tracker',
         desc: '캠페인별 광고비 집행 내역과 매출 효율(ROAS) 지표를 추적합니다.',
         version: 'V2.6',
-        lastUpdated: '',
+        lastUpdated: '2026-11-25',
         iconType: 'ad',
         rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/ad/main/%EA%B4%91%EA%B3%A0%EA%B4%80%EB%A6%ACv2_6.html'
       },
       {
         id: 'margin',
         name: '마진 시뮬레이터',
+        category: 'FINANCE',
+        accentColor: 'emerald',
         subtitle: 'Margin & Cost Simulator',
         desc: '상품별 원가, 수수료, 배송비를 반영한 순이익 및 마진율을 계산합니다.',
-        version: 'CHECKING...',
-        lastUpdated: '',
+        version: 'V1.8',
+        lastUpdated: '2026-11-27',
         iconType: 'margin',
         rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/margin/main/%EB%A7%88%EC%A7%84%EA%B4%80%EB%A6%AC.html'
       },
       {
         id: 'qna',
         name: '문의 관리',
+        category: 'CS HUB',
+        accentColor: 'amber',
         subtitle: 'Customer Q&A Response Hub',
         desc: '고객 문의 내역 분류, 템플릿 응답 및 처리 현황을 관리합니다.',
         version: 'V2.6',
-        lastUpdated: '',
+        lastUpdated: '2026-11-24',
         iconType: 'qna',
         rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/qna/main/%EB%AC%B8%EC%9D%98%EA%B4%80%EB%A6%ACv2_6.html'
       },
       {
         id: 'balju',
         name: '발주 관리',
+        category: 'SUPPLY',
+        accentColor: 'teal',
         subtitle: 'Purchase Order & Supply Chain',
         desc: '공급처별 발주서 생성, 입고 일정 및 발주 수량을 관리합니다.',
         version: 'V4.3',
-        lastUpdated: '',
+        lastUpdated: '2026-11-26',
         iconType: 'balju',
         rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/balju/main/%EB%B0%9C%EC%A3%BC%EA%B4%80%EB%A6%ACv4_3.html'
       },
       {
         id: 'report',
         name: '매출 분석기',
+        category: 'ANALYTICS',
+        accentColor: 'indigo',
         subtitle: 'Sales & Channel Analytics',
         desc: '거래처·품목그룹·기간별 매출 추이 분석 및 정제 엑셀·PPT 보고서를 생성합니다.',
-        version: 'CHECKING...',
-        lastUpdated: '',
+        version: 'V3.0',
+        lastUpdated: '2026-11-29',
         iconType: 'report',
         rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/report/main/code_artifact_3.html'
       }
@@ -606,14 +844,14 @@
     };
 
     const SVG_ICONS = {
-      beurer: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="4" fill="rgba(128,128,128,0.18)"/></svg>',
-      coupang: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" fill="rgba(128,128,128,0.18)"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
-      ad: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" fill="rgba(128,128,128,0.18)"/><line x1="8" y1="17" x2="8" y2="11"/><line x1="12" y1="17" x2="12" y2="7"/><line x1="16" y1="17" x2="16" y2="13"/></svg>',
-      margin: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="2" width="16" height="20" fill="rgba(128,128,128,0.18)"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>',
-      qna: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="rgba(128,128,128,0.18)"/></svg>',
-      balju: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" fill="rgba(128,128,128,0.18)"/><rect x="9" y="3" width="6" height="4"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>',
-      report: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21.21 15.89A10 10 0 1 1 8 2.83" fill="rgba(128,128,128,0.18)"/><path d="M22 12A10 10 0 0 0 12 2v10z" fill="rgba(128,128,128,0.32)"/></svg>',
-      custom: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12 2 2 7 12 12 22 7 12 2" fill="rgba(128,128,128,0.18)"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>'
+      beurer: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3.5M12 18.5V22M4.93 4.93l2.48 2.48M16.59 16.59l2.48 2.48M2 12h3.5M18.5 12H22M4.93 19.07l2.48-2.48M16.59 7.41l2.48-2.48"/><circle cx="12" cy="12" r="4" fill="rgba(255,255,255,0.22)"/></svg>',
+      coupang: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" fill="rgba(255,255,255,0.18)"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+      ad: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5" fill="rgba(255,255,255,0.18)"/><line x1="8" y1="17" x2="8" y2="11"/><line x1="12" y1="17" x2="12" y2="7"/><line x1="16" y1="17" x2="16" y2="13"/></svg>',
+      margin: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2" fill="rgba(255,255,255,0.18)"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="14.5" x2="10" y2="14.5"/><line x1="14" y1="14.5" x2="16" y2="14.5"/><line x1="8" y1="18" x2="16" y2="18"/></svg>',
+      qna: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="rgba(255,255,255,0.2)"/></svg>',
+      balju: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" fill="rgba(255,255,255,0.18)"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>',
+      report: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83" fill="rgba(255,255,255,0.18)"/><path d="M22 12A10 10 0 0 0 12 2v10z" fill="rgba(255,255,255,0.34)"/></svg>',
+      custom: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2" fill="rgba(255,255,255,0.2)"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>'
     };
 
     const CUSTOM_DIR_KEY = 'zalnet_custom_data_dir';
@@ -621,6 +859,7 @@
     const LAUNCHER_CONFIG_KEY = 'zalnet_launcher_apps_v1';
     const HTML_CACHE_PREFIX = 'zalnet_app_html_snapshot_';
 
+    /* 런타임 상태 관리 변수 */
     let appsList = [];
     let launcherSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
     let activeViewId = 'dashboard';
@@ -631,11 +870,69 @@
     const sandboxCache = {};
     const saveTimers = {};
     const loadedSnapshotsCache = {};
-    const appUpdateAvailable = {};
+    const appUpdateAvailable = {}; // { [appId]: { nextVersion: string } }
     let currentFilter = 'all';
+    let currentViewMode = 'grid';
     let isSuiteBooted = false;
 
-    // 커스텀 토스트 메시지
+    /* =========================================================================
+       2. 공통 유틸리티 및 컬러 헬퍼 함수
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isDarkThemeActive() {
+      return document.documentElement.classList.contains('theme-dark');
+    }
+
+    function getAppPalette(app) {
+      const key = app && app.accentColor && APP_COLOR_PALETTE[app.accentColor] ? app.accentColor : 'indigo';
+      return APP_COLOR_PALETTE[key];
+    }
+
+    /**
+     * 카드별 시그니처 컬러 CSS 커스텀 프로퍼티 생성
+     * 라이트/다크 모드에 따라 글로우 투명도와 텍스트 명도 대비를 자동 조절
+     */
+    function getCardThemeStyleVars(app, isRunning) {
+      const pal = getAppPalette(app);
+      const dark = isDarkThemeActive();
+      const accentText = dark ? pal.darkText : pal.lightText;
+      const glowAlpha = dark ? 0.14 : 0.08;
+      const borderHoverAlpha = dark ? 0.54 : 0.46;
+      const borderRunningAlpha = dark ? 0.72 : 0.65;
+      const iconShadowAlpha = dark ? 0.42 : 0.28;
+
+      return [
+        `--card-accent: ${pal.swatch}`,
+        `--card-accent-text: ${accentText}`,
+        `--card-icon-bg: ${pal.iconBg}`,
+        `--card-icon-shadow: rgba(${pal.rgb}, ${iconShadowAlpha})`,
+        `--card-glow-color: rgba(${pal.rgb}, ${glowAlpha})`,
+        `--card-border-hover: rgba(${pal.rgb}, ${borderHoverAlpha})`,
+        `--card-border-running: rgba(${pal.rgb}, ${isRunning ? borderRunningAlpha : borderHoverAlpha})`
+      ].join('; ');
+    }
+
+    /* 투톤 타이틀 포맷터 (첫 핵심 단어에 앱 시그니처 컬러 적용) */
+    function formatAppTitleHtml(rawName) {
+      const clean = String(rawName || '').trim();
+      const parts = clean.split(/\s+/);
+      if (parts.length >= 2) {
+        const primary = escapeHtml(parts[0]);
+        const rest = escapeHtml(parts.slice(1).join(' '));
+        return `<span style="color: var(--card-accent-text);">${primary}</span> <span class="text-ink">${rest}</span>`;
+      }
+      return `<span style="color: var(--card-accent-text);">${escapeHtml(clean)}</span>`;
+    }
+
+    /* 커스텀 토스트 알림 표시 */
     let toastTimer = null;
     function showToast(message, type = 'info') {
       const el = document.getElementById('toast-box');
@@ -656,7 +953,7 @@
       }, 3400);
     }
 
-    // 커스텀 확인 모달
+    /* 커스텀 확인 대화상자 (window.confirm 대체) */
     function showConfirm(title, message) {
       return new Promise((resolve) => {
         const modal = document.getElementById('confirm-modal');
@@ -690,7 +987,7 @@
       return !!(t && t.core && t.core.invoke && t.path);
     }
 
-    /* 외부 브라우저 URL 열기 */
+    /* 외부 브라우저로 URL 열기 */
     async function openExternalUrl(url) {
       const cleanUrl = (url || '').trim();
       if (!cleanUrl) return;
@@ -705,7 +1002,9 @@
       window.open(cleanUrl, '_blank', 'noopener,noreferrer');
     }
 
-    /* 테마 및 설정 관리 */
+    /* =========================================================================
+       3. 테마 및 런처 환경설정 관리
+       ========================================================================= */
     function loadSettingsSync() {
       try {
         const raw = window.localStorage.getItem(SETTINGS_KEY);
@@ -741,15 +1040,22 @@
       }
       root.classList.toggle('theme-dark', isDark);
 
-      ['system', 'dark', 'light'].forEach(key => {
+      /* 설정 화면 테마 버튼 상태 동기화 */
+      ['system', 'dark', 'light'].forEach((key, idx) => {
         const btn = document.getElementById(`theme-btn-${key}`);
         if (!btn) return;
+        const rightBorder = idx < 2 ? 'border-r border-line' : '';
         if (key === mode) {
-          btn.className = 'h-8 px-3.5 font-mono text-[11px] font-semibold tracking-[0.04em] border-r border-line btn-solid transition-colors';
+          btn.className = `h-8 px-3.5 font-mono text-[11px] font-semibold tracking-[0.04em] ${rightBorder} btn-solid transition-colors`;
         } else {
-          btn.className = 'h-8 px-3.5 font-mono text-[11px] font-semibold tracking-[0.04em] border-r border-line bg-surface text-inksec hover:text-ink transition-colors';
+          btn.className = `h-8 px-3.5 font-mono text-[11px] font-semibold tracking-[0.04em] ${rightBorder} bg-surface text-inksec hover:text-ink transition-colors`;
         }
       });
+
+      /* 테마 변경 시 카드 텍스트 대비/글로우 즉시 재계산 */
+      if (appsList.length > 0) {
+        renderDashboard();
+      }
     }
 
     if (window.matchMedia) {
@@ -814,7 +1120,7 @@
       if (ok) {
         showToast(checked ? '창 닫기 시 트레이 아이콘으로 최소화됩니다.' : '창 닫기 시 프로그램이 완전히 종료됩니다.', 'success');
       } else {
-        showToast('설정이 저장되었습니다. (트레이 기능은 최신 EXE 빌드 후 작동합니다.)');
+        showToast('설정이 저장되었습니다. (트레이 기능은 EXE 빌드 후 작동합니다.)');
       }
     }
 
@@ -835,7 +1141,7 @@
       if (!tauri || !tauri.autostart) {
         launcherSettings.autostart = !!checked;
         await saveSettings();
-        showToast('설정이 저장되었습니다. (윈도우 자동 실행은 최신 EXE 빌드 후 작동합니다.)');
+        showToast('설정이 저장되었습니다. (윈도우 자동 실행은 EXE 빌드 후 작동합니다.)');
         return;
       }
 
@@ -863,7 +1169,9 @@
       }
     }
 
-    /* 기본 저장 폴더 및 네이티브 FS 래퍼 */
+    /* =========================================================================
+       4. 로컬/네이티브 스토리지 및 Tauri FS 래퍼
+       ========================================================================= */
     async function getDefaultDataDir() {
       if (!isTauriEnv()) return 'Browser LocalStorage (Web Preview Mode)';
       const tauri = getTauri();
@@ -955,11 +1263,22 @@
       }
     }
 
-    /* 런처 구성 및 앱별 JSON 스토리지 관리 */
     function mergeDefaultApps(savedList) {
       const list = Array.isArray(savedList) && savedList.length > 0
         ? JSON.parse(JSON.stringify(savedList))
         : JSON.parse(JSON.stringify(DEFAULT_APPS));
+
+      for (const item of list) {
+        const matchedDef = DEFAULT_APPS.find(
+          def => def.id === item.id || toRawGitHubUrl(def.rawUrl) === toRawGitHubUrl(item.rawUrl)
+        );
+        if (!item.accentColor || !APP_COLOR_PALETTE[item.accentColor]) {
+          item.accentColor = matchedDef ? matchedDef.accentColor : 'indigo';
+        }
+        if (!item.category) {
+          item.category = matchedDef ? matchedDef.category : 'CUSTOM';
+        }
+      }
 
       for (const defApp of DEFAULT_APPS) {
         const exists = list.some(item => item.id === defApp.id || toRawGitHubUrl(item.rawUrl) === toRawGitHubUrl(defApp.rawUrl));
@@ -1087,7 +1406,9 @@
       }
     }
 
-    /* 자식 iframe 통신 브릿지 (스토리지 동기화 + 엑셀/PPT 다운로드 중계 + 단축키) */
+    /* =========================================================================
+       5. 자식 iframe 통신 브릿지 (로컬 스토리지, 다운로드, 단축키)
+       ========================================================================= */
     window.addEventListener('message', async (event) => {
       const msg = event.data;
       if (!msg || typeof msg !== 'object') return;
@@ -1194,14 +1515,11 @@
     Object.defineProperty(window, 'localStorage', { value: proxyStorage, configurable: true });
   } catch (e) {}
 
-  // Blob URL 다운로드 가로채기 (엑셀/PPT 저장 지원)
   const blobRegistry = new Map();
   const origCreateObjectURL = URL.createObjectURL.bind(URL);
   URL.createObjectURL = function(obj) {
     const url = origCreateObjectURL(obj);
-    if (obj instanceof Blob) {
-      blobRegistry.set(url, obj);
-    }
+    if (obj instanceof Blob) blobRegistry.set(url, obj);
     return url;
   };
 
@@ -1265,7 +1583,9 @@
       return `${bridgeScript}\n${rawHtml}`;
     }
 
-    /* 폴더 변경 및 복원 */
+    /* =========================================================================
+       6. 저장 폴더 변경 및 GitHub 버전·업데이트 감지
+       ========================================================================= */
     async function changeDataFolder() {
       if (!isTauriEnv()) {
         showToast('웹 프리뷰 모드에서는 브라우저 저장소를 사용합니다. EXE 설치 후 폴더 지정이 가능합니다.');
@@ -1354,7 +1674,6 @@
       showToast('기본 저장 경로로 복원되었습니다.', 'success');
     }
 
-    /* GitHub 버전 및 업데이트 감지 */
     function stripVersionFromName(rawName) {
       return (rawName || '').replace(/\s*(?:ver(?:sion)?\.?\s*|v)\d+(?:[._]\d+)+$/i, '').trim();
     }
@@ -1377,27 +1696,21 @@
       const titleMatch = htmlCode.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
       if (titleMatch) {
         const verInTitle = titleMatch[1].match(/(?:ver(?:sion)?\.?\s*|v)(\d+(?:[._]\d+)+)/i);
-        if (verInTitle) {
-          return 'V' + verInTitle[1].replace(/_/g, '.');
-        }
+        if (verInTitle) return 'V' + verInTitle[1].replace(/_/g, '.');
       }
 
       const headerBlocks = htmlCode.match(/<(?:h1|h2|h3|header|span|div)[^>]*>[\s\S]{0,120}?<\/(?:h1|h2|h3|header|span|div)>/gi) || [];
       for (const block of headerBlocks.slice(0, 40)) {
         const textOnly = block.replace(/<[^>]+>/g, ' ').trim();
         const verMatch = textOnly.match(/(?:ver(?:sion)?\.?\s*|v)(\d+(?:[._]\d+)+)/i);
-        if (verMatch) {
-          return 'V' + verMatch[1].replace(/_/g, '.');
-        }
+        if (verMatch) return 'V' + verMatch[1].replace(/_/g, '.');
       }
 
       try {
         const decodedUrl = decodeURIComponent(rawUrl);
         const fileName = decodedUrl.split('/').pop() || '';
         const fileVer = fileName.match(/(?:ver(?:sion)?\.?\s*|v)(\d+(?:[._]\d+)+)/i);
-        if (fileVer) {
-          return 'V' + fileVer[1].replace(/_/g, '.');
-        }
+        if (fileVer) return 'V' + fileVer[1].replace(/_/g, '.');
       } catch (e) {}
 
       return null;
@@ -1445,18 +1758,23 @@
           if (!res.ok) continue;
           const html = await res.text();
           const detectedVer = detectVersionFromHtml(html, rawUrl);
-          if (detectedVer) {
-            app.version = detectedVer;
-          } else if (app.version === 'CHECKING...' || app.version === 'AUTO') {
-            app.version = 'LATEST';
-          }
 
           const cachedHtml = window.localStorage.getItem(`${HTML_CACHE_PREFIX}${app.id}`);
           if (cachedHtml && cachedHtml !== html) {
-            appUpdateAvailable[app.id] = true;
+            appUpdateAvailable[app.id] = {
+              nextVersion: (detectedVer && detectedVer !== app.version) ? detectedVer : 'NEW'
+            };
             updatedCount++;
-          } else if (!cachedHtml) {
-            window.localStorage.setItem(`${HTML_CACHE_PREFIX}${app.id}`, html);
+          } else {
+            delete appUpdateAvailable[app.id];
+            if (!cachedHtml) {
+              window.localStorage.setItem(`${HTML_CACHE_PREFIX}${app.id}`, html);
+            }
+            if (detectedVer) {
+              app.version = detectedVer;
+            } else if (app.version === 'CHECKING...' || app.version === 'AUTO') {
+              app.version = 'LATEST';
+            }
           }
 
           if (!app.lastUpdated) {
@@ -1478,7 +1796,46 @@
       }
     }
 
-    /* 뷰 전환 (대시보드 / 설정 / 앱 워크스페이스) */
+    async function updateAllAvailableApps() {
+      const targetIds = Object.keys(appUpdateAvailable).filter(id => !!appUpdateAvailable[id]);
+      if (targetIds.length === 0) return;
+
+      showToast(`${targetIds.length}개 프로그램의 최신 버전을 일괄 업데이트하는 중...`);
+      let successCount = 0;
+
+      for (const appId of targetIds) {
+        const app = appsList.find(a => a.id === appId);
+        if (!app) continue;
+        try {
+          const rawUrl = toRawGitHubUrl(app.rawUrl);
+          const res = await fetch(`${rawUrl}?t=${Date.now()}`);
+          if (!res.ok) continue;
+          const html = await res.text();
+          window.localStorage.setItem(`${HTML_CACHE_PREFIX}${app.id}`, html);
+          const detectedVer = detectVersionFromHtml(html, rawUrl);
+          if (detectedVer) app.version = detectedVer;
+          app.lastUpdated = new Date().toISOString().slice(0, 10);
+          delete appUpdateAvailable[app.id];
+          successCount++;
+
+          if (runningAppIds.has(app.id)) {
+            await openOrSwitchApp(app.id, true);
+          }
+        } catch (e) {}
+      }
+
+      await saveLauncherConfig();
+      await renderDashboard();
+      if (successCount > 0) {
+        showToast(`${successCount}개 프로그램이 최신 버전으로 업데이트되었습니다.`, 'success');
+      } else {
+        showToast('업데이트 중 오류가 발생했습니다.', 'error');
+      }
+    }
+
+    /* =========================================================================
+       7. 뷰 전환 및 앱 워크스페이스 제어
+       ========================================================================= */
     function updateHeaderViewControls() {
       const isAppView = activeViewId !== 'dashboard' && activeViewId !== 'settings';
       const hasRunning = openTabOrder.length > 0;
@@ -1505,9 +1862,9 @@
       }
       if (settingsBtn) {
         if (activeViewId === 'settings') {
-          settingsBtn.className = 'h-[30px] px-2.5 btn-solid border text-xs transition-colors flex items-center gap-1.5 rounded-none';
+          settingsBtn.className = 'h-[30px] px-2.5 btn-solid border text-xs transition-colors flex items-center gap-1.5 rounded';
         } else {
-          settingsBtn.className = 'h-[30px] px-2.5 bg-surface border border-line text-ink text-xs hover:bg-subtle transition-colors flex items-center gap-1.5 rounded-none';
+          settingsBtn.className = 'h-[30px] px-2.5 bg-surface border border-line text-ink text-xs hover:bg-subtle transition-colors flex items-center gap-1.5 rounded';
         }
       }
     }
@@ -1572,8 +1929,8 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = item.primary
-          ? 'h-8 px-3.5 btn-solid border font-mono text-[11px] font-semibold tracking-[0.04em]'
-          : 'h-8 px-3.5 bg-surface border border-line text-ink font-mono text-[11px] font-semibold hover:bg-subtle tracking-[0.04em]';
+          ? 'h-8 px-3.5 btn-solid border font-mono text-[11px] font-semibold tracking-[0.04em] rounded'
+          : 'h-8 px-3.5 bg-surface border border-line text-ink font-mono text-[11px] font-semibold hover:bg-subtle tracking-[0.04em] rounded';
         btn.innerText = item.label;
         btn.onclick = () => openExternalUrl(item.url);
         box.appendChild(btn);
@@ -1594,13 +1951,13 @@
       const row = document.createElement('div');
       row.className = 'flex items-center gap-1.5';
       row.innerHTML = `
-        <input type="text" placeholder="버튼 이름" value="${label}" class="link-label-input w-32 h-8 px-2 border border-line bg-surface text-ink font-mono text-xs" />
-        <input type="text" placeholder="https://..." value="${url}" class="link-url-input flex-1 h-8 px-2 border border-line bg-surface text-ink font-mono text-xs" />
+        <input type="text" placeholder="버튼 이름" value="${escapeHtml(label)}" class="link-label-input w-32 h-8 px-2 border border-line bg-surface text-ink font-mono text-xs rounded" />
+        <input type="text" placeholder="https://..." value="${escapeHtml(url)}" class="link-url-input flex-1 h-8 px-2 border border-line bg-surface text-ink font-mono text-xs rounded" />
         <label class="flex items-center gap-1 text-[11px] text-inksec shrink-0 cursor-pointer">
           <input type="checkbox" class="link-primary-input accent-ink" ${primary ? 'checked' : ''} />
           <span>강조</span>
         </label>
-        <button type="button" onclick="this.parentElement.remove()" class="h-8 w-8 border border-line bg-surface hover:bg-subtle text-xs">✕</button>
+        <button type="button" onclick="this.parentElement.remove()" class="h-8 w-8 border border-line bg-surface hover:bg-subtle text-xs rounded">✕</button>
       `;
       list.appendChild(row);
     }
@@ -1612,9 +1969,7 @@
         const label = row.querySelector('.link-label-input').value.trim();
         const url = row.querySelector('.link-url-input').value.trim();
         const primary = row.querySelector('.link-primary-input').checked;
-        if (label && url) {
-          updated.push({ label, url, primary });
-        }
+        if (label && url) updated.push({ label, url, primary });
       });
       launcherSettings.quickLinks = updated;
       await saveSettings();
@@ -1623,7 +1978,6 @@
       showToast('업무 바로가기 링크가 저장되었습니다.', 'success');
     }
 
-    /* 앱 실행 및 백그라운드 전환 */
     async function openOrSwitchApp(appId, forceReload = false) {
       const app = appsList.find(a => a.id === appId);
       if (!app) return;
@@ -1656,7 +2010,7 @@
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             htmlCode = await res.text();
             window.localStorage.setItem(`${HTML_CACHE_PREFIX}${appId}`, htmlCode);
-            appUpdateAvailable[appId] = false;
+            delete appUpdateAvailable[appId];
             app.lastUpdated = new Date().toISOString().slice(0, 10);
             const detectedVer = detectVersionFromHtml(htmlCode, rawUrl);
             if (detectedVer) app.version = detectedVer;
@@ -1759,9 +2113,10 @@
       openTabOrder.forEach((appId, idx) => {
         const app = appsList.find(a => a.id === appId);
         if (!app) return;
+        const pal = getAppPalette(app);
         const isActive = activeViewId === app.id;
         const wrap = document.createElement('div');
-        wrap.className = `inline-flex items-center border shrink-0 transition-colors ${
+        wrap.className = `inline-flex items-center border shrink-0 transition-colors rounded ${
           isActive
             ? 'btn-solid'
             : 'bg-subtle border-line text-ink hover:border-inksec'
@@ -1772,8 +2127,8 @@
         btn.className = 'h-[28px] px-2.5 text-[11.5px] font-medium flex items-center gap-1.5';
         btn.title = `${app.name} 전환 (Ctrl+${idx + 1})`;
         btn.innerHTML = `
-          <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-          <span>${app.name}</span>
+          <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${pal.swatch}; box-shadow: 0 0 0 1px rgba(255,255,255,0.25);"></span>
+          <span>${escapeHtml(app.name)}</span>
         `;
         btn.onclick = () => openOrSwitchApp(app.id, false);
         wrap.appendChild(btn);
@@ -1790,14 +2145,28 @@
       });
     }
 
-    /* 대시보드 카드 렌더링 */
+    /* =========================================================================
+       8. 대시보드 카드 렌더링 (여백형 + 컬러 하이라이트)
+       ========================================================================= */
     function renderAppCardsDOM(filtered, sortBy, keyword) {
       const grid = document.getElementById('apps-grid');
       if (!grid) return;
 
+      const updateBtn = document.getElementById('btn-update-all');
+      const updateCountEl = document.getElementById('update-all-count');
+      const pendingUpdatesCount = launcherSettings.notifyUpdates !== false
+        ? appsList.filter(a => !!appUpdateAvailable[a.id]).length
+        : 0;
+
+      if (updateBtn && updateCountEl) {
+        updateCountEl.innerText = pendingUpdatesCount;
+        updateBtn.classList.toggle('hidden', pendingUpdatesCount === 0);
+        updateBtn.classList.toggle('inline-flex', pendingUpdatesCount > 0);
+      }
+
       if (filtered.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full bg-surface border border-line p-10 text-center text-xs text-inkmuted">
+          <div class="col-span-full bg-surface border border-line p-10 text-center text-xs text-inkmuted rounded-md">
             조건에 일치하는 프로그램이 없습니다.
           </div>
         `;
@@ -1809,70 +2178,96 @@
 
       for (const app of filtered) {
         const isRunning = runningAppIds.has(app.id);
-        const hasNewUpdate = launcherSettings.notifyUpdates !== false && !!appUpdateAvailable[app.id];
+        const updateInfo = launcherSettings.notifyUpdates !== false ? appUpdateAvailable[app.id] : null;
+        const hasNewUpdate = !!updateInfo;
         const appIndex = appsList.findIndex(a => a.id === app.id);
         const storeObj = launcherSettings.sandboxMode ? (sandboxCache[app.id] || {}) : (storageCache[app.id] || {});
         const itemCount = Object.keys(storeObj).length;
         const sizeLabel = itemCount > 0 ? `${itemCount} keys saved` : 'Empty';
+        const curVer = escapeHtml(app.version || 'V1.0');
+        const nextVer = hasNewUpdate ? escapeHtml(updateInfo.nextVersion || 'NEW') : '';
 
         const card = document.createElement('article');
-        card.className = `bg-surface border flex flex-col transition-colors ${
-          isRunning ? 'border-ink' : 'border-line hover:border-inksec'
-        }`;
+        card.className = `app-card flex flex-col ${isRunning ? 'is-running' : ''}`;
+        card.setAttribute('style', getCardThemeStyleVars(app, isRunning));
 
         card.innerHTML = `
-          <div class="px-3.5 py-2 border-b border-linelight flex items-center justify-between gap-2 font-mono text-[10px] text-inkmuted">
-            <div class="flex items-center gap-1.5">
-              <span class="px-1.5 py-0.5 bg-subtle text-ink font-semibold">${app.version || 'V1.0'}</span>
-              ${isRunning ? '<span class="px-1.5 py-0.5 bg-green-600 text-white font-bold">RUNNING</span>' : ''}
-              ${hasNewUpdate ? '<span class="px-1.5 py-0.5 bg-artblue text-white font-bold">NEW UPDATE</span>' : ''}
-            </div>
-            <div class="flex items-center gap-1">
-              ${canReorder ? `
-                <button type="button" onclick="moveAppOrder('${app.id}', -1)" ${appIndex === 0 ? 'disabled' : ''} title="앞으로 이동" class="px-1 border border-linelight bg-canvas hover:bg-subtle disabled:opacity-30">◀</button>
-                <button type="button" onclick="moveAppOrder('${app.id}', 1)" ${appIndex === appsList.length - 1 ? 'disabled' : ''} title="뒤로 이동" class="px-1 border border-linelight bg-canvas hover:bg-subtle disabled:opacity-30">▶</button>
+          <div class="card-top-bar"></div>
+          <div class="card-glow"></div>
+
+          <div class="card-layer px-3.5 py-2 border-b border-linelight flex items-center justify-between gap-2 font-mono text-[10px] text-inkmuted">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="font-semibold text-inksec">${curVer}</span>
+              ${hasNewUpdate ? `
+                <span class="text-inkmuted">→</span>
+                <span class="font-bold" style="color: var(--card-accent-text);">${nextVer}</span>
               ` : ''}
-              <button type="button" onclick="openAppGitHub('${app.id}')" title="GitHub 저장소 페이지 열기" class="hover:text-ink hover:underline ml-1">GITHUB ↗</button>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${canReorder ? `
+                <button type="button" onclick="moveAppOrder('${app.id}', -1)" ${appIndex === 0 ? 'disabled' : ''} title="앞으로 이동" class="px-1 border border-linelight bg-canvas/80 hover:bg-subtle disabled:opacity-30 rounded-sm">◀</button>
+                <button type="button" onclick="moveAppOrder('${app.id}', 1)" ${appIndex === appsList.length - 1 ? 'disabled' : ''} title="뒤로 이동" class="px-1 border border-linelight bg-canvas/80 hover:bg-subtle disabled:opacity-30 rounded-sm">▶</button>
+              ` : ''}
+              <button type="button" onclick="openAppGitHub('${app.id}')" title="GitHub 저장소 페이지 열기" class="hover:text-ink hover:underline ml-1 tracking-[0.04em]">GITHUB ↗</button>
             </div>
           </div>
-          <div class="p-4 flex-1 flex flex-col gap-2.5">
+
+          <div class="card-layer p-4 flex-1 flex flex-col gap-3">
             <div class="flex items-start gap-3">
-              <div class="w-12 h-12 border border-line flex items-center justify-center shrink-0 text-ink" style="background: var(--icon-box-bg);">
+              <div class="app-icon-squircle w-11 h-11 rounded-[10px] flex items-center justify-center shrink-0 text-white">
                 ${SVG_ICONS[app.iconType] || SVG_ICONS.custom}
               </div>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[16px] font-bold text-ink tracking-[-0.02em]">${app.name}</span>
+                  <span class="text-[16px] font-extrabold tracking-[-0.02em] leading-snug">${formatAppTitleHtml(app.name)}</span>
+                  <span class="font-mono text-[9px] font-semibold tracking-[0.06em] px-1.5 py-0.5 border border-line bg-subtle/80 text-inksec uppercase rounded-sm">${escapeHtml(app.category || 'APP')}</span>
                 </div>
-                <div class="text-xs text-inksec mt-0.5 truncate">${app.subtitle || 'Web Automation Tool'}</div>
+                <div class="text-xs text-inksec mt-0.5 truncate">${escapeHtml(app.subtitle || 'Web Automation Tool')}</div>
               </div>
             </div>
-            <p class="text-xs text-inksec leading-relaxed">${app.desc || ''}</p>
+
+            ${(isRunning || hasNewUpdate) ? `
+              <div class="flex items-center gap-1.5 flex-wrap -mt-0.5">
+                ${isRunning ? `
+                  <span class="badge-running inline-flex items-center gap-1.5 font-mono text-[9.5px] font-bold tracking-[0.06em] px-2 py-0.5 rounded-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>RUNNING</span>
+                  </span>
+                ` : ''}
+                ${hasNewUpdate ? `
+                  <span class="badge-update inline-flex items-center font-mono text-[9.5px] font-bold tracking-[0.06em] px-2 py-0.5 rounded-sm">
+                    UPDATE AVAILABLE
+                  </span>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <p class="text-xs text-inksec leading-relaxed">${escapeHtml(app.desc || '')}</p>
+
             <div class="mt-auto pt-1 flex flex-col gap-0.5 font-mono text-[10px] text-inkmuted">
               <span>Local JSON: ${sizeLabel}</span>
-              ${app.lastUpdated ? `<span>Last updated: ${app.lastUpdated}</span>` : ''}
+              ${app.lastUpdated ? `<span>Last updated: ${escapeHtml(app.lastUpdated)}</span>` : ''}
             </div>
           </div>
-          <div class="px-3.5 pb-3.5 flex gap-1.5">
-            <button type="button" onclick="openOrSwitchApp('${app.id}', false)" class="flex-1 h-8 font-mono text-[11px] font-semibold tracking-[0.08em] border transition-colors ${
-              isRunning
-                ? 'btn-solid'
-                : 'bg-surface text-ink border-line hover:bg-subtle'
+
+          <div class="card-layer px-3.5 pb-3.5 flex gap-1.5">
+            <button type="button" onclick="openOrSwitchApp('${app.id}', false)" class="flex-1 h-8 font-mono text-[11px] font-semibold tracking-[0.08em] border rounded ${
+              isRunning ? 'btn-solid' : 'btn-open-card'
             }">
-              ${isRunning ? 'RESUME' : 'OPEN'}
+              ${isRunning ? 'RESUME' : `OPEN ${curVer}`}
             </button>
             ${hasNewUpdate ? `
-              <button type="button" onclick="openOrSwitchApp('${app.id}', true)" title="GitHub에서 새 버전을 내려받아 업데이트" class="h-8 px-2.5 bg-artblue text-white border border-artblue font-mono text-[11px] font-semibold hover:opacity-90 transition-opacity">
+              <button type="button" onclick="openOrSwitchApp('${app.id}', true)" title="GitHub에서 새 버전을 내려받아 업데이트" class="h-8 px-3 btn-solid border font-mono text-[11px] font-semibold tracking-[0.06em] transition-colors rounded">
                 UPDATE
               </button>
             ` : ''}
             ${isRunning ? `
-              <button type="button" onclick="closeRunningApp('${app.id}', event)" title="실행 중인 프로그램 닫기" class="h-8 px-2.5 bg-red-500/10 border border-red-400/50 text-red-600 font-mono text-[11px] font-semibold hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors">
+              <button type="button" onclick="closeRunningApp('${app.id}', event)" title="실행 중인 프로그램 닫기" class="h-8 px-2.5 bg-red-500/10 border border-red-400/50 text-red-600 font-mono text-[11px] font-semibold hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors rounded">
                 CLOSE
               </button>
             ` : ''}
-            <button type="button" onclick="openDataFolder()" title="저장 폴더 열기" class="w-8 h-8 bg-surface border border-line hover:bg-subtle flex items-center justify-center text-xs">📁</button>
-            <button type="button" onclick="openAppEditModal('${app.id}')" title="프로그램 설정 및 이름 변경" class="w-8 h-8 bg-surface border border-line hover:bg-subtle flex items-center justify-center text-xs">•••</button>
+            <button type="button" onclick="openDataFolder()" title="저장 폴더 열기" class="w-8 h-8 bg-surface border border-line hover:bg-subtle flex items-center justify-center text-xs transition-colors rounded">📁</button>
+            <button type="button" onclick="openAppEditModal('${app.id}')" title="프로그램 설정·컬러 및 이름 변경" class="w-8 h-8 bg-surface border border-line hover:bg-subtle flex items-center justify-center text-xs transition-colors rounded">•••</button>
           </div>
         `;
         grid.appendChild(card);
@@ -1893,7 +2288,12 @@
 
       let filtered = appsList.filter(app => {
         if (currentFilter === 'running' && !runningAppIds.has(app.id)) return false;
-        if (keyword && !app.name.toLowerCase().includes(keyword) && !(app.desc || '').toLowerCase().includes(keyword)) return false;
+        if (
+          keyword &&
+          !app.name.toLowerCase().includes(keyword) &&
+          !(app.desc || '').toLowerCase().includes(keyword) &&
+          !(app.category || '').toLowerCase().includes(keyword)
+        ) return false;
         return true;
       });
 
@@ -1936,21 +2336,29 @@
       const tabAll = document.getElementById('tab-all');
       const tabRun = document.getElementById('tab-running');
       if (filter === 'all') {
-        tabAll.className = 'h-8 px-3.5 font-mono text-[11px] font-semibold border btn-solid tracking-[0.04em]';
-        tabRun.className = 'h-8 px-3.5 font-mono text-[11px] font-semibold border border-line bg-surface text-inksec hover:text-ink tracking-[0.04em]';
+        tabAll.className = 'h-8 px-3.5 font-mono text-[11px] font-semibold border btn-solid tracking-[0.04em] rounded';
+        tabRun.className = 'h-8 px-3.5 font-mono text-[11px] font-semibold border border-line bg-surface text-inksec hover:text-ink tracking-[0.04em] rounded';
       } else {
-        tabRun.className = 'h-8 px-3.5 font-mono text-[11px] font-semibold border btn-solid tracking-[0.04em]';
-        tabAll.className = 'h-8 px-3.5 font-mono text-[11px] font-semibold border border-line bg-surface text-inksec hover:text-ink tracking-[0.04em]';
+        tabRun.className = 'h-8 px-3.5 font-mono text-[11px] font-semibold border btn-solid tracking-[0.04em] rounded';
+        tabAll.className = 'h-8 px-3.5 font-mono text-[11px] font-semibold border border-line bg-surface text-inksec hover:text-ink tracking-[0.04em] rounded';
       }
       renderDashboard();
     }
 
     function toggleViewMode(mode) {
+      currentViewMode = mode;
       const grid = document.getElementById('apps-grid');
+      const btnGrid = document.getElementById('btn-view-grid');
+      const btnList = document.getElementById('btn-view-list');
+
       if (mode === 'list') {
         grid.className = 'grid grid-cols-1 gap-3';
+        if (btnList) btnList.className = 'h-8 w-8 border border-l-0 border-line btn-solid flex items-center justify-center text-xs transition-colors rounded-r';
+        if (btnGrid) btnGrid.className = 'h-8 w-8 border border-line bg-surface text-inksec hover:bg-subtle flex items-center justify-center text-xs transition-colors rounded-l';
       } else {
         grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4';
+        if (btnGrid) btnGrid.className = 'h-8 w-8 border border-line btn-solid flex items-center justify-center text-xs transition-colors rounded-l';
+        if (btnList) btnList.className = 'h-8 w-8 border border-l-0 border-line bg-surface text-inksec hover:bg-subtle flex items-center justify-center text-xs transition-colors rounded-r';
       }
     }
 
@@ -1994,9 +2402,7 @@
       } else if (ctrlOrMeta && /^[1-9]$/.test(key)) {
         const idx = parseInt(key, 10) - 1;
         const targetId = openTabOrder[idx];
-        if (targetId) {
-          openOrSwitchApp(targetId, false);
-        }
+        if (targetId) openOrSwitchApp(targetId, false);
       }
     }
 
@@ -2008,6 +2414,9 @@
       handleLauncherShortcut(e.key, ctrlOrMeta);
     });
 
+    /* =========================================================================
+       9. 모달 (프로그램 편집/추가, 컬러 선택, 백업 관리)
+       ========================================================================= */
     function openModal(id) {
       const el = document.getElementById(id);
       el.classList.remove('hidden');
@@ -2020,16 +2429,40 @@
       el.classList.remove('flex');
     }
 
+    function renderColorPicker(selectedKey) {
+      const container = document.getElementById('edit-app-color-picker');
+      const hiddenInput = document.getElementById('edit-app-color');
+      const activeKey = APP_COLOR_PALETTE[selectedKey] ? selectedKey : 'indigo';
+      hiddenInput.value = activeKey;
+      container.innerHTML = '';
+
+      Object.entries(APP_COLOR_PALETTE).forEach(([key, pal]) => {
+        const isSelected = key === activeKey;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = pal.label;
+        btn.className = `w-7 h-7 rounded-[7px] flex items-center justify-center transition-transform ${
+          isSelected ? 'ring-2 ring-offset-2 ring-ink scale-105' : 'opacity-80 hover:opacity-100 hover:scale-105'
+        }`;
+        btn.style.background = pal.iconBg;
+        btn.innerHTML = isSelected ? '<span class="text-white text-xs font-bold">✓</span>' : '';
+        btn.onclick = () => renderColorPicker(key);
+        container.appendChild(btn);
+      });
+    }
+
     function openAppEditModal(appId) {
       const app = appsList.find(a => a.id === appId);
       if (!app) return;
-      document.getElementById('edit-modal-title').innerText = '프로그램 정보 및 이름 변경';
+      document.getElementById('edit-modal-title').innerText = '프로그램 정보·컬러 및 이름 변경';
       document.getElementById('edit-app-id').value = app.id;
       document.getElementById('edit-app-url').value = app.rawUrl;
       document.getElementById('edit-app-name').value = app.name;
+      document.getElementById('edit-app-category').value = app.category || 'CUSTOM';
       document.getElementById('edit-app-subtitle').value = app.subtitle || '';
       document.getElementById('edit-app-desc').value = app.desc || '';
       document.getElementById('edit-app-version').value = app.version || 'V1.0';
+      renderColorPicker(app.accentColor || 'indigo');
       document.getElementById('btn-reload-source').style.display = 'inline-block';
       document.getElementById('btn-delete-app').style.display = 'inline-block';
       openModal('edit-modal');
@@ -2040,9 +2473,11 @@
       document.getElementById('edit-app-id').value = '';
       document.getElementById('edit-app-url').value = '';
       document.getElementById('edit-app-name').value = '';
+      document.getElementById('edit-app-category').value = 'CUSTOM';
       document.getElementById('edit-app-subtitle').value = '';
       document.getElementById('edit-app-desc').value = '';
       document.getElementById('edit-app-version').value = 'AUTO';
+      renderColorPicker('rose');
       document.getElementById('btn-reload-source').style.display = 'none';
       document.getElementById('btn-delete-app').style.display = 'none';
       openModal('edit-modal');
@@ -2079,6 +2514,8 @@
       const id = document.getElementById('edit-app-id').value;
       const rawUrl = toRawGitHubUrl(document.getElementById('edit-app-url').value);
       const name = stripVersionFromName(document.getElementById('edit-app-name').value.trim());
+      const category = (document.getElementById('edit-app-category').value.trim() || 'CUSTOM').toUpperCase();
+      const accentColor = document.getElementById('edit-app-color').value || 'indigo';
       const subtitle = document.getElementById('edit-app-subtitle').value.trim();
       const desc = document.getElementById('edit-app-desc').value.trim();
       const version = document.getElementById('edit-app-version').value.trim() || 'AUTO';
@@ -2092,6 +2529,8 @@
         const app = appsList.find(a => a.id === id);
         if (app) {
           app.name = name;
+          app.category = category;
+          app.accentColor = accentColor;
           app.subtitle = subtitle;
           app.desc = desc;
           app.version = version;
@@ -2101,6 +2540,8 @@
         appsList.push({
           id: 'app_' + Date.now(),
           name,
+          category,
+          accentColor,
           subtitle: subtitle || 'Custom Web Module',
           desc: desc || 'GitHub에서 연동된 사용자 정의 업무 프로그램입니다.',
           version: version === 'AUTO' ? 'CHECKING...' : version,
@@ -2128,6 +2569,7 @@
       appsList = appsList.filter(a => a.id !== id);
       runningAppIds.delete(id);
       openTabOrder = openTabOrder.filter(item => item !== id);
+      delete appUpdateAvailable[id];
       const frame = document.getElementById(`frame-${id}`);
       if (frame) frame.remove();
 
@@ -2296,7 +2738,7 @@
       }
 
       if (!selectedAppIds && Array.isArray(payload.launcherConfig) && payload.launcherConfig.length > 0) {
-        appsList = payload.launcherConfig;
+        appsList = mergeDefaultApps(payload.launcherConfig);
         await saveLauncherConfig();
       }
 
@@ -2340,8 +2782,8 @@
         const lbl = document.createElement('label');
         lbl.className = 'flex items-center gap-1.5 text-xs text-ink cursor-pointer';
         lbl.innerHTML = `
-          <input type="checkbox" value="${appId}" checked class="accent-ink" />
-          <span>${labelName}</span>
+          <input type="checkbox" value="${escapeHtml(appId)}" checked class="accent-ink" />
+          <span>${escapeHtml(labelName)}</span>
           <span class="font-mono text-[10px] text-inkmuted">(${keyCount}항목)</span>
         `;
         listDiv.appendChild(lbl);
@@ -2380,28 +2822,29 @@
       fileNames.forEach((fileName, idx) => {
         const isAuto = fileName.startsWith('zalnet_auto_');
         const panelId = `selective-panel-${idx}`;
+        const safeName = escapeHtml(fileName);
         const item = document.createElement('div');
-        item.className = 'border border-line px-3 py-2.5 flex flex-col bg-canvas gap-2';
+        item.className = 'border border-line px-3 py-2.5 flex flex-col bg-canvas gap-2 rounded';
         item.innerHTML = `
           <div class="flex justify-between items-center gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <span class="font-mono text-[9px] px-1.5 py-0.5 ${isAuto ? 'bg-artbluebg text-artblue border border-artblue/30' : 'bg-subtle text-inksec border border-linelight'} font-bold">
+                <span class="font-mono text-[9px] px-1.5 py-0.5 rounded-sm ${isAuto ? 'bg-artbluebg text-artblue border border-artblue/30' : 'bg-subtle text-inksec border border-linelight'} font-bold">
                   ${isAuto ? 'AUTO DAILY' : 'MANUAL'}
                 </span>
-                <span class="font-mono text-xs font-semibold text-ink truncate">${fileName}</span>
+                <span class="font-mono text-xs font-semibold text-ink truncate">${safeName}</span>
               </div>
             </div>
             <div class="flex gap-1.5 shrink-0">
-              <button type="button" onclick="restoreSnapshot('${fileName}')" class="h-7 px-2 btn-solid text-[11px]">전체복원</button>
-              <button type="button" onclick="toggleSelectivePanel('${fileName}', '${panelId}')" class="h-7 px-2 bg-surface border border-line text-ink text-[11px] hover:bg-subtle">선택복원</button>
-              <button type="button" onclick="deleteSnapshot('${fileName}')" class="h-7 px-2 bg-surface border border-line text-ink text-[11px] hover:bg-subtle">삭제</button>
+              <button type="button" onclick="restoreSnapshot('${safeName}')" class="h-7 px-2 btn-solid text-[11px] rounded">전체복원</button>
+              <button type="button" onclick="toggleSelectivePanel('${safeName}', '${panelId}')" class="h-7 px-2 bg-surface border border-line text-ink text-[11px] hover:bg-subtle rounded">선택복원</button>
+              <button type="button" onclick="deleteSnapshot('${safeName}')" class="h-7 px-2 bg-surface border border-line text-ink text-[11px] hover:bg-subtle rounded">삭제</button>
             </div>
           </div>
           <div id="${panelId}" class="hidden pt-2 border-t border-linelight flex flex-col gap-2">
             <div class="selective-items grid grid-cols-2 gap-1.5"></div>
             <div class="flex justify-end">
-              <button type="button" onclick="restoreSelectedFromSnapshot('${fileName}', '${panelId}')" class="h-7 px-3 bg-artblue text-white text-[11px] font-medium hover:opacity-90">
+              <button type="button" onclick="restoreSelectedFromSnapshot('${safeName}', '${panelId}')" class="h-7 px-3 bg-artblue text-white text-[11px] font-medium hover:opacity-90 rounded">
                 선택한 프로그램만 복원 실행
               </button>
             </div>
@@ -2443,14 +2886,16 @@
       for (const app of appsList) {
         await preloadAppStorage(app.id);
         const count = Object.keys(storageCache[app.id] || {}).length;
+        const pal = getAppPalette(app);
         const row = document.createElement('div');
         row.className = 'px-3 py-2 flex justify-between items-center bg-surface text-xs';
         row.innerHTML = `
-          <div>
-            <span class="font-medium text-ink">${app.name}</span>
-            <span class="font-mono text-[10px] text-inkmuted ml-1.5">(${count} 항목 저장됨)</span>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${pal.swatch};"></span>
+            <span class="font-medium text-ink">${escapeHtml(app.name)}</span>
+            <span class="font-mono text-[10px] text-inkmuted">(${count} 항목 저장됨)</span>
           </div>
-          <button type="button" onclick="resetSingleAppData('${app.id}')" ${count === 0 ? 'disabled' : ''} class="h-6 px-2 border border-red-400 text-red-600 text-[11px] hover:bg-red-600 hover:text-white disabled:opacity-35 disabled:pointer-events-none transition-colors">
+          <button type="button" onclick="resetSingleAppData('${app.id}')" ${count === 0 ? 'disabled' : ''} class="h-6 px-2 border border-red-400 text-red-600 text-[11px] hover:bg-red-600 hover:text-white disabled:opacity-35 disabled:pointer-events-none transition-colors rounded">
             초기화
           </button>
         `;
@@ -2478,7 +2923,9 @@
       showToast(`[${app.name}] 데이터가 초기화되었습니다.`);
     }
 
-    /* 즉시 부트스트랩 실행 */
+    /* =========================================================================
+       10. 부트스트랩 초기화
+       ========================================================================= */
     async function bootZalnetSuite() {
       if (isSuiteBooted) return;
       isSuiteBooted = true;
