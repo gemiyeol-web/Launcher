@@ -527,8 +527,8 @@
     <span>⛶ 전체화면 종료 (ESC)</span>
   </button>
 
-  <!-- 알림 토스트 -->
-  <div id="toast-box" class="hidden fixed bottom-4 right-4 bg-ink text-surface px-4 py-2.5 text-xs font-mono z-[999] shadow-lg border border-white/10 max-w-md rounded"></div>
+  <!-- 알림 토스트 (모든 테마에서 일관된 초록색 기본 배경 유지) -->
+  <div id="toast-box" class="hidden fixed bottom-4 right-4 bg-green-700 text-white px-4 py-2.5 text-xs font-mono z-[999] shadow-lg border border-green-500/40 max-w-md rounded"></div>
 
   <!-- 모달 1: 프로그램 정보 수정 및 신규 추가 -->
   <div id="edit-modal" class="hidden fixed inset-0 bg-black/45 items-center justify-center z-50 p-4">
@@ -952,19 +952,27 @@
       return `<span style="color: var(--card-accent-text);">${escapeHtml(clean)}</span>`;
     }
 
-    /* 커스텀 토스트 알림 표시 */
+    /* 커스텀 토스트 알림 표시 (라이트·다크 모든 테마에서 초록색 배경 고정, 오류만 빨간색) */
     let toastTimer = null;
     function showToast(message, type = 'info') {
       const el = document.getElementById('toast-box');
       if (!el) return;
       el.innerText = message;
-      el.classList.remove('hidden', 'bg-ink', 'bg-red-700', 'bg-green-700', 'text-surface', 'text-white');
+      el.classList.remove(
+        'hidden',
+        'bg-ink',
+        'bg-red-700',
+        'bg-green-700',
+        'text-surface',
+        'text-white',
+        'border-white/10',
+        'border-red-400/40',
+        'border-green-500/40'
+      );
       if (type === 'error') {
-        el.classList.add('bg-red-700', 'text-white');
-      } else if (type === 'success') {
-        el.classList.add('bg-green-700', 'text-white');
+        el.classList.add('bg-red-700', 'text-white', 'border-red-400/40');
       } else {
-        el.classList.add('bg-ink', 'text-surface');
+        el.classList.add('bg-green-700', 'text-white', 'border-green-500/40');
       }
 
       clearTimeout(toastTimer);
