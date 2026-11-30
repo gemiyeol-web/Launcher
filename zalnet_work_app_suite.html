@@ -273,6 +273,10 @@
         <span>⚙️</span>
         <span class="hidden sm:inline">설정</span>
       </button>
+      <button type="button" id="btn-open-download-folder" onclick="openDownloadFolder()" title="다운로드 폴더 열기" class="h-[30px] px-2.5 bg-surface border border-line text-ink text-xs hover:bg-subtle transition-colors flex items-center gap-1.5 rounded">
+        <span>📁</span>
+        <span class="hidden sm:inline">폴더</span>
+      </button>
       <button type="button" onclick="toggleFocusFullscreen()" title="전체화면 집중 모드 (F11)" class="h-[30px] px-2.5 btn-solid border text-xs transition-colors flex items-center gap-1.5 rounded">
         <span>⛶</span>
         <span class="hidden sm:inline">전체화면</span>
@@ -2691,6 +2695,27 @@
         }
       }
       showToast('현재 웹 프리뷰 모드입니다. EXE 설치 시 저장 폴더가 열립니다.');
+    }
+
+    async function openDownloadFolder() {
+      if (isTauriEnv()) {
+        try {
+          const tauri = getTauri();
+          if (!tauri.path || typeof tauri.path.downloadDir !== 'function') {
+            showToast('다운로드 폴더 경로를 지원하지 않는 환경입니다.', 'error');
+            return;
+          }
+          let dlDir = await tauri.path.downloadDir();
+          dlDir = dlDir.replace(/^\\\\\?\\/, '');
+          await tauri.core.invoke('open_folder', { path: dlDir });
+          showToast('다운로드 폴더를 열었습니다.');
+          return;
+        } catch (e) {
+          showToast(`다운로드 폴더 열기 오류: ${e}`, 'error');
+          return;
+        }
+      }
+      showToast('현재 웹 프리뷰 모드입니다. EXE 설치 시 다운로드 폴더가 열립니다.');
     }
 
     async function toggleFocusFullscreen(forceState) {
