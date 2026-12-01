@@ -898,6 +898,15 @@
     const SETTINGS_KEY = 'zalnet_launcher_settings_v1';
     const LAUNCHER_CONFIG_KEY = 'zalnet_launcher_apps_v1';
     const HTML_CACHE_PREFIX = 'zalnet_app_html_snapshot_';
+    const SHARED_DELIVERY_FILE = 'shared_delivery_data.json';
+    const SHARED_DELIVERY_LS_KEY = 'zalnet_shared_delivery_data_v1';
+
+    /* 납품자료 공유 대상 앱 및 키 식별 규칙 (매출 분석기 <-> 발주 관리 양방향 동기화, 매출 분석기 우선) */
+    const DELIVERY_SYNC_APP_IDS = ['report', 'balju'];
+    function isDeliverySyncKey(key) {
+      if (!key || typeof key !== 'string') return false;
+      return /(delivery|nap|납품|출고|shipment|inbound|발주자료)/i.test(key);
+    }
 
     /* =========================================================================
        2. 전역 상태 변수
@@ -915,6 +924,8 @@
     const appUpdateAvailable = {}; // { [appId]: { nextVersion: string } }
     const updatingAppIds = new Set(); // 캐시 업데이트 진행 중인 앱 잠금
     const openingAppIds = new Set();  // 실행 로딩 중인 앱 잠금
+    let sharedDeliveryStore = { updatedAt: '', sourceApp: '', items: {} };
+    let isApplyingSharedDelivery = false;
     let currentFilter = 'all';
     let currentViewMode = 'grid';
     let dashboardRenderSeq = 0; // 빠른 타이핑 비동기 레이스 방지 시퀀스
@@ -1621,10 +1632,161 @@
         delete saveTimers[appId];
         await writeAppStorageNow(appId);
       }
+      await writeSharedDeliveryNow();
     }
 
     /* =========================================================================
-       7. 자식 iframe 통신 브릿지 (스토리지 동기화 + 파일 다운로드 + 단축키)
+       6-B. 매출 분석기 <-> 발주 관리 공용 납품자료 허브 동기화 (방식 A)
+       ========================================================================= */
+    async function loadSharedDeliveryStore() {
+      if (launcherSettings.sandboxMode) return sharedDeliveryStore;
+
+      if (isTauriEnv()) {
+        try {
+          const filePath = await getFilePath(SHARED_DELIVERY_FILE);
+          const raw = await nativeReadText(filePath);
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && parsed.items && typeof parsed.items === 'object') {
+            sharedDeliveryStore = parsed;
+            return sharedDeliveryStore;
+          }
+        } catch (_) {}
+      }
+
+      try {
+        const rawLs = window.localStorage.getItem(SHARED_DELIVERY_LS_KEY);
+        if (rawLs) {
+          const parsedLs = JSON.parse(rawLs);
+          if (parsedLs && typeof parsedLs === 'object' && parsedLs.items) {
+            sharedDeliveryStore = parsedLs;
+          }
+        }
+      } catch (_) {}
+
+      return sharedDeliveryStore;
+    }
+
+    async function writeSharedDeliveryNow() {
+      if (launcherSettings.sandboxMode) return;
+      const serialized = JSON.stringify(sharedDeliveryStore, null, 2);
+      try {
+        window.localStorage.setItem(SHARED_DELIVERY_LS_KEY, serialized);
+      } catch (_) {}
+
+      if (!isTauriEnv()) return;
+      try {
+        const filePath = await getFilePath(SHARED_DELIVERY_FILE);
+        await nativeWriteText(filePath, serialized);
+      } catch (e) {
+        console.warn('[ZALNET] 공용 납품자료 저장 오류:', e);
+      }
+    }
+
+    /* 실행 중인 자식 iframe에 스토리지 변경 및 납품자료 동기화 푸시 */
+    function pushStorageEntryToRunningFrame(targetAppId, key, value, action = 'set') {
+      const frame = document.getElementById(`frame-${targetAppId}`);
+      if (!frame || !frame.contentWindow) return;
+      try {
+        frame.contentWindow.postMessage({
+          type: 'ZALNET_SYNC_FROM_LAUNCHER',
+          appId: targetAppId,
+          action,
+          key,
+          value
+        }, '*');
+      } catch (_) {}
+    }
+
+    /* 소스 앱에서 납품자료 키가 변경/삭제될 때 공용 허브 및 상대 앱에 전파 */
+    async function syncDeliveryKeyFromApp(sourceAppId, key, value, action = 'set') {
+      if (isApplyingSharedDelivery) return;
+      if (!DELIVERY_SYNC_APP_IDS.includes(sourceAppId)) return;
+      if (!isDeliverySyncKey(key)) return;
+
+      await loadSharedDeliveryStore();
+      sharedDeliveryStore.updatedAt = new Date().toISOString();
+      sharedDeliveryStore.sourceApp = sourceAppId;
+
+      if (action === 'remove') {
+        delete sharedDeliveryStore.items[key];
+      } else {
+        sharedDeliveryStore.items[key] = String(value);
+      }
+      await writeSharedDeliveryNow();
+
+      const peerAppIds = DELIVERY_SYNC_APP_IDS.filter(id => id !== sourceAppId);
+      for (const peerId of peerAppIds) {
+        isApplyingSharedDelivery = true;
+        try {
+          const peerStore = await preloadAppStorage(peerId);
+          if (action === 'remove') {
+            delete peerStore[key];
+          } else {
+            peerStore[key] = String(value);
+          }
+          await writeAppStorageNow(peerId);
+          pushStorageEntryToRunningFrame(peerId, key, value, action);
+        } finally {
+          isApplyingSharedDelivery = false;
+        }
+      }
+
+      const peerNames = peerAppIds
+        .map(id => (appsList.find(a => a.id === id) || {}).name)
+        .filter(Boolean)
+        .join(', ');
+      if (peerNames && action !== 'remove') {
+        showToast(`납품자료가 공용 허브에 저장되어 [${peerNames}]에도 동기화되었습니다.`, 'success');
+      }
+    }
+
+    /* 앱 로드 시 기존 납품자료 허브와 상태 맞추기 (매출 분석기(report) 최신 데이터 우선) */
+    async function reconcileDeliveryDataForApp(appId) {
+      if (!DELIVERY_SYNC_APP_IDS.includes(appId)) return;
+      await loadSharedDeliveryStore();
+      const appStore = await preloadAppStorage(appId);
+
+      // 1) 앱에 이미 납품자료 키가 있으면 공용 허브와 병합 (report가 더 최신이거나 허브가 비어있을 때 우선 반영)
+      let localHasDelivery = false;
+      for (const k of Object.keys(appStore)) {
+        if (!isDeliverySyncKey(k)) continue;
+        localHasDelivery = true;
+        const shouldPushToHub =
+          !Object.prototype.hasOwnProperty.call(sharedDeliveryStore.items, k) ||
+          appId === 'report';
+        if (shouldPushToHub) {
+          sharedDeliveryStore.items[k] = appStore[k];
+          sharedDeliveryStore.updatedAt = new Date().toISOString();
+          sharedDeliveryStore.sourceApp = appId;
+        }
+      }
+      if (localHasDelivery) {
+        await writeSharedDeliveryNow();
+      }
+
+      // 2) 공용 허브에 있는 납품자료 키를 현재 앱 스토리지에도 반영
+      const hubEntries = Object.entries(sharedDeliveryStore.items || {});
+      if (hubEntries.length > 0) {
+        isApplyingSharedDelivery = true;
+        try {
+          let changed = false;
+          for (const [k, v] of hubEntries) {
+            if (appStore[k] !== v) {
+              appStore[k] = v;
+              changed = true;
+            }
+          }
+          if (changed) {
+            await writeAppStorageNow(appId);
+          }
+        } finally {
+          isApplyingSharedDelivery = false;
+        }
+      }
+    }
+
+    /* =========================================================================
+       7. 자식 iframe 통신 브릿지 (스토리지 동기화 + 납품자료 연동 + 다운로드 + 단축키)
        ========================================================================= */
     window.addEventListener('message', async (event) => {
       const msg = event.data;
@@ -1634,14 +1796,17 @@
         const targetStore = launcherSettings.sandboxMode
           ? (sandboxCache[msg.appId] = sandboxCache[msg.appId] || {})
           : (storageCache[msg.appId] = storageCache[msg.appId] || {});
-        targetStore[msg.key] = String(msg.value);
+        const strVal = String(msg.value);
+        targetStore[msg.key] = strVal;
         scheduleAppStorageSave(msg.appId);
+        await syncDeliveryKeyFromApp(msg.appId, msg.key, strVal, 'set');
       } else if (msg.type === 'ZALNET_STORAGE_REMOVE' && msg.appId) {
         const targetStore = launcherSettings.sandboxMode
           ? (sandboxCache[msg.appId] = sandboxCache[msg.appId] || {})
           : (storageCache[msg.appId] = storageCache[msg.appId] || {});
         delete targetStore[msg.key];
         scheduleAppStorageSave(msg.appId);
+        await syncDeliveryKeyFromApp(msg.appId, msg.key, '', 'remove');
       } else if (msg.type === 'ZALNET_STORAGE_CLEAR' && msg.appId) {
         if (launcherSettings.sandboxMode) {
           sandboxCache[msg.appId] = {};
@@ -1731,6 +1896,20 @@
   try {
     Object.defineProperty(window, 'localStorage', { value: proxyStorage, configurable: true });
   } catch (e) {}
+
+  /* 런처 공용 허브에서 다른 앱(매출 분석기 <-> 발주 관리)의 납품자료 변경 수신 */
+  window.addEventListener('message', function(ev) {
+    const d = ev.data;
+    if (!d || d.type !== 'ZALNET_SYNC_FROM_LAUNCHER' || d.appId !== APP_ID) return;
+    if (d.action === 'remove') {
+      delete memStore[d.key];
+    } else {
+      memStore[d.key] = String(d.value);
+    }
+    window.dispatchEvent(new CustomEvent('zalnet-shared-delivery-updated', {
+      detail: { key: d.key, value: d.value, action: d.action }
+    }));
+  });
 
   // Blob URL 다운로드 가로채기 (엑셀/PPT 저장 지원)
   const blobRegistry = new Map();
@@ -2319,7 +2498,9 @@
           }
 
           const initialStore = await preloadAppStorage(appId);
-          const bridgedHtml = injectLauncherBridgeIntoHtml(htmlCode, appId, initialStore);
+          await reconcileDeliveryDataForApp(appId);
+          const syncedStore = await preloadAppStorage(appId);
+          const bridgedHtml = injectLauncherBridgeIntoHtml(htmlCode, appId, syncedStore);
           const blob = new Blob([bridgedHtml], { type: 'text/html;charset=utf-8' });
           const blobUrl = URL.createObjectURL(blob);
           blobUrls[appId] = blobUrl;
@@ -2427,7 +2608,7 @@
         const pal = getAppPalette(app);
         const isActive = activeViewId === app.id;
         const wrap = document.createElement('div');
-        wrap.className = `inline-flex items-center border shrink-0 transition-colors rounded ${
+        wrap.className = `w-[132px] min-w-[96px] inline-flex items-center justify-between border shrink-0 transition-colors rounded ${
           isActive
             ? 'btn-solid'
             : 'bg-subtle border-line text-ink hover:border-inksec'
@@ -2435,18 +2616,18 @@
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'h-[28px] px-2.5 text-[11.5px] font-medium flex items-center gap-1.5';
+        btn.className = 'h-[28px] px-2 flex-1 min-w-0 text-[11.5px] font-medium flex items-center gap-1.5 text-left';
         btn.title = `${app.name} 전환 (Ctrl+${idx + 1})`;
         btn.innerHTML = `
           <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${pal.swatch}; box-shadow: 0 0 0 1px rgba(255,255,255,0.25);"></span>
-          <span>${escapeHtml(app.name)}</span>
+          <span class="truncate">${escapeHtml(app.name)}</span>
         `;
         btn.onclick = () => openOrSwitchApp(app.id, false);
         wrap.appendChild(btn);
 
         const closeX = document.createElement('button');
         closeX.type = 'button';
-        closeX.className = 'h-[28px] px-1.5 text-[10px] opacity-65 hover:opacity-100';
+        closeX.className = 'h-[28px] px-1.5 text-[10px] opacity-65 hover:opacity-100 shrink-0';
         closeX.title = '닫기';
         closeX.innerText = '✕';
         closeX.onclick = (e) => closeRunningApp(app.id, e);
@@ -3386,6 +3567,9 @@
 
       try {
         await loadLauncherConfig();
+        await loadSharedDeliveryStore();
+        await reconcileDeliveryDataForApp('report');
+        await reconcileDeliveryDataForApp('balju');
         await syncTraySettingToRust(launcherSettings.keepInTray !== false);
         await refreshAutostartStateFromNative();
         await runAutoDailyBackup();
