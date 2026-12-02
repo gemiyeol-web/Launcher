@@ -344,7 +344,7 @@
       <div id="status-banner" class="bg-artbluebg border border-artblue/30 px-3.5 py-2.5 flex items-center justify-between mt-8 text-[13px] gap-3 rounded-md flex-wrap sm:flex-nowrap">
         <div class="flex items-center gap-2.5 min-w-0">
           <span class="bg-artblue text-white font-mono text-[10px] font-bold px-2 py-0.5 tracking-[0.05em] rounded shrink-0">GITHUB SYNC</span>
-          <span id="banner-text" class="text-ink truncate">GitHub 저장소의 최신 버전이 자동 반영되며, 매출 분석기·발주 관리 간 납품자료가 자동 동기화됩니다.</span>
+          <span id="banner-text" class="text-ink truncate">GitHub 최신 버전 자동 반영 · 납품자료(매출↔발주) 및 재고자료(발주↔쿠팡)가 자동 동기화됩니다.</span>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button type="button" onclick="openDataFolder()" class="btn-solid font-mono text-[11px] px-3 py-1.5 tracking-[0.04em] transition-colors rounded">
@@ -918,7 +918,9 @@
     const LAUNCHER_CONFIG_KEY = 'zalnet_launcher_apps_v1';
     const HTML_CACHE_PREFIX = 'zalnet_app_html_snapshot_';
     const SHARED_DELIVERY_LOCAL_KEY = 'zalnet_shared_delivery_v1';
+    const SHARED_INVENTORY_LOCAL_KEY = 'zalnet_shared_inventory_v1';
     const DELIVERY_SYNC_APPS = ['report', 'balju'];
+    const INVENTORY_SYNC_APPS = ['balju', 'coupang'];
 
     let appsList = [];
     let launcherSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
@@ -934,6 +936,7 @@
     const openingAppLocks = new Set();
     const updatingAppLocks = new Set();
     let sharedDeliveryStore = { entries: {}, updatedAt: '', sourceApp: '' };
+    let sharedInventoryStore = { entries: {}, updatedAt: '', sourceApp: '' };
     let currentFilter = 'all';
     let dashboardRenderSeq = 0;
     let isSuiteBooted = false;
@@ -1573,6 +1576,9 @@
     /* 매출 분석기(report) ↔ 발주 관리(balju) 공용 납품자료 허브 */
     function isDeliveryDataKey(key, rawValue) {
       const k = String(key || '').toLowerCase();
+      if (/재고|stock|inventory|inven/.test(k) && !/납품|delivery|shipment|outbound|supply/.test(k)) {
+        return false;
+      }
       if (/납품|delivery|shipment|outbound|supply|upload|rawdata|salesdata|ordersdata|excel/.test(k)) {
         return true;
       }
@@ -1580,6 +1586,26 @@
         const trimmed = rawValue.trim();
         if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
           if (/납품|출고|거래처|품목|발주수량|공급가|단가|sku|qty/i.test(trimmed.slice(0, 600))) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    /* 발주 관리(balju) ↔ 쿠팡 관리(coupang) 공용 재고자료 허브 */
+    function isInventoryDataKey(key, rawValue) {
+      const k = String(key || '').toLowerCase();
+      if (/납품|delivery|shipment|outbound|salesdata|ordersdata/.test(k) && !/재고|stock|inventory|inven/.test(k)) {
+        return false;
+      }
+      if (/재고|stock|inventory|inven|warehouse|center|rocket/.test(k)) {
+        return true;
+      }
+      if (typeof rawValue === 'string' && rawValue.length > 20 && rawValue.length < 5000000) {
+        const trimmed = rawValue.trim();
+        if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+          if (/재고|가용재고|물류센터|창고|입고예정|소진|inventory|stock/i.test(trimmed.slice(0, 600))) {
             return true;
           }
         }
@@ -1619,6 +1645,43 @@
       if (isTauriEnv()) {
         try {
           const sharedPath = await getFilePath('shared_delivery_data.json');
+          await nativeWriteText(sharedPath, serialized);
+        } catch (e) {}
+      }
+    }
+
+    async function loadSharedInventoryStore() {
+      if (isTauriEnv()) {
+        try {
+          const sharedPath = await getFilePath('shared_inventory_data.json');
+          const raw = await nativeReadText(sharedPath);
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.entries === 'object') {
+            sharedInventoryStore = parsed;
+            return sharedInventoryStore;
+          }
+        } catch (e) {}
+      }
+      try {
+        const rawLocal = window.localStorage.getItem(SHARED_INVENTORY_LOCAL_KEY);
+        if (rawLocal) {
+          const parsed = JSON.parse(rawLocal);
+          if (parsed && typeof parsed.entries === 'object') {
+            sharedInventoryStore = parsed;
+          }
+        }
+      } catch (e) {}
+      return sharedInventoryStore;
+    }
+
+    async function saveSharedInventoryStore() {
+      const serialized = JSON.stringify(sharedInventoryStore, null, 2);
+      try {
+        window.localStorage.setItem(SHARED_INVENTORY_LOCAL_KEY, serialized);
+      } catch (e) {}
+      if (isTauriEnv()) {
+        try {
+          const sharedPath = await getFilePath('shared_inventory_data.json');
           await nativeWriteText(sharedPath, serialized);
         } catch (e) {}
       }
@@ -1692,6 +1755,75 @@
 
       const targetDeliveryKeys = Object.keys(targetStore).filter(k => isDeliveryDataKey(k, targetStore[k]));
       const keysToMirror = targetDeliveryKeys.length > 0 ? Array.from(new Set([key, ...targetDeliveryKeys])) : [key];
+
+      for (const mirrorKey of keysToMirror) {
+        if (isRemove) {
+          delete targetStore[mirrorKey];
+        } else {
+          targetStore[mirrorKey] = String(value);
+        }
+        pushStorageUpdateToIframe(targetAppId, mirrorKey, value, isRemove);
+      }
+
+      if (!launcherSettings.sandboxMode) {
+        scheduleAppStorageSave(targetAppId);
+      }
+    }
+
+    async function reconcileInventoryDataForApp(appId) {
+      if (!INVENTORY_SYNC_APPS.includes(appId)) return;
+      const store = await preloadAppStorage(appId);
+      const sharedEntries = sharedInventoryStore.entries || {};
+      const sharedKeys = Object.keys(sharedEntries);
+      if (sharedKeys.length === 0) return;
+
+      let changed = false;
+      const existingInventoryKeys = Object.keys(store).filter(k => isInventoryDataKey(k, store[k]));
+
+      for (const sKey of sharedKeys) {
+        const sVal = sharedEntries[sKey];
+        if (store[sKey] !== sVal) {
+          store[sKey] = sVal;
+          changed = true;
+        }
+        // 상대 앱이 다른 키 이름으로 재고자료를 보유 중이던 경우에도 동일 값으로 동기화
+        for (const localKey of existingInventoryKeys) {
+          if (localKey !== sKey && store[localKey] !== sVal) {
+            store[localKey] = sVal;
+            changed = true;
+          }
+        }
+      }
+
+      if (changed && !launcherSettings.sandboxMode) {
+        await writeAppStorageNow(appId);
+      }
+    }
+
+    async function syncInventoryKeyBetweenApps(sourceAppId, key, value, isRemove = false) {
+      if (!INVENTORY_SYNC_APPS.includes(sourceAppId)) return;
+      if (!isInventoryDataKey(key, value)) return;
+
+      sharedInventoryStore.entries = sharedInventoryStore.entries || {};
+      if (isRemove) {
+        delete sharedInventoryStore.entries[key];
+      } else {
+        sharedInventoryStore.entries[key] = String(value);
+      }
+      sharedInventoryStore.updatedAt = new Date().toISOString();
+      sharedInventoryStore.sourceApp = sourceAppId;
+
+      if (!launcherSettings.sandboxMode) {
+        await saveSharedInventoryStore();
+      }
+
+      const targetAppId = sourceAppId === 'balju' ? 'coupang' : 'balju';
+      const targetStore = launcherSettings.sandboxMode
+        ? (sandboxCache[targetAppId] = sandboxCache[targetAppId] || JSON.parse(JSON.stringify(storageCache[targetAppId] || {})))
+        : await preloadAppStorage(targetAppId);
+
+      const targetInventoryKeys = Object.keys(targetStore).filter(k => isInventoryDataKey(k, targetStore[k]));
+      const keysToMirror = targetInventoryKeys.length > 0 ? Array.from(new Set([key, ...targetInventoryKeys])) : [key];
 
       for (const mirrorKey of keysToMirror) {
         if (isRemove) {
@@ -1785,6 +1917,7 @@
         targetStore[msg.key] = String(msg.value);
         scheduleAppStorageSave(msg.appId);
         await syncDeliveryKeyBetweenApps(msg.appId, msg.key, msg.value, false);
+        await syncInventoryKeyBetweenApps(msg.appId, msg.key, msg.value, false);
       } else if (msg.type === 'ZALNET_STORAGE_REMOVE' && msg.appId) {
         const targetStore = launcherSettings.sandboxMode
           ? (sandboxCache[msg.appId] = sandboxCache[msg.appId] || {})
@@ -1792,6 +1925,7 @@
         delete targetStore[msg.key];
         scheduleAppStorageSave(msg.appId);
         await syncDeliveryKeyBetweenApps(msg.appId, msg.key, null, true);
+        await syncInventoryKeyBetweenApps(msg.appId, msg.key, null, true);
       } else if (msg.type === 'ZALNET_STORAGE_CLEAR' && msg.appId) {
         if (launcherSettings.sandboxMode) {
           sandboxCache[msg.appId] = {};
@@ -2012,13 +2146,16 @@
             await writeAppStorageNow(appId);
           }
           await saveSharedDeliveryStore();
+          await saveSharedInventoryStore();
           showToast('새 저장 폴더로 기존 데이터를 복사하고 연결했습니다.');
         } else {
           await loadLauncherConfig();
           await loadSharedDeliveryStore();
+          await loadSharedInventoryStore();
           for (const app of appsList) {
             await preloadAppStorage(app.id);
             await reconcileDeliveryDataForApp(app.id);
+            await reconcileInventoryDataForApp(app.id);
             if (runningAppIds.has(app.id)) {
               await openOrSwitchApp(app.id, true);
             }
@@ -2049,9 +2186,11 @@
 
       await loadLauncherConfig();
       await loadSharedDeliveryStore();
+      await loadSharedInventoryStore();
       for (const app of appsList) {
         await preloadAppStorage(app.id);
         await reconcileDeliveryDataForApp(app.id);
+        await reconcileInventoryDataForApp(app.id);
         if (runningAppIds.has(app.id)) {
           await openOrSwitchApp(app.id, true);
         }
@@ -2609,6 +2748,9 @@
           const initialStore = await preloadAppStorage(appId);
           if (DELIVERY_SYNC_APPS.includes(appId)) {
             await reconcileDeliveryDataForApp(appId);
+          }
+          if (INVENTORY_SYNC_APPS.includes(appId)) {
+            await reconcileInventoryDataForApp(appId);
           }
 
           const bridgedHtml = injectLauncherBridgeIntoHtml(htmlCode, appId, initialStore);
@@ -3674,8 +3816,11 @@
       try {
         await loadLauncherConfig();
         await loadSharedDeliveryStore();
+        await loadSharedInventoryStore();
         await reconcileDeliveryDataForApp('report');
         await reconcileDeliveryDataForApp('balju');
+        await reconcileInventoryDataForApp('balju');
+        await reconcileInventoryDataForApp('coupang');
         await syncTraySettingToRust(launcherSettings.keepInTray !== false);
         await refreshAutostartStateFromNative();
         await runAutoDailyBackup();
