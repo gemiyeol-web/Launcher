@@ -2254,6 +2254,7 @@
   const MAX_BINARY_BYTES = 10 * 1024 * 1024;
   const SANDBOX_IDB_PREFIX = '__zalnet_sandbox_' + APP_ID + '__';
   const touchedDbNames = new Set(Object.keys(INITIAL_IDB || {}));
+  const knownDbVersions = new Map();
 
   function resolveEffectiveDbName(rawName) {
     const clean = String(rawName || '');
@@ -2517,7 +2518,9 @@
         return;
       }
       try {
-        const delReq = window.indexedDB.deleteDatabase(resolveEffectiveDbName(dbName));
+        const effectiveName = resolveEffectiveDbName(dbName);
+        knownDbVersions.delete(effectiveName);
+        const delReq = window.indexedDB.deleteDatabase(effectiveName);
         delReq.onsuccess = () => resolve();
         delReq.onerror = () => resolve();
         delReq.onblocked = () => resolve();
@@ -2546,7 +2549,7 @@
             const store = tx.objectStore(sName);
             const meta = dbData.stores[sName] || {};
             const records = Array.isArray(meta.records) ? meta.records : [];
-            if (records.length === 0) return;
+            if (records.length === 0 && !FORCE_RESTORE_IDB) return;
 
             const countReq = store.count();
             countReq.onsuccess = () => {
@@ -2608,7 +2611,11 @@
       try {
         const dbs = await window.indexedDB.databases();
         (dbs || []).forEach((d) => {
-          if (d && d.name) existingDbMap.set(d.name, Number(d.version) || 1);
+          if (d && d.name) {
+            const ver = Number(d.version) || 1;
+            existingDbMap.set(d.name, ver);
+            knownDbVersions.set(d.name, ver);
+          }
         });
       } catch (_) {}
     }
@@ -2660,6 +2667,7 @@
           openReq.onsuccess = async () => {
             const probeDb = openReq.result;
             const currentVer = probeDb.version || 1;
+            knownDbVersions.set(effectiveName, currentVer);
             const missingStores = storeNames.filter(s => !probeDb.objectStoreNames.contains(s));
 
             if (missingStores.length === 0) {
@@ -2698,7 +2706,9 @@
             upgradeReq.onerror = () => resolve();
             upgradeReq.onblocked = () => resolve();
             upgradeReq.onsuccess = async () => {
-              await writeStoresIntoOpenDb(upgradeReq.result, dbData, storeNames);
+              const upgDb = upgradeReq.result;
+              knownDbVersions.set(effectiveName, upgDb.version || nextVer);
+              await writeStoresIntoOpenDb(upgDb, dbData, storeNames);
               resolve();
             };
           };
@@ -2752,14 +2762,19 @@
         const effectiveName = resolveEffectiveDbName(name);
         let safeVer = version;
         let useVer = hasVersionArg;
-        if (useVer && typeof window.indexedDB.databases === 'function') {
-          try {
-            const dbs = await window.indexedDB.databases();
-            const existing = (dbs || []).find(d => d && d.name === effectiveName);
-            if (existing && Number(existing.version) > Number(version)) {
-              useVer = false;
-            }
-          } catch (_) {}
+        if (useVer) {
+          if (knownDbVersions.has(effectiveName) && knownDbVersions.get(effectiveName) > Number(version)) {
+            useVer = false;
+          } else if (typeof window.indexedDB.databases === 'function') {
+            try {
+              const dbs = await window.indexedDB.databases();
+              const existing = (dbs || []).find(d => d && d.name === effectiveName);
+              if (existing && Number(existing.version) > Number(version)) {
+                knownDbVersions.set(effectiveName, Number(existing.version));
+                useVer = false;
+              }
+            } catch (_) {}
+          }
         }
         realReq = useVer
           ? origIdbOpen.call(window.indexedDB, effectiveName, safeVer)
@@ -2803,7 +2818,11 @@
           return createDeferredIdbOpenRequest(name, version, hasVer);
         }
         const effectiveName = resolveEffectiveDbName(name);
-        return hasVer
+        let useVer = hasVer;
+        if (useVer && knownDbVersions.has(effectiveName) && knownDbVersions.get(effectiveName) > Number(version)) {
+          useVer = false;
+        }
+        return useVer
           ? origIdbOpen.call(this, effectiveName, version)
           : origIdbOpen.call(this, effectiveName);
       };
@@ -3601,7 +3620,7 @@
               const normalized = normalizeBackupPayload(rawObj, file.name);
               if (!normalized) continue;
 
-              if (/[_-](storage|idb)(?:[_-]?\d{6,8}(?:[T_-]\d{4,6})?)?(?:\s*\(\d+\))?\.json$/i.test(lowerName)) {
+              if (/[_-](storage|idb)(?:[_-]?(?:\d{4}[-_]?\d{2}[-_]?\d{2}|\d{6})(?:[T_-]\d{2}[-_]?\d{2}(?:[-_]?\d{2})?)?)?(?:\s*\(\d+\))?\.json$/i.test(lowerName)) {
                 for (const [appId, st] of Object.entries(normalized.appsData || {})) {
                   if (isBackupExcludedApp(appId)) continue;
                   storageCache[appId] = st;
@@ -5204,14 +5223,23 @@
       folder: ['folder', '문서', '문서관리', '폴더', '폴더관리']
     };
 
-    function resolveCanonicalAppId(rawKey, allowSubstring = true) {
-      const clean = String(rawKey || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+    function resolveCanonicalAppId(rawKey, allowSubstring = true, extraApps = [], allowCustomIdFallback = false) {
+      const cleanRaw = String(rawKey || '').trim();
+      const clean = cleanRaw.toLowerCase().replace(/[\s_-]+/g, '');
       if (!clean) return null;
 
       for (const app of appsList) {
         const idNorm = app.id.toLowerCase().replace(/[\s_-]+/g, '');
         const nameNorm = app.name.toLowerCase().replace(/[\s_-]+/g, '');
         if (clean === idNorm || clean === nameNorm) return app.id;
+      }
+      if (Array.isArray(extraApps)) {
+        for (const app of extraApps) {
+          if (!app || !app.id) continue;
+          const idNorm = String(app.id).toLowerCase().replace(/[\s_-]+/g, '');
+          const nameNorm = String(app.name || '').toLowerCase().replace(/[\s_-]+/g, '');
+          if (clean === idNorm || (nameNorm && clean === nameNorm)) return String(app.id);
+        }
       }
       for (const [canonId, aliases] of Object.entries(APP_ID_ALIASES)) {
         for (const alias of aliases) {
@@ -5228,6 +5256,10 @@
           }
         }
       }
+
+      if (allowCustomIdFallback && /^app_[a-z0-9_-]+$/i.test(cleanRaw)) {
+        return cleanRaw;
+      }
       return null;
     }
 
@@ -5236,10 +5268,10 @@
         .trim()
         .replace(/\.json$/i, '')
         .replace(/\s*\(\d+\)$/, '')
-        .replace(/[_-]?\d{4}[-_]?\d{2}[-_]?\d{2}(?:[T_-]\d{2}[-_]?\d{2}(?:[-_]?\d{2})?)?$/i, '')
+        .replace(/[_-]?(?:\d{4}[-_]?\d{2}[-_]?\d{2}|\d{6})(?:[T_-]\d{2}[-_]?\d{2}(?:[-_]?\d{2})?)?$/i, '')
         .replace(/[_-]?(storage|idb|data|backup|snapshot)$/i, '')
         .trim();
-      return resolveCanonicalAppId(base, false);
+      return resolveCanonicalAppId(base, false, [], true);
     }
 
     function normalizeBackupPayload(rawObj, fileNameHint = '') {
@@ -5250,12 +5282,15 @@
         try { parsed = JSON.parse(parsed.content); } catch (_) {}
       }
 
+      const configuredApps = Array.isArray(parsed.launcherConfig)
+        ? parsed.launcherConfig
+        : (Array.isArray(parsed.apps) ? parsed.apps : []);
       const normalizedAppsData = {};
       const normalizedAppsIdbData = {};
       let detectedFormat = 'v2';
 
-      const assignAppData = (rawAppId, rawStore) => {
-        const canonId = resolveCanonicalAppId(rawAppId, false);
+      const assignAppData = (rawAppId, rawStore, allowCustomId = false) => {
+        const canonId = resolveCanonicalAppId(rawAppId, false, configuredApps, allowCustomId);
         let storeObj = rawStore;
         if (typeof storeObj === 'string') {
           try { storeObj = JSON.parse(storeObj); } catch (_) {}
@@ -5271,8 +5306,8 @@
         };
       };
 
-      const assignAppIdbData = (rawAppId, rawIdb) => {
-        const canonId = resolveCanonicalAppId(rawAppId, false);
+      const assignAppIdbData = (rawAppId, rawIdb, allowCustomId = false) => {
+        const canonId = resolveCanonicalAppId(rawAppId, false, configuredApps, allowCustomId);
         let idbObj = rawIdb;
         if (typeof idbObj === 'string') {
           try { idbObj = JSON.parse(idbObj); } catch (_) {}
@@ -5284,34 +5319,34 @@
       const lowerHint = String(fileNameHint || '').toLowerCase();
       const fileNamedAppId = resolveCanonicalAppIdFromFilename(fileNameHint);
 
-      // 0) 개별 앱 저장소/IDB 파일명({appId}_storage.json, {appId}_storage_20261202.json 등) 최우선 매칭
+      // 0) 개별 앱 저장소/IDB 파일명({appId}_storage.json, {appId}_storage_2026-12-02.json 등) 최우선 매칭
       if (
         fileNamedAppId &&
         !parsed.appsData &&
         !parsed.appsIdbData &&
-        (/[_-](storage|idb)(?:[_-]?\d{6,8}(?:[T_-]\d{4,6})?)?(?:\s*\(\d+\))?\.json$/i.test(lowerHint))
+        (/[_-](storage|idb)(?:[_-]?(?:\d{4}[-_]?\d{2}[-_]?\d{2}|\d{6})(?:[T_-]\d{2}[-_]?\d{2}(?:[-_]?\d{2})?)?)?(?:\s*\(\d+\))?\.json$/i.test(lowerHint))
       ) {
         const cleanSingle = { ...parsed };
         delete cleanSingle.formatVersion;
-        const isExplicitIdbFile = /[_-]idb(?:[_-]?\d{6,8}(?:[T_-]\d{4,6})?)?(?:\s*\(\d+\))?\.json$/i.test(lowerHint);
+        const isExplicitIdbFile = /[_-]idb(?:[_-]?(?:\d{4}[-_]?\d{2}[-_]?\d{2}|\d{6})(?:[T_-]\d{2}[-_]?\d{2}(?:[-_]?\d{2})?)?)?(?:\s*\(\d+\))?\.json$/i.test(lowerHint);
         const looksLikeIdbDump = Object.values(cleanSingle).some(
           v => v && typeof v === 'object' && !Array.isArray(v) && v.stores && typeof v.stores === 'object'
         );
         if (isExplicitIdbFile || looksLikeIdbDump) {
           detectedFormat = 'single-app-idb-file';
-          assignAppIdbData(fileNamedAppId, cleanSingle);
+          assignAppIdbData(fileNamedAppId, cleanSingle, true);
         } else {
           detectedFormat = 'single-app-storage-file';
-          assignAppData(fileNamedAppId, cleanSingle);
+          assignAppData(fileNamedAppId, cleanSingle, true);
         }
       } else if ((parsed.appsData && typeof parsed.appsData === 'object') || (parsed.appsIdbData && typeof parsed.appsIdbData === 'object')) {
-        // Case A: 표준 v2 포맷
+        // Case A: 표준 v2 포맷 (사용자 추가 앱 ID 포함 허용)
         detectedFormat = 'v2';
         if (parsed.appsData && typeof parsed.appsData === 'object') {
-          for (const [k, v] of Object.entries(parsed.appsData)) assignAppData(k, v);
+          for (const [k, v] of Object.entries(parsed.appsData)) assignAppData(k, v, true);
         }
         if (parsed.appsIdbData && typeof parsed.appsIdbData === 'object') {
-          for (const [k, v] of Object.entries(parsed.appsIdbData)) assignAppIdbData(k, v);
+          for (const [k, v] of Object.entries(parsed.appsIdbData)) assignAppIdbData(k, v, true);
         }
       } else if (Array.isArray(parsed)) {
         // Case D: 배열형 백업
@@ -5320,12 +5355,12 @@
           if (!entry || typeof entry !== 'object') continue;
           const aId = entry.appId || entry.id || entry.app || entry.name;
           const dObj = entry.data || entry.storage || entry.localStorage || entry.items;
-          if (aId && dObj) assignAppData(aId, dObj);
-          if (aId && entry.idb) assignAppIdbData(aId, entry.idb);
+          if (aId && dObj) assignAppData(aId, dObj, true);
+          if (aId && entry.idb) assignAppIdbData(aId, entry.idb, true);
         }
       } else {
         const topKeys = Object.keys(parsed);
-        const matchedAppKeys = topKeys.filter(k => !!resolveCanonicalAppId(k, false));
+        const matchedAppKeys = topKeys.filter(k => !!resolveCanonicalAppId(k, false, configuredApps, true));
 
         if (matchedAppKeys.length > 0) {
           // Case C: 최상위 키가 앱 ID/이름인 구버전 v1 포맷
@@ -5335,11 +5370,11 @@
             if (val && typeof val === 'object' && !Array.isArray(val)) {
               if (val.localStorage || val.storage || val.data || val.idb) {
                 if (val.localStorage || val.storage || val.data) {
-                  assignAppData(k, val.localStorage || val.storage || val.data);
+                  assignAppData(k, val.localStorage || val.storage || val.data, true);
                 }
-                if (val.idb) assignAppIdbData(k, val.idb);
+                if (val.idb) assignAppIdbData(k, val.idb, true);
               } else {
-                assignAppData(k, val);
+                assignAppData(k, val, true);
               }
             }
           }
@@ -5349,10 +5384,10 @@
           );
           if (wrapperKey) {
             const innerKeys = Object.keys(parsed[wrapperKey]);
-            const innerMatched = innerKeys.filter(k => !!resolveCanonicalAppId(k, false));
+            const innerMatched = innerKeys.filter(k => !!resolveCanonicalAppId(k, false, configuredApps, true));
             if (innerMatched.length > 0) {
               detectedFormat = `v1-wrapper-${wrapperKey}`;
-              for (const k of innerMatched) assignAppData(k, parsed[wrapperKey][k]);
+              for (const k of innerMatched) assignAppData(k, parsed[wrapperKey][k], true);
             }
           }
 
@@ -5361,7 +5396,7 @@
             if (!singleAppId) {
               const voteCounts = {};
               for (const k of topKeys) {
-                const guessed = resolveCanonicalAppId(k, true);
+                const guessed = resolveCanonicalAppId(k, true, configuredApps, false);
                 if (guessed) voteCounts[guessed] = (voteCounts[guessed] || 0) + 1;
               }
               const ranked = Object.entries(voteCounts).sort((a, b) => b[1] - a[1]);
@@ -5377,10 +5412,10 @@
               );
               if (looksLikeIdbDump) {
                 detectedFormat = 'single-app-idb-file';
-                assignAppIdbData(singleAppId, cleanSingle);
+                assignAppIdbData(singleAppId, cleanSingle, true);
               } else {
                 detectedFormat = 'single-app-file';
-                assignAppData(singleAppId, cleanSingle);
+                assignAppData(singleAppId, cleanSingle, true);
               }
             }
           }
@@ -5394,7 +5429,7 @@
         formatVersion: 2,
         detectedFormat,
         createdAt: parsed.createdAt || parsed.updatedAt || new Date().toISOString(),
-        launcherConfig: Array.isArray(parsed.launcherConfig) ? parsed.launcherConfig : (Array.isArray(parsed.apps) ? parsed.apps : null),
+        launcherConfig: configuredApps.length > 0 ? configuredApps : null,
         appsData: normalizedAppsData,
         appsIdbData: normalizedAppsIdbData
       };
