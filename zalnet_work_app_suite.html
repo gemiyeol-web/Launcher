@@ -869,7 +869,7 @@
       },
       {
         id: 'folder',
-        name: '폴더 관리',
+        name: '문서 관리',
         category: 'FILE HUB',
         accentColor: 'rose',
         subtitle: 'Local Folder & Document Hub',
@@ -1488,6 +1488,9 @@
         const matchedDef = DEFAULT_APPS.find(
           def => def.id === item.id || toRawGitHubUrl(def.rawUrl) === toRawGitHubUrl(item.rawUrl)
         );
+        if (item.id === 'folder' && item.name === '폴더 관리') {
+          item.name = '문서 관리';
+        }
         if (!item.accentColor || !APP_COLOR_PALETTE[item.accentColor]) {
           item.accentColor = matchedDef ? matchedDef.accentColor : 'indigo';
         }
@@ -2152,7 +2155,7 @@
         try {
           const rawUrl = toRawGitHubUrl(app.rawUrl);
           if (!rawUrl) continue;
-          const res = await fetch(`${rawUrl}?t=${Date.now()}`);
+          const res = await fetch(`${rawUrl}?t=${Date.now()}`, { cache: 'no-store' });
           if (!res.ok) continue;
           const html = await res.text();
           const detectedVer = (app.autoVersion !== false) ? detectVersionFromHtml(html, rawUrl) : null;
@@ -2191,7 +2194,56 @@
       }
     }
 
-    /* 개별 앱 업데이트 (앱을 실행하지 않고 캐시·버전·날짜만 갱신 후 OPEN 복귀) */
+    /* 실행 중인 앱 조용히 닫기 (업데이트 전 정리용) */
+    async function closeRunningAppSilently(appId) {
+      runningAppIds.delete(appId);
+      openTabOrder = openTabOrder.filter(id => id !== appId);
+      const frame = document.getElementById(`frame-${appId}`);
+      if (frame) frame.remove();
+      if (blobUrls[appId]) {
+        URL.revokeObjectURL(blobUrls[appId]);
+        delete blobUrls[appId];
+      }
+      if (activeViewId === appId) {
+        activeViewId = 'dashboard';
+        document.getElementById('dashboard-view').classList.remove('hidden');
+        document.getElementById('settings-view').classList.add('hidden');
+      }
+    }
+
+    /* 업데이트 직전 기존 데이터 자동 백업 스냅샷 생성 */
+    async function createPreUpdateBackup(targetAppIds = []) {
+      try {
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+        const fileName = `zalnet_preupdate_${stamp}.json`;
+        const payload = await buildBackupPayload();
+        payload.reason = 'pre-update-auto-backup';
+        payload.updatedApps = targetAppIds;
+
+        // 백업 제외 대상 앱이라도 업데이트 직전 로컬 안전 스냅샷에는 현재 상태 보존
+        for (const appId of targetAppIds) {
+          if (!payload.appsData[appId]) {
+            await preloadAppStorage(appId);
+            payload.appsData[appId] = JSON.parse(JSON.stringify(storageCache[appId] || {}));
+          }
+        }
+
+        if (isTauriEnv()) {
+          const tauri = getTauri();
+          const backupDir = await getBackupDir();
+          const fullPath = await tauri.path.join(backupDir, fileName);
+          await nativeWriteText(fullPath, JSON.stringify(payload, null, 2));
+        } else {
+          const existing = JSON.parse(window.localStorage.getItem('zalnet_snapshots') || '{}');
+          existing[fileName] = payload;
+          window.localStorage.setItem('zalnet_snapshots', JSON.stringify(existing));
+        }
+      } catch (e) {
+        console.warn('[ZALNET] 업데이트 전 자동 백업 경고:', e);
+      }
+    }
+
+    /* 개별 앱 업데이트 (실행 중이면 자동 백업 후 종료 + 캐시 갱신 후 즉시 OPEN 복귀) */
     async function updateSingleAppCache(appId, btnEl) {
       const app = appsList.find(a => a.id === appId);
       if (!app || updatingAppLocks.has(appId)) return;
@@ -2202,12 +2254,16 @@
         btnEl.innerText = 'UPDATING...';
       }
 
+      let updateSucceeded = false;
+      let wasRunning = false;
+      let errorMsg = '';
+
       try {
         const rawUrl = toRawGitHubUrl(app.rawUrl);
         let htmlCode = '';
 
         try {
-          const res = await fetch(`${rawUrl}?t=${Date.now()}`);
+          const res = await fetch(`${rawUrl}?t=${Date.now()}`, { cache: 'no-store' });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           htmlCode = await res.text();
         } catch (netErr) {
@@ -2216,6 +2272,14 @@
           } else {
             throw netErr;
           }
+        }
+
+        // 앱이 실행 중이라면 데이터 저장 후 자동 백업 및 프로그램 종료
+        if (runningAppIds.has(app.id)) {
+          wasRunning = true;
+          await flushAllPendingSavesAsync();
+          await createPreUpdateBackup([app.id]);
+          await closeRunningAppSilently(app.id);
         }
 
         await writeAppHtmlCache(app.id, htmlCode);
@@ -2231,21 +2295,29 @@
         delete appUpdateAvailable[app.id];
 
         await saveLauncherConfig();
-        await renderDashboard();
-
-        const runningExtra = runningAppIds.has(app.id)
-          ? ' (실행 중인 화면은 다음 재시작 시 반영됩니다)'
-          : '';
-        showToast(`[${app.name}] 업데이트가 완료되었습니다.${runningExtra}`);
+        updateSucceeded = true;
       } catch (err) {
-        showToast(`[${app.name}] 업데이트 실패: ${err.message}`, 'error');
-        await renderDashboard();
+        errorMsg = err && err.message ? err.message : String(err);
       } finally {
+        // 잠금을 먼저 해제해야 renderDashboard에서 버튼이 즉시 OPEN으로 렌더링됨
         updatingAppLocks.delete(appId);
+        updateHeaderViewControls();
+        renderQuickTabs();
+        await renderDashboard();
+      }
+
+      if (updateSucceeded) {
+        if (wasRunning) {
+          showToast(`[${app.name}] 기존 데이터를 자동 백업하고 프로그램을 종료한 뒤 업데이트를 완료했습니다.`);
+        } else {
+          showToast(`[${app.name}] 업데이트가 완료되었습니다.`);
+        }
+      } else {
+        showToast(`[${app.name}] 업데이트 실패: ${errorMsg}`, 'error');
       }
     }
 
-    /* 일괄 업데이트 (캐시·버전만 안전하게 일괄 갱신) */
+    /* 일괄 업데이트 (실행 중인 앱이 있으면 자동 백업 후 일괄 종료 및 캐시 갱신) */
     async function updateAllAvailableApps() {
       const targetIds = Object.keys(appUpdateAvailable).filter(id => !!appUpdateAvailable[id]);
       if (targetIds.length === 0) return;
@@ -2255,6 +2327,13 @@
 
       showToast(`${targetIds.length}개 프로그램의 최신 버전을 일괄 업데이트하는 중...`);
       let successCount = 0;
+      let closedCount = 0;
+
+      const runningTargets = targetIds.filter(id => runningAppIds.has(id));
+      if (runningTargets.length > 0) {
+        await flushAllPendingSavesAsync();
+        await createPreUpdateBackup(runningTargets);
+      }
 
       for (const appId of targetIds) {
         if (updatingAppLocks.has(appId)) continue;
@@ -2268,7 +2347,7 @@
           const rawUrl = toRawGitHubUrl(app.rawUrl);
           let html = '';
           try {
-            const res = await fetch(`${rawUrl}?t=${Date.now()}`);
+            const res = await fetch(`${rawUrl}?t=${Date.now()}`, { cache: 'no-store' });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             html = await res.text();
           } catch (_) {
@@ -2277,6 +2356,11 @@
             } else {
               throw new Error('네트워크 오류');
             }
+          }
+
+          if (runningAppIds.has(app.id)) {
+            await closeRunningAppSilently(app.id);
+            closedCount++;
           }
 
           await writeAppHtmlCache(app.id, html);
@@ -2296,9 +2380,16 @@
 
       if (batchBtn) batchBtn.disabled = false;
       await saveLauncherConfig();
+      updateHeaderViewControls();
+      renderQuickTabs();
       await renderDashboard();
+
       if (successCount > 0) {
-        showToast(`${successCount}개 프로그램의 업데이트가 완료되었습니다.`);
+        if (closedCount > 0) {
+          showToast(`${successCount}개 업데이트 완료 (실행 중이던 ${closedCount}개 앱은 자동 백업 후 종료됨)`);
+        } else {
+          showToast(`${successCount}개 프로그램의 업데이트가 완료되었습니다.`);
+        }
       } else {
         showToast('업데이트 중 오류가 발생했습니다.', 'error');
       }
@@ -2493,7 +2584,7 @@
             htmlCode = cachedHtml;
           } else {
             try {
-              const res = await fetch(`${rawUrl}?t=${Date.now()}`);
+              const res = await fetch(`${rawUrl}?t=${Date.now()}`, { cache: 'no-store' });
               if (!res.ok) throw new Error(`HTTP ${res.status}`);
               htmlCode = await res.text();
               await writeAppHtmlCache(appId, htmlCode);
@@ -3450,6 +3541,13 @@
       listEl.innerHTML = '';
       fileNames.forEach((fileName, idx) => {
         const isAuto = fileName.startsWith('zalnet_auto_');
+        const isPreUpdate = fileName.startsWith('zalnet_preupdate_');
+        const badgeLabel = isAuto ? 'AUTO DAILY' : isPreUpdate ? 'PRE-UPDATE' : 'MANUAL';
+        const badgeStyle = isAuto
+          ? 'bg-artbluebg text-artblue border border-artblue/30'
+          : isPreUpdate
+            ? 'bg-amber-500/15 text-amber-600 border border-amber-500/35'
+            : 'bg-subtle text-inksec border border-linelight';
         const panelId = `selective-panel-${idx}`;
         const safeName = escapeHtml(fileName);
         const item = document.createElement('div');
@@ -3458,8 +3556,8 @@
           <div class="flex justify-between items-center gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <span class="font-mono text-[9px] px-1.5 py-0.5 rounded ${isAuto ? 'bg-artbluebg text-artblue border border-artblue/30' : 'bg-subtle text-inksec border border-linelight'} font-bold">
-                  ${isAuto ? 'AUTO DAILY' : 'MANUAL'}
+                <span class="font-mono text-[9px] px-1.5 py-0.5 rounded ${badgeStyle} font-bold">
+                  ${badgeLabel}
                 </span>
                 <span class="font-mono text-xs font-semibold text-ink truncate">${safeName}</span>
               </div>
