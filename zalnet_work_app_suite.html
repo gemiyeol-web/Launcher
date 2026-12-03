@@ -282,7 +282,7 @@
       <button type="button" onclick="showDashboard()" title="런처 홈으로 이동 (Ctrl+0)" class="font-black text-[15px] tracking-[0.08em] text-ink flex items-center gap-2 hover:opacity-75 transition-opacity shrink-0">
         <span>◼ ZALNET</span>
       </button>
-      <span id="header-launcher-version" class="font-mono text-[10px] font-bold px-2 py-0.5 bg-subtle border border-line text-inksec rounded shrink-0">v2.9.1</span>
+      <span id="header-launcher-version" class="font-mono text-[10px] font-bold px-2 py-0.5 bg-subtle border border-line text-inksec rounded shrink-0">v2.9.2</span>
       <div class="w-px h-4 bg-line shrink-0"></div>
       <span class="font-mono text-[11px] text-inksec tracking-[0.06em] hidden xl:inline shrink-0">WORK APP SUITE</span>
       <span id="sandbox-header-badge" class="hidden font-mono text-[10px] font-bold px-2 py-0.5 bg-amber-500/20 text-amber-600 border border-amber-500/40 rounded shrink-0">SANDBOX MODE</span>
@@ -417,7 +417,7 @@
       <div class="max-w-5xl mx-auto flex flex-col gap-5">
         <div class="flex items-center justify-between border-b border-line pb-3 gap-3 flex-wrap">
           <div>
-            <div class="font-mono text-[10px] text-inkmuted tracking-[0.08em]">ZALNET LAUNCHER PREFERENCES · v2.9.1</div>
+            <div class="font-mono text-[10px] text-inkmuted tracking-[0.08em]">ZALNET LAUNCHER PREFERENCES · v2.9.2</div>
             <h1 class="text-lg font-extrabold tracking-tight text-ink mt-0.5">런처 환경설정 (SETTINGS)</h1>
           </div>
           <button type="button" onclick="showDashboard()" class="btn-settings">
@@ -561,7 +561,7 @@
               <div class="border-t border-linelight pt-3 flex items-center justify-between gap-2 flex-wrap">
                 <div>
                   <div class="text-xs font-medium text-ink">Launcher version</div>
-                  <div id="settings-launcher-version" class="font-mono text-[11px] text-inkmuted mt-0.5">v2.9.1 (Shared Excel Auto-Sync &amp; Trigger Fix)</div>
+                  <div id="settings-launcher-version" class="font-mono text-[11px] text-inkmuted mt-0.5">v2.9.2 (EXE Bridge &amp; Storage Recovery)</div>
                 </div>
                 <button type="button" onclick="syncAllMetadataFromGitHub(true)" class="btn-settings">
                   <span>↻</span>
@@ -845,7 +845,7 @@
     /* =========================================================================
        1. 런처 버전 및 앱별 시그니처 컬러 팔레트
        ========================================================================= */
-    const LAUNCHER_VERSION = 'v2.9.1';
+    const LAUNCHER_VERSION = 'v2.9.2';
 
     const APP_COLOR_PALETTE = {
       coral: {
@@ -2366,14 +2366,6 @@
     return SANDBOX_DB_PREFIX + logicalName;
   }
 
-  function toLogicalDbName(physicalName) {
-    if (!IS_SANDBOX || typeof physicalName !== 'string') return physicalName;
-    if (physicalName.startsWith(SANDBOX_DB_PREFIX)) {
-      return physicalName.slice(SANDBOX_DB_PREFIX.length);
-    }
-    return physicalName;
-  }
-
   /* 1) ES6 Proxy 기반 독립 LocalStorage 프록시 */
   const storageMethods = {
     get length() { return Object.keys(memStore).length; },
@@ -2852,6 +2844,201 @@
           realReq.onblocked = (ev) => {
             proxyReq.dispatchEvent(ev);
           };
+          realReq.onsuccess = (ev) => {
+            currentStatus = 'success';
+            currentResult = realReq.result;
+            proxyReq.transaction = realReq.transaction;
+            if (currentResult && physicalName) {
+              knownDbVersions.set(physicalName, currentResult.version);
+            }
+            proxyReq.dispatchEvent(ev);
+          };
+          realReq.onerror = (ev) => {
+            currentStatus = 'error';
+            currentError = realReq.error;
+            proxyReq.dispatchEvent(ev);
+          };
+        });
+
+        return proxyReq;
+      };
+    }
+
+    if (origStorePut) {
+      IDBObjectStore.prototype.put = function() {
+        const res = origStorePut.apply(this, arguments);
+        scheduleIdbSnapshotPush();
+        return res;
+      };
+    }
+    if (origStoreAdd) {
+      IDBObjectStore.prototype.add = function() {
+        const res = origStoreAdd.apply(this, arguments);
+        scheduleIdbSnapshotPush();
+        return res;
+      };
+    }
+    if (origStoreDelete) {
+      IDBObjectStore.prototype.delete = function() {
+        const res = origStoreDelete.apply(this, arguments);
+        scheduleIdbSnapshotPush();
+        return res;
+      };
+    }
+    if (origStoreClear) {
+      IDBObjectStore.prototype.clear = function() {
+        const res = origStoreClear.apply(this, arguments);
+        scheduleIdbSnapshotPush();
+        return res;
+      };
+    }
+  } catch (e) {}
+
+  /* 6) 부모 런처의 스냅샷 동기화 요청 응답 */
+  window.addEventListener('message', async function(ev) {
+    const msg = ev.data;
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'ZALNET_REQUEST_SYNC_SNAPSHOT') {
+      let idbSnap = {};
+      try {
+        idbSnap = await dumpAppIndexedDB();
+      } catch (_) {}
+      window.parent.postMessage({
+        type: 'ZALNET_SYNC_SNAPSHOT_REPLY',
+        requestId: msg.requestId || '',
+        appId: APP_ID,
+        localStorage: Object.assign({}, memStore),
+        idbSnapshot: idbSnap
+      }, '*');
+    }
+  });
+
+  /* 7) 파일 다운로드 가로채기 (EXE 다운로드 폴더로 직접 저장) */
+  const blobRegistry = new Map();
+  if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+    const origCreateObjectURL = URL.createObjectURL.bind(URL);
+    const origRevokeObjectURL = URL.revokeObjectURL.bind(URL);
+    URL.createObjectURL = function(obj) {
+      const url = origCreateObjectURL(obj);
+      if (obj instanceof Blob) {
+        blobRegistry.set(url, obj);
+      }
+      return url;
+    };
+    URL.revokeObjectURL = function(url) {
+      setTimeout(function() { blobRegistry.delete(url); }, 5000);
+      return origRevokeObjectURL(url);
+    };
+  }
+
+  function relayBlobToParent(blob, fileName) {
+    if (!blob) return false;
+    try {
+      const reader = new FileReader();
+      reader.onload = function() {
+        const dataUrl = String(reader.result || '');
+        const commaIdx = dataUrl.indexOf(',');
+        const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : '';
+        if (base64) {
+          window.parent.postMessage({
+            type: 'ZALNET_DOWNLOAD_FILE',
+            appId: APP_ID,
+            fileName: fileName || ('export_' + Date.now() + '.bin'),
+            mimeType: blob.type || 'application/octet-stream',
+            base64: base64
+          }, '*');
+        }
+      };
+      reader.readAsDataURL(blob);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function tryInterceptAnchorDownload(anchor) {
+    if (!anchor || anchor.tagName !== 'A') return false;
+    const hasDownload = anchor.hasAttribute('download');
+    const href = anchor.getAttribute('href') || anchor.href || '';
+    if (!hasDownload && !href.startsWith('blob:') && !href.startsWith('data:')) return false;
+
+    const fileName = anchor.getAttribute('download') || ('export_' + Date.now() + '.bin');
+    if (href.startsWith('blob:')) {
+      const blob = blobRegistry.get(href);
+      if (blob && relayBlobToParent(blob, fileName)) {
+        return true;
+      }
+    } else if (href.startsWith('data:')) {
+      const commaIdx = href.indexOf(',');
+      if (commaIdx >= 0) {
+        const header = href.slice(5, commaIdx);
+        const mimeType = header.split(';')[0] || 'application/octet-stream';
+        const isBase64 = header.includes(';base64');
+        const rawPart = href.slice(commaIdx + 1);
+        const base64 = isBase64 ? rawPart : btoa(unescape(encodeURIComponent(decodeURIComponent(rawPart))));
+        window.parent.postMessage({
+          type: 'ZALNET_DOWNLOAD_FILE',
+          appId: APP_ID,
+          fileName: fileName,
+          mimeType: mimeType,
+          base64: base64
+        }, '*');
+        return true;
+      }
+    }
+    return false;
+  }
+
+  const origAnchorClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    if (tryInterceptAnchorDownload(this)) {
+      return;
+    }
+    return origAnchorClick.apply(this, arguments);
+  };
+
+  /* 8) 외부 링크 및 단축키 부모 런처 전달 */
+  document.addEventListener('click', function(e) {
+    const anchor = e.target && e.target.closest ? e.target.closest('a') : null;
+    if (!anchor) return;
+    if (tryInterceptAnchorDownload(anchor)) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    const href = anchor.getAttribute('href') || '';
+    const target = (anchor.getAttribute('target') || '').toLowerCase();
+    if (HTTP_URL_RE.test(href) && (target === '_blank' || target === '_top' || target === '_parent')) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.parent.postMessage({ type: 'ZALNET_OPEN_EXTERNAL', url: anchor.href || href }, '*');
+    }
+  }, true);
+
+  const origWindowOpen = window.open;
+  window.open = function(url, target, features) {
+    const strUrl = typeof url === 'string' ? url.trim() : '';
+    if (HTTP_URL_RE.test(strUrl)) {
+      window.parent.postMessage({ type: 'ZALNET_OPEN_EXTERNAL', url: strUrl }, '*');
+      return null;
+    }
+    return origWindowOpen ? origWindowOpen.apply(this, arguments) : null;
+  };
+
+  window.addEventListener('keydown', function(e) {
+    const ctrlOrMeta = e.ctrlKey || e.metaKey;
+    if (e.key === 'F11' || e.key === 'Escape' || (ctrlOrMeta && e.key >= '0' && e.key <= '9')) {
+      if (e.key === 'F11' || (ctrlOrMeta && e.key >= '0' && e.key <= '9')) {
+        e.preventDefault();
+      }
+      window.parent.postMessage({
+        type: 'ZALNET_SHORTCUT',
+        key: e.key,
+        ctrlOrMeta: ctrlOrMeta
+      }, '*');
+    }
+  }, true);
+
   /* 9) 공용 엑셀 원본 파일 비침습 캡처 & DataTransfer 안전 주입 (동적 input + <label> + 자동 버튼 트리거 지원) */
   const MAX_SHARED_EXCEL_BYTES = 35 * 1024 * 1024;
   const TRIGGER_MEMORY_MS = 60000;
