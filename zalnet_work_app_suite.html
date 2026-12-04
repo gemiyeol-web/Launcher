@@ -86,6 +86,9 @@
 
     * { box-sizing: border-box; }
 
+    /* 오프라인 시 Tailwind CDN 미로드 대비 기본 숨김 안전망 */
+    .hidden { display: none; }
+
     /* 집중 전체화면 모드 토글 */
     body.focus-fullscreen #top-header { display: none !important; }
     body.focus-fullscreen #exit-fullscreen-pill { display: flex !important; }
@@ -282,10 +285,11 @@
       <button type="button" onclick="showDashboard()" title="런처 홈으로 이동 (Ctrl+0)" class="font-black text-[15px] tracking-[0.08em] text-ink flex items-center gap-2 hover:opacity-75 transition-opacity shrink-0">
         <span>◼ ZALNET</span>
       </button>
-      <span id="header-launcher-version" class="font-mono text-[10px] font-bold px-2 py-0.5 bg-subtle border border-line text-inksec rounded shrink-0">v2.9.3</span>
+      <span id="header-launcher-version" class="font-mono text-[10px] font-bold px-2 py-0.5 bg-subtle border border-line text-inksec rounded shrink-0">v2.9.4</span>
       <div class="w-px h-4 bg-line shrink-0"></div>
       <span class="font-mono text-[11px] text-inksec tracking-[0.06em] hidden xl:inline shrink-0">WORK APP SUITE</span>
       <span id="sandbox-header-badge" class="hidden font-mono text-[10px] font-bold px-2 py-0.5 bg-amber-500/20 text-amber-600 border border-amber-500/40 rounded shrink-0">SANDBOX MODE</span>
+      <span id="offline-header-badge" class="hidden font-mono text-[10px] font-bold px-2 py-0.5 bg-red-500/15 text-red-600 border border-red-500/40 rounded shrink-0" title="인터넷 연결이 끊겨 로컬 캐시 모드로 동작 중입니다">OFFLINE</span>
 
       <!-- 실행 중인 앱 빠른 전환 탭 (모든 탭 동일 고정 폭 w-[132px]) -->
       <nav id="quick-tabs" class="flex items-center gap-1 ml-1 overflow-x-auto max-w-[52vw]"></nav>
@@ -417,7 +421,7 @@
       <div class="max-w-5xl mx-auto flex flex-col gap-5">
         <div class="flex items-center justify-between border-b border-line pb-3 gap-3 flex-wrap">
           <div>
-            <div class="font-mono text-[10px] text-inkmuted tracking-[0.08em]">ZALNET LAUNCHER PREFERENCES · v2.9.3</div>
+            <div class="font-mono text-[10px] text-inkmuted tracking-[0.08em]">ZALNET LAUNCHER PREFERENCES · v2.9.4</div>
             <h1 class="text-lg font-extrabold tracking-tight text-ink mt-0.5">런처 환경설정 (SETTINGS)</h1>
           </div>
           <button type="button" onclick="showDashboard()" class="btn-settings">
@@ -561,7 +565,7 @@
               <div class="border-t border-linelight pt-3 flex items-center justify-between gap-2 flex-wrap">
                 <div>
                   <div class="text-xs font-medium text-ink">Launcher version</div>
-                  <div id="settings-launcher-version" class="font-mono text-[11px] text-inkmuted mt-0.5">v2.9.3 (EXE Bridge &amp; Storage Recovery)</div>
+                  <div id="settings-launcher-version" class="font-mono text-[11px] text-inkmuted mt-0.5">v2.9.4 (EXE Bridge &amp; Storage Recovery)</div>
                 </div>
                 <button type="button" onclick="syncAllMetadataFromGitHub(true)" class="btn-settings">
                   <span>↻</span>
@@ -845,7 +849,7 @@
     /* =========================================================================
        1. 런처 버전 및 앱별 시그니처 컬러 팔레트
        ========================================================================= */
-    const LAUNCHER_VERSION = 'v2.9.3';
+    const LAUNCHER_VERSION = 'v2.9.4';
 
     const APP_COLOR_PALETTE = {
       coral: {
@@ -1587,41 +1591,23 @@
       if (resolvedDefaultDataDirCache) return resolvedDefaultDataDirCache;
       const tauri = getTauri();
 
-      let resDataDir = '';
-      let localDataDir = '';
-      try {
-        let base = await tauri.path.resourceDir();
-        base = base.replace(/^\\\\\?\\/, '');
-        resDataDir = await tauri.path.join(base, 'data');
-      } catch (_) {}
-
       try {
         let localBase = await tauri.path.appLocalDataDir();
         localBase = localBase.replace(/^\\\\\?\\/, '');
-        localDataDir = await tauri.path.join(localBase, 'data');
-      } catch (_) {}
-
-      if (resDataDir) {
-        const existingResFiles = await nativeListJson(resDataDir);
-        const writableRes = await verifyDirectoryWritable(resDataDir);
-        if (writableRes && (existingResFiles.length > 0 || !localDataDir)) {
-          resolvedDefaultDataDirCache = resDataDir;
-          return resDataDir;
-        }
-        if (writableRes && localDataDir) {
-          const existingLocalFiles = await nativeListJson(localDataDir);
-          if (existingLocalFiles.length === 0) {
-            resolvedDefaultDataDirCache = resDataDir;
-            return resDataDir;
-          }
-        }
-      }
-
-      if (localDataDir) {
+        const localDataDir = await tauri.path.join(localBase, 'data');
         resolvedDefaultDataDirCache = localDataDir;
         return localDataDir;
-      }
-      return resDataDir || 'Browser LocalStorage (Fallback)';
+      } catch (_) {}
+
+      try {
+        let base = await tauri.path.resourceDir();
+        base = base.replace(/^\\\\\?\\/, '');
+        const resDataDir = await tauri.path.join(base, 'data');
+        resolvedDefaultDataDirCache = resDataDir;
+        return resDataDir;
+      } catch (_) {}
+
+      return 'Browser LocalStorage (Fallback)';
     }
 
     async function getDataDir() {
@@ -1902,6 +1888,248 @@
           await nativeRemoveFile(cacheFile);
         } catch (e) {}
       }
+    }
+
+    /* 오프라인 네트워크 상태 감지 및 자식 앱 외부 CDN 로컬 캐시 (data/cache/vendor) */
+    const VENDOR_CACHE_MEM = new Map();
+    const VENDOR_FETCH_INFLIGHT = new Map();
+    const VENDOR_MAX_BYTES = 10 * 1024 * 1024;
+    const VENDOR_SKIP_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+    let isNetworkOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+
+    function isOfflineNow() {
+      return (typeof navigator !== 'undefined' && navigator.onLine === false) || isNetworkOffline;
+    }
+
+    function updateOfflineBadgeUI(forceState = null) {
+      if (typeof forceState === 'boolean') {
+        isNetworkOffline = forceState;
+      } else if (typeof navigator !== 'undefined') {
+        isNetworkOffline = navigator.onLine === false;
+      }
+      const badge = document.getElementById('offline-header-badge');
+      if (badge) {
+        badge.classList.toggle('hidden', !isOfflineNow());
+      }
+    }
+
+    function initOfflineNetworkMonitor() {
+      updateOfflineBadgeUI();
+      window.addEventListener('offline', () => {
+        updateOfflineBadgeUI(true);
+        showToast('인터넷 연결이 끊겼습니다. 저장된 로컬 캐시(오프라인 모드)로 동작합니다.', 'error');
+      });
+      window.addEventListener('online', () => {
+        updateOfflineBadgeUI(false);
+        showToast('인터넷 연결이 복구되었습니다.');
+      });
+    }
+
+    function shouldSkipVendorUrl(url) {
+      const lower = String(url || '').toLowerCase();
+      if (!lower.startsWith('http://') && !lower.startsWith('https://')) return true;
+      return VENDOR_SKIP_HOSTS.some(h => lower.includes(h));
+    }
+
+    function hashVendorUrl(url) {
+      const str = String(url || '');
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 ^= c;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (c + i);
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      const tail = (str.split('/').pop() || '').split('?')[0].replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 32) || 'asset';
+      return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}_${tail}`;
+    }
+
+    async function getVendorCacheFilePath(url, ext) {
+      const tauri = getTauri();
+      const cacheDir = await getFilePath('cache');
+      const vendorDir = await tauri.path.join(cacheDir, 'vendor');
+      try {
+        await tauri.core.invoke('open_folder_silent_ensure', { path: vendorDir });
+      } catch (e) {
+        if (tauri.fs && tauri.fs.mkdir) {
+          try { await tauri.fs.mkdir(vendorDir, { recursive: true }); } catch (_) {}
+        }
+      }
+      const key = hashVendorUrl(url);
+      return await tauri.path.join(vendorDir, `${key}.${ext}`);
+    }
+
+    async function readVendorCache(url, ext) {
+      const memKey = `${ext}:${url}`;
+      if (VENDOR_CACHE_MEM.has(memKey)) return VENDOR_CACHE_MEM.get(memKey);
+      if (isTauriEnv()) {
+        try {
+          const filePath = await getVendorCacheFilePath(url, ext);
+          const content = await nativeReadText(filePath);
+          if (content) {
+            VENDOR_CACHE_MEM.set(memKey, content);
+            return content;
+          }
+        } catch (_) {}
+      } else {
+        try {
+          const val = await readWebPersistValue(`vendor_${hashVendorUrl(url)}_${ext}`);
+          if (typeof val === 'string' && val) {
+            VENDOR_CACHE_MEM.set(memKey, val);
+            return val;
+          }
+        } catch (_) {}
+      }
+      return '';
+    }
+
+    async function writeVendorCache(url, ext, content) {
+      if (!content || content.length > VENDOR_MAX_BYTES) return;
+      const memKey = `${ext}:${url}`;
+      VENDOR_CACHE_MEM.set(memKey, content);
+      if (isTauriEnv()) {
+        try {
+          const filePath = await getVendorCacheFilePath(url, ext);
+          await nativeWriteText(filePath, content);
+        } catch (_) {}
+      } else {
+        await writeWebPersistValue(`vendor_${hashVendorUrl(url)}_${ext}`, content);
+      }
+    }
+
+    function extractExternalVendorAssets(rawHtml) {
+      const assets = [];
+      const seen = new Set();
+      if (!rawHtml) return assets;
+
+      const scriptRe = /<script\b([^>]*?)\bsrc\s*=\s*(?:"(https?:\/\/[^"]+)"|'(https?:\/\/[^']+)')([^>]*)>\s*<\/script>/gi;
+      let m;
+      while ((m = scriptRe.exec(rawHtml)) !== null) {
+        const url = m[2] || m[3];
+        if (!url || shouldSkipVendorUrl(url) || seen.has(`js:${url}`)) continue;
+        seen.add(`js:${url}`);
+        assets.push({ url, ext: 'js' });
+      }
+
+      const linkRe = /<link\b([^>]*?)>/gi;
+      const relRe = /\brel\s*=\s*(?:"[^"]*\bstylesheet\b[^"]*"|'[^']*\bstylesheet\b[^']*')/i;
+      const hrefRe = /\bhref\s*=\s*(?:"(https?:\/\/[^"]+)"|'(https?:\/\/[^']+)')/i;
+      while ((m = linkRe.exec(rawHtml)) !== null) {
+        const attrs = m[1] || '';
+        if (!relRe.test(attrs)) continue;
+        const hm = hrefRe.exec(attrs);
+        const url = hm && (hm[1] || hm[2]);
+        if (!url || shouldSkipVendorUrl(url) || seen.has(`css:${url}`)) continue;
+        seen.add(`css:${url}`);
+        assets.push({ url, ext: 'css' });
+      }
+      return assets;
+    }
+
+    async function cacheSingleVendorAsset(url, ext) {
+      if (isOfflineNow() || shouldSkipVendorUrl(url)) return false;
+      const lockKey = `${ext}:${url}`;
+      if (VENDOR_FETCH_INFLIGHT.has(lockKey)) return VENDOR_FETCH_INFLIGHT.get(lockKey);
+
+      const job = (async () => {
+        try {
+          const existing = await readVendorCache(url, ext);
+          if (existing) return true;
+          const res = await fetchWithTimeout(url, { mode: 'cors', cache: 'force-cache' }, 8000);
+          if (!res.ok) return false;
+          const text = await res.text();
+          if (!text || text.length > VENDOR_MAX_BYTES) return false;
+          await writeVendorCache(url, ext, text);
+          return true;
+        } catch (_) {
+          return false;
+        } finally {
+          VENDOR_FETCH_INFLIGHT.delete(lockKey);
+        }
+      })();
+
+      VENDOR_FETCH_INFLIGHT.set(lockKey, job);
+      return job;
+    }
+
+    async function precacheAppVendorAssets(rawHtml) {
+      if (isOfflineNow() || !rawHtml) return;
+      const assets = extractExternalVendorAssets(rawHtml);
+      if (assets.length === 0) return;
+      await Promise.allSettled(assets.map(item => cacheSingleVendorAsset(item.url, item.ext)));
+    }
+
+    async function inlineCachedVendorAssets(rawHtml) {
+      let out = String(rawHtml || '');
+      let inlinedCount = 0;
+      let missingCount = 0;
+
+      // 1) 외부 <script src="..."> 인라인 치환 (minified 코드의 $ 문자 보호를 위해 슬라이스 조립)
+      const scriptRe = /<script\b([^>]*?)\bsrc\s*=\s*(?:"(https?:\/\/[^"]+)"|'(https?:\/\/[^']+)')([^>]*)>\s*<\/script>/gi;
+      const typeRe = /\btype\s*=\s*(?:"([^"]+)"|'([^']+)')/i;
+      let parts = [];
+      let lastIdx = 0;
+      let m;
+      while ((m = scriptRe.exec(out)) !== null) {
+        const beforeAttrs = m[1] || '';
+        const url = m[2] || m[3];
+        const afterAttrs = m[4] || '';
+        const allAttrs = `${beforeAttrs} ${afterAttrs}`;
+        const tm = typeRe.exec(allAttrs);
+        const typeVal = (tm && (tm[1] || tm[2]) || '').trim().toLowerCase();
+        const isJsType = !typeVal || typeVal === 'module' || typeVal.includes('javascript');
+
+        if (!isJsType || shouldSkipVendorUrl(url)) continue;
+
+        const cachedJs = await readVendorCache(url, 'js');
+        if (cachedJs) {
+          const safeJs = cachedJs.replace(/<\/script/gi, '<\\/script');
+          const tagOpen = typeVal === 'module' ? '<script type="module">' : '<script>';
+          parts.push(out.slice(lastIdx, m.index));
+          parts.push(`${tagOpen}\n/* ZALNET OFFLINE VENDOR: ${url} */\n${safeJs}\n<` + `/script>`);
+          lastIdx = scriptRe.lastIndex;
+          inlinedCount++;
+        } else {
+          missingCount++;
+        }
+      }
+      if (parts.length > 0) {
+        parts.push(out.slice(lastIdx));
+        out = parts.join('');
+      }
+
+      // 2) 외부 <link rel="stylesheet" href="..."> 인라인 치환
+      const linkRe = /<link\b([^>]*?)>/gi;
+      const relRe = /\brel\s*=\s*(?:"[^"]*\bstylesheet\b[^"]*"|'[^']*\bstylesheet\b[^']*')/i;
+      const hrefRe = /\bhref\s*=\s*(?:"(https?:\/\/[^"]+)"|'(https?:\/\/[^']+)')/i;
+      parts = [];
+      lastIdx = 0;
+      while ((m = linkRe.exec(out)) !== null) {
+        const attrs = m[1] || '';
+        if (!relRe.test(attrs)) continue;
+        const hm = hrefRe.exec(attrs);
+        const url = hm && (hm[1] || hm[2]);
+        if (!url || shouldSkipVendorUrl(url)) continue;
+
+        const cachedCss = await readVendorCache(url, 'css');
+        if (cachedCss) {
+          const safeCss = cachedCss.replace(/<\/style/gi, '<\\/style');
+          parts.push(out.slice(lastIdx, m.index));
+          parts.push(`<style>\n/* ZALNET OFFLINE VENDOR: ${url} */\n${safeCss}\n<` + `/style>`);
+          lastIdx = linkRe.lastIndex;
+          inlinedCount++;
+        } else {
+          missingCount++;
+        }
+      }
+      if (parts.length > 0) {
+        parts.push(out.slice(lastIdx));
+        out = parts.join('');
+      }
+
+      return { html: out, inlinedCount, missingCount };
     }
 
     /* =========================================================================
@@ -4277,18 +4505,27 @@
       openExternalUrl(toWebGitHubUrl(app.rawUrl));
     }
 
-    /* GitHub 메타데이터 병렬 조회 (8초 타임아웃) */
+    /* GitHub 메타데이터 병렬 조회 (8초 타임아웃) + 오프라인 대비 CDN 사전 캐싱 */
     async function syncAllMetadataFromGitHub(showFeedback = false) {
+      if (isOfflineNow()) {
+        if (showFeedback) {
+          showToast('현재 오프라인 상태입니다. 인터넷 연결 후 업데이트를 확인할 수 있습니다.', 'error');
+        }
+        return;
+      }
+
       const btn = document.getElementById('btn-sync-all');
       if (btn) btn.classList.add('animate-spin');
 
       let updatedCount = 0;
+      let anySuccess = false;
       await Promise.allSettled(appsList.map(async (app) => {
         try {
           const rawUrl = toRawGitHubUrl(app.rawUrl);
           if (!rawUrl) return;
           const res = await fetchWithTimeout(`${rawUrl}?t=${Date.now()}`, { cache: 'no-store' }, 8000);
           if (!res.ok) return;
+          anySuccess = true;
           const html = await res.text();
           const detectedVer = !app.versionManual ? detectVersionFromHtml(html, rawUrl) : null;
 
@@ -4299,11 +4536,13 @@
               cachedHtml: html
             };
             updatedCount++;
+            precacheAppVendorAssets(cachedHtml);
           } else {
             delete appUpdateAvailable[app.id];
             if (!cachedHtml) {
               await writeAppHtmlCache(app.id, html);
             }
+            precacheAppVendorAssets(html);
             if (detectedVer) {
               app.version = detectedVer;
             } else if (!app.versionManual && (app.version === 'CHECKING...' || app.version === 'AUTO')) {
@@ -4313,15 +4552,19 @@
         } catch (e) {}
       }));
 
+      if (anySuccess) updateOfflineBadgeUI(false);
       if (btn) btn.classList.remove('animate-spin');
       await saveLauncherConfig();
       await renderDashboard();
 
       if (showFeedback) {
-        if (updatedCount > 0) {
+        if (!anySuccess) {
+          updateOfflineBadgeUI(true);
+          showToast('GitHub 서버에 연결할 수 없습니다. 오프라인 캐시 모드로 동작합니다.', 'error');
+        } else if (updatedCount > 0) {
           showToast(`GitHub에서 ${updatedCount}개 앱의 신규 업데이트를 감지했습니다.`);
         } else {
-          showToast('모든 프로그램의 버전과 연결 상태를 최신으로 확인했습니다.');
+          showToast('모든 프로그램의 버전과 오프라인 캐시를 최신으로 확인했습니다.');
         }
       }
     }
@@ -4411,6 +4654,7 @@
         }
 
         await writeAppHtmlCache(app.id, htmlCode);
+        precacheAppVendorAssets(htmlCode);
         if (!app.versionManual) {
           const detectedVer = detectVersionFromHtml(htmlCode, rawUrl);
           if (detectedVer) {
@@ -4489,6 +4733,7 @@
           }
 
           await writeAppHtmlCache(app.id, html);
+          precacheAppVendorAssets(html);
           if (!app.versionManual) {
             const detectedVer = detectVersionFromHtml(html, rawUrl);
             if (detectedVer) app.version = detectedVer;
@@ -4715,15 +4960,26 @@
           const cachedHtml = await readAppHtmlCache(appId);
           let htmlCode = '';
           let usedOfflineFallback = false;
+          let offlineInlinedCount = 0;
 
-          if (!forceReload && launcherSettings.updateMode === 'manual' && cachedHtml) {
+          if (isOfflineNow()) {
+            if (cachedHtml) {
+              htmlCode = cachedHtml;
+              usedOfflineFallback = true;
+            } else {
+              throw new Error('오프라인 상태이며 로컬 캐시가 없습니다. 인터넷 연결 시 1회 이상 실행해 주세요.');
+            }
+          } else if (!forceReload && launcherSettings.updateMode === 'manual' && cachedHtml) {
             htmlCode = cachedHtml;
+            precacheAppVendorAssets(htmlCode);
           } else {
             try {
               const res = await fetchWithTimeout(`${rawUrl}?t=${Date.now()}`, { cache: 'no-store' }, 8000);
               if (!res.ok) throw new Error(`HTTP ${res.status}`);
               htmlCode = await res.text();
+              updateOfflineBadgeUI(false);
               await writeAppHtmlCache(appId, htmlCode);
+              precacheAppVendorAssets(htmlCode);
               delete appUpdateAvailable[appId];
               app.lastUpdated = getTodayDateString();
               if (!app.versionManual) {
@@ -4735,10 +4991,17 @@
               if (cachedHtml) {
                 htmlCode = cachedHtml;
                 usedOfflineFallback = true;
+                updateOfflineBadgeUI(true);
               } else {
                 throw fetchErr;
               }
             }
+          }
+
+          if (usedOfflineFallback || isOfflineNow()) {
+            const vendorResult = await inlineCachedVendorAssets(htmlCode);
+            htmlCode = vendorResult.html;
+            offlineInlinedCount = vendorResult.inlinedCount;
           }
 
           const initialStore = await preloadAppStorage(appId);
@@ -4780,7 +5043,8 @@
           }
 
           if (usedOfflineFallback && !backgroundOnly) {
-            showToast(`[${app.name}] 오프라인 상태여서 저장된 버전으로 실행했습니다.`);
+            const libMsg = offlineInlinedCount > 0 ? ` (로컬 라이브러리 ${offlineInlinedCount}개 로드)` : '';
+            showToast(`[${app.name}] 오프라인 캐시 모드로 즉시 실행했습니다.${libMsg}`);
           }
         }
 
@@ -7394,6 +7658,7 @@
       const headerVerEl = document.getElementById('header-launcher-version');
       if (headerVerEl) headerVerEl.innerText = LAUNCHER_VERSION;
 
+      initOfflineNetworkMonitor();
       loadSettingsSync();
       loadLauncherConfigSync();
       renderQuickTabs();
