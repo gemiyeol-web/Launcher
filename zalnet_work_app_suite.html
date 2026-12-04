@@ -294,7 +294,6 @@
       <span class="font-mono text-[11px] text-inksec tracking-[0.06em] hidden xl:inline shrink-0">WORK APP SUITE</span>
       <span id="sandbox-header-badge" class="hidden font-mono text-[10px] font-bold px-2 py-0.5 bg-amber-500/20 text-amber-600 border border-amber-500/40 rounded shrink-0">SANDBOX MODE</span>
       <span id="offline-header-badge" class="hidden font-mono text-[10px] font-bold px-2 py-0.5 bg-red-500/15 text-red-600 border border-red-500/40 rounded shrink-0" title="인터넷 연결이 끊겨 로컬 캐시 모드로 동작 중입니다">OFFLINE</span>
-      <span id="save-status-badge" class="hidden font-mono text-[10px] font-semibold px-2 py-0.5 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/35 rounded shrink-0" title="로컬 디스크 데이터 저장 상태"></span>
 
       <!-- 실행 중인 앱 빠른 전환 탭 (모든 탭 동일 고정 폭 w-[132px]) -->
       <nav id="quick-tabs" class="flex items-center gap-1 ml-1 overflow-x-auto max-w-[52vw]"></nav>
@@ -302,6 +301,7 @@
 
     <!-- 우측 유틸리티 액션 버튼 -->
     <div class="flex items-center gap-1.5 shrink-0">
+      <span id="save-status-badge" class="hidden font-mono text-[10px] font-semibold px-2 py-0.5 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/35 rounded shrink-0" title="로컬 디스크 데이터 저장 상태"></span>
       <button type="button" id="btn-reload-current-app" onclick="openOrSwitchApp(activeViewId, true)" title="현재 앱의 최신 GitHub 코드 즉시 새로고침" class="hidden h-[30px] px-2.5 bg-surface border border-line text-ink text-xs font-medium hover:bg-subtle transition-colors items-center gap-1 rounded">
         <span>↻</span>
         <span class="hidden sm:inline">새로고침</span>
@@ -1274,9 +1274,12 @@
     let appSizeTracker = {};
     let activeSaveCount = 0;
     let lastSavedTimeStr = '';
+    let saveShowDelayTimer = null;
+    let saveAutoHideTimer = null;
+    let saveBadgeShownDuringBatch = false;
     let autoSleepIntervalId = null;
 
-    /* 12-A. 실시간 저장 상태 표시기 */
+    /* 12-A. 저자극 저장 상태 표시기 (0.6초 이상 대용량 저장 시만 표시 후 2초 뒤 자동 숨김) */
     function updateSaveStatusBadge(mode, text) {
       const el = document.getElementById('save-status-badge');
       if (!el) return;
@@ -1303,21 +1306,46 @@
     function beginSaveIndicator() {
       if (launcherSettings.sandboxMode) return;
       activeSaveCount++;
-      updateSaveStatusBadge('saving', '💾 저장 중...');
+      clearTimeout(saveAutoHideTimer);
+      if (activeSaveCount === 1 && !saveBadgeShownDuringBatch) {
+        clearTimeout(saveShowDelayTimer);
+        saveShowDelayTimer = setTimeout(() => {
+          if (activeSaveCount > 0) {
+            saveBadgeShownDuringBatch = true;
+            updateSaveStatusBadge('saving', '저장 중...');
+          }
+        }, 600);
+      }
     }
 
     function endSaveIndicator(ok = true) {
       if (launcherSettings.sandboxMode) return;
       activeSaveCount = Math.max(0, activeSaveCount - 1);
       if (!ok) {
+        clearTimeout(saveShowDelayTimer);
+        clearTimeout(saveAutoHideTimer);
+        saveBadgeShownDuringBatch = false;
         updateSaveStatusBadge('error', '⚠ 저장 오류');
         return;
       }
-      if (activeSaveCount > 0) {
-        updateSaveStatusBadge('saving', '💾 저장 중...');
-      } else {
+      if (activeSaveCount === 0) {
+        clearTimeout(saveShowDelayTimer);
         lastSavedTimeStr = formatNowTimeHMS();
-        updateSaveStatusBadge('saved', `✓ 저장됨 ${lastSavedTimeStr}`);
+        const el = document.getElementById('save-status-badge');
+        if (el) el.title = `최근 저장 시각: ${lastSavedTimeStr}`;
+        if (saveBadgeShownDuringBatch) {
+          saveBadgeShownDuringBatch = false;
+          updateSaveStatusBadge('saved', '✓ 저장됨');
+          clearTimeout(saveAutoHideTimer);
+          saveAutoHideTimer = setTimeout(() => {
+            if (activeSaveCount === 0) updateSaveStatusBadge('', '');
+          }, 2000);
+        } else if (el && !el.classList.contains('hidden')) {
+          clearTimeout(saveAutoHideTimer);
+          saveAutoHideTimer = setTimeout(() => {
+            if (activeSaveCount === 0) updateSaveStatusBadge('', '');
+          }, 1500);
+        }
       }
     }
 
@@ -2962,7 +2990,6 @@
 
     function scheduleAppStorageSave(appId) {
       if (launcherSettings.sandboxMode) return;
-      updateSaveStatusBadge('saving', '💾 저장 대기...');
       clearTimeout(saveTimers[appId]);
       saveTimers[appId] = setTimeout(() => {
         writeAppStorageNow(appId);
@@ -3078,7 +3105,6 @@
 
     function scheduleAppIdbSave(appId) {
       if (launcherSettings.sandboxMode) return;
-      updateSaveStatusBadge('saving', '💾 DB 저장 대기...');
       clearTimeout(idbSaveTimers[appId]);
       idbSaveTimers[appId] = setTimeout(() => {
         writeAppIdbNow(appId);
