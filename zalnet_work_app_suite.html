@@ -282,7 +282,7 @@
       <button type="button" onclick="showDashboard()" title="런처 홈으로 이동 (Ctrl+0)" class="font-black text-[15px] tracking-[0.08em] text-ink flex items-center gap-2 hover:opacity-75 transition-opacity shrink-0">
         <span>◼ ZALNET</span>
       </button>
-      <span id="header-launcher-version" class="font-mono text-[10px] font-bold px-2 py-0.5 bg-subtle border border-line text-inksec rounded shrink-0">v2.9.2</span>
+      <span id="header-launcher-version" class="font-mono text-[10px] font-bold px-2 py-0.5 bg-subtle border border-line text-inksec rounded shrink-0">v2.9.3</span>
       <div class="w-px h-4 bg-line shrink-0"></div>
       <span class="font-mono text-[11px] text-inksec tracking-[0.06em] hidden xl:inline shrink-0">WORK APP SUITE</span>
       <span id="sandbox-header-badge" class="hidden font-mono text-[10px] font-bold px-2 py-0.5 bg-amber-500/20 text-amber-600 border border-amber-500/40 rounded shrink-0">SANDBOX MODE</span>
@@ -417,7 +417,7 @@
       <div class="max-w-5xl mx-auto flex flex-col gap-5">
         <div class="flex items-center justify-between border-b border-line pb-3 gap-3 flex-wrap">
           <div>
-            <div class="font-mono text-[10px] text-inkmuted tracking-[0.08em]">ZALNET LAUNCHER PREFERENCES · v2.9.2</div>
+            <div class="font-mono text-[10px] text-inkmuted tracking-[0.08em]">ZALNET LAUNCHER PREFERENCES · v2.9.3</div>
             <h1 class="text-lg font-extrabold tracking-tight text-ink mt-0.5">런처 환경설정 (SETTINGS)</h1>
           </div>
           <button type="button" onclick="showDashboard()" class="btn-settings">
@@ -561,7 +561,7 @@
               <div class="border-t border-linelight pt-3 flex items-center justify-between gap-2 flex-wrap">
                 <div>
                   <div class="text-xs font-medium text-ink">Launcher version</div>
-                  <div id="settings-launcher-version" class="font-mono text-[11px] text-inkmuted mt-0.5">v2.9.2 (EXE Bridge &amp; Storage Recovery)</div>
+                  <div id="settings-launcher-version" class="font-mono text-[11px] text-inkmuted mt-0.5">v2.9.3 (EXE Bridge &amp; Storage Recovery)</div>
                 </div>
                 <button type="button" onclick="syncAllMetadataFromGitHub(true)" class="btn-settings">
                   <span>↻</span>
@@ -845,7 +845,7 @@
     /* =========================================================================
        1. 런처 버전 및 앱별 시그니처 컬러 팔레트
        ========================================================================= */
-    const LAUNCHER_VERSION = 'v2.9.2';
+    const LAUNCHER_VERSION = 'v2.9.3';
 
     const APP_COLOR_PALETTE = {
       coral: {
@@ -1115,12 +1115,54 @@
     const openingAppLocks = new Set();
     const updatingAppLocks = new Set();
     const pendingSnapshotRequests = new Map();
+    const pendingHydratePayloads = {};
+    const pendingDiskIdbSigs = {};
+    const corruptReadGuard = new Set();
+    const existingDiskIdbAppIds = new Set();
+    const applyingSharedExcelLocks = new Set();
+    const IDB_SYNC_SIG_KEY = 'zalnet_idb_disk_sig_v1';
+    let armedBannerExpireTimer = null;
     let sharedExcelMeta = { delivery: null, inventory: null };
     const sharedExcelMemoryPayloads = {};
     let pendingClassification = null;
     let pendingTargetSelection = null;
     let armedExcelBannerState = null;
     const pendingExcelBridgeRequests = new Map();
+
+    function computeTextQuickSig(str) {
+      const s = String(str || '');
+      const len = s.length;
+      if (len === 0) return '0';
+      return `${len}:${s.slice(0, 128)}:${s.slice(Math.max(0, Math.floor(len / 2) - 64), Math.floor(len / 2) + 64)}:${s.slice(-128)}`;
+    }
+
+    function getStoredIdbSig(appId) {
+      try {
+        const map = JSON.parse(window.localStorage.getItem(IDB_SYNC_SIG_KEY) || '{}');
+        return map[appId] || '';
+      } catch (_) { return ''; }
+    }
+
+    function saveStoredIdbSig(appId, sig) {
+      try {
+        const map = JSON.parse(window.localStorage.getItem(IDB_SYNC_SIG_KEY) || '{}');
+        map[appId] = sig;
+        window.localStorage.setItem(IDB_SYNC_SIG_KEY, JSON.stringify(map));
+      } catch (_) {}
+    }
+
+    async function refreshExistingDiskIdbList() {
+      if (!isTauriEnv()) return;
+      try {
+        const dataDir = await getDataDir();
+        const files = await nativeListJson(dataDir);
+        existingDiskIdbAppIds.clear();
+        for (const f of files) {
+          const m = f.match(/^(.+)_idb\.json$/i);
+          if (m && m[1]) existingDiskIdbAppIds.add(m[1]);
+        }
+      } catch (_) {}
+    }
     let autoBackupRefreshTimer = null;
     let isAutoBackupRunning = false;
     let isDirtyForBackup = false;
@@ -1428,7 +1470,6 @@
         if (value) {
           for (const app of appsList) {
             await preloadAppStorage(app.id);
-            await preloadAppIdb(app.id);
           }
         }
         await renderDashboard();
@@ -1980,13 +2021,27 @@
       if (storageCache[appId]) return storageCache[appId];
 
       if (isTauriEnv()) {
+        let raw = '';
         try {
           const filePath = await getFilePath(`${appId}_storage.json`);
-          const raw = await nativeReadText(filePath);
-          storageCache[appId] = JSON.parse(raw) || {};
-          return storageCache[appId];
-        } catch (e) {
+          raw = await nativeReadText(filePath);
+        } catch (_) {
           storageCache[appId] = {};
+          return storageCache[appId];
+        }
+        try {
+          storageCache[appId] = (raw && raw.trim()) ? (JSON.parse(raw) || {}) : {};
+          corruptReadGuard.delete(`storage:${appId}`);
+          return storageCache[appId];
+        } catch (parseErr) {
+          corruptReadGuard.add(`storage:${appId}`);
+          try {
+            const bakPath = await getFilePath(`${appId}_storage_corrupt_${Date.now()}.json`);
+            await nativeWriteText(bakPath, raw);
+          } catch (_) {}
+          showToast(`[${appId}] 저장 파일 파손 감지: 원본을 보존하고 자동 덮어쓰기를 차단했습니다.`, 'error');
+          storageCache[appId] = {};
+          return storageCache[appId];
         }
       } else {
         try {
@@ -2018,6 +2073,7 @@
 
     async function writeAppStorageNow(appId) {
       if (launcherSettings.sandboxMode) return;
+      if (corruptReadGuard.has(`storage:${appId}`)) return;
       const data = storageCache[appId] || {};
       const serialized = JSON.stringify(data, null, 2);
 
@@ -2043,7 +2099,24 @@
     async function preloadAppIdb(appId) {
       if (launcherSettings.sandboxMode) {
         if (!sandboxIdbCache[appId]) {
-          sandboxIdbCache[appId] = JSON.parse(JSON.stringify(idbCache[appId] || {}));
+          let baseData = idbCache[appId];
+          if (!baseData) {
+            if (isTauriEnv()) {
+              try {
+                const filePath = await getFilePath(`${appId}_idb.json`);
+                const raw = await nativeReadText(filePath);
+                baseData = (raw && raw.trim()) ? (JSON.parse(raw) || {}) : {};
+              } catch (_) { baseData = {}; }
+            } else {
+              try {
+                const idbObj = await readWebPersistValue(`idb_${appId}`);
+                baseData = (idbObj && typeof idbObj === 'object')
+                  ? idbObj
+                  : JSON.parse(window.localStorage.getItem(`zalnet_app_idb_${appId}`) || '{}');
+              } catch (_) { baseData = {}; }
+            }
+          }
+          sandboxIdbCache[appId] = JSON.parse(JSON.stringify(baseData || {}));
         }
         return sandboxIdbCache[appId];
       }
@@ -2051,13 +2124,35 @@
       if (idbCache[appId]) return idbCache[appId];
 
       if (isTauriEnv()) {
+        let raw = '';
         try {
           const filePath = await getFilePath(`${appId}_idb.json`);
-          const raw = await nativeReadText(filePath);
-          idbCache[appId] = JSON.parse(raw) || {};
-          return idbCache[appId];
-        } catch (e) {
+          raw = await nativeReadText(filePath);
+        } catch (_) {
           idbCache[appId] = {};
+          return idbCache[appId];
+        }
+        try {
+          idbCache[appId] = (raw && raw.trim()) ? (JSON.parse(raw) || {}) : {};
+          corruptReadGuard.delete(`idb:${appId}`);
+          if (getIdbStats(idbCache[appId]).recordCount > 0) {
+            existingDiskIdbAppIds.add(appId);
+            const sig = computeTextQuickSig(raw);
+            if (getStoredIdbSig(appId) !== sig) {
+              pendingForceIdbRestore.add(appId);
+              pendingDiskIdbSigs[appId] = sig;
+            }
+          }
+          return idbCache[appId];
+        } catch (parseErr) {
+          corruptReadGuard.add(`idb:${appId}`);
+          try {
+            const bakPath = await getFilePath(`${appId}_idb_corrupt_${Date.now()}.json`);
+            await nativeWriteText(bakPath, raw);
+          } catch (_) {}
+          showToast(`[${appId}] 대용량 DB 파일 파손 감지: 원본을 보존하고 자동 덮어쓰기를 차단했습니다.`, 'error');
+          idbCache[appId] = {};
+          return idbCache[appId];
         }
       } else {
         try {
@@ -2087,8 +2182,9 @@
       }
     }
 
-    async function writeAppIdbNow(appId) {
+    async function writeAppIdbNow(appId, markHydrated = true) {
       if (launcherSettings.sandboxMode) return;
+      if (corruptReadGuard.has(`idb:${appId}`)) return;
       const data = idbCache[appId] || {};
       const serialized = JSON.stringify(data);
 
@@ -2096,6 +2192,19 @@
         try {
           const filePath = await getFilePath(`${appId}_idb.json`);
           await nativeWriteText(filePath, serialized);
+          const hasRows = getIdbStats(data).recordCount > 0;
+          if (hasRows) {
+            existingDiskIdbAppIds.add(appId);
+          } else {
+            existingDiskIdbAppIds.delete(appId);
+          }
+          if (markHydrated) {
+            saveStoredIdbSig(appId, computeTextQuickSig(serialized));
+            delete pendingDiskIdbSigs[appId];
+          } else {
+            saveStoredIdbSig(appId, '');
+            if (hasRows) pendingDiskIdbSigs[appId] = computeTextQuickSig(serialized);
+          }
         } catch (e) {
           console.warn(`[ZALNET] ${appId} IndexedDB 디스크 저장 오류:`, e);
         }
@@ -2132,12 +2241,16 @@
       return { storeCount, recordCount };
     }
 
-    function formatStorageSummaryLabel(storeObj, idbObj) {
+    function formatStorageSummaryLabel(storeObj, idbObj, appId = '') {
       const keyCount = Object.keys(storeObj || {}).length;
       const idbStats = getIdbStats(idbObj);
       const parts = [];
       if (keyCount > 0) parts.push(`Local JSON: ${keyCount} keys`);
-      if (idbStats.storeCount > 0) parts.push(`IDB: ${idbStats.storeCount} stores (${idbStats.recordCount} rows)`);
+      if (idbStats.storeCount > 0) {
+        parts.push(`IDB: ${idbStats.storeCount} stores (${idbStats.recordCount} rows)`);
+      } else if (appId && !launcherSettings.sandboxMode && !idbCache[appId] && existingDiskIdbAppIds.has(appId)) {
+        parts.push('IDB: Disk Saved (실행 시 로드)');
+      }
       return parts.length > 0 ? parts.join(' · ') : 'Local JSON: Empty';
     }
 
@@ -2177,7 +2290,7 @@
         const timer = setTimeout(() => {
           pendingSnapshotRequests.delete(requestId);
           resolve();
-        }, 1200);
+        }, 15000);
 
         pendingSnapshotRequests.set(requestId, {
           expected,
@@ -2274,6 +2387,25 @@
             pending.done();
           }
         }
+      } else if (msg.type === 'ZALNET_BRIDGE_READY' && msg.appId) {
+        const pending = pendingHydratePayloads[msg.appId];
+        delete pendingHydratePayloads[msg.appId];
+        const frame = document.getElementById(`frame-${msg.appId}`);
+        const targetWin = event.source || (frame && frame.contentWindow);
+        if (targetWin) {
+          try {
+            targetWin.postMessage({
+              type: 'ZALNET_HYDRATE_IDB',
+              appId: msg.appId,
+              idbData: (pending && pending.idbData) || {},
+              forceRestore: !!(pending && pending.forceRestore)
+            }, '*');
+            if (!launcherSettings.sandboxMode && pendingDiskIdbSigs[msg.appId]) {
+              saveStoredIdbSig(msg.appId, pendingDiskIdbSigs[msg.appId]);
+              delete pendingDiskIdbSigs[msg.appId];
+            }
+          } catch (_) {}
+        }
       } else if (msg.type === 'ZALNET_OPEN_EXTERNAL' && msg.url) {
         await openExternalUrl(msg.url);
       } else if (msg.type === 'ZALNET_SHORTCUT') {
@@ -2337,18 +2469,21 @@
     /* 자식 HTML에 안전한 독립 LocalStorage + IndexedDB + 공용 엑셀 브릿지 주입 */
     function injectLauncherBridgeIntoHtml(rawHtml, appId, initialStorage, initialIdbData, forceRestoreIdb = false, isSandbox = false) {
       const safeStoreJson = JSON.stringify(initialStorage || {}).replace(/<\/script>/gi, '<\\/script>');
-      const safeIdbJson = JSON.stringify(initialIdbData || {}).replace(/<\/script>/gi, '<\\/script>');
+      const initialDbNames = Object.keys(initialIdbData || {});
+      const needHydrateIdb = initialDbNames.length > 0 || !!forceRestoreIdb;
       const bridgeScript = `
 <script>
 (function() {
   const APP_ID = ${JSON.stringify(appId)};
   const memStore = ${safeStoreJson};
-  const INITIAL_IDB = ${safeIdbJson};
-  const FORCE_RESTORE_IDB = ${JSON.stringify(!!forceRestoreIdb)};
+  let INITIAL_IDB = {};
+  const NEED_HYDRATE_IDB = ${JSON.stringify(needHydrateIdb)};
+  let FORCE_RESTORE_IDB = ${JSON.stringify(!!forceRestoreIdb)};
   const IS_SANDBOX = ${JSON.stringify(!!isSandbox)};
+  const APP_DB_PREFIX = '__zalnet_app_' + APP_ID + '__';
   const SANDBOX_DB_PREFIX = '__zalnet_sandbox_' + APP_ID + '__';
   const MAX_BINARY_BYTES = 10 * 1024 * 1024;
-  const touchedDbNames = new Set(Object.keys(INITIAL_IDB || {}));
+  const touchedDbNames = new Set(${JSON.stringify(initialDbNames)});
   const knownDbVersions = new Map();
 
   const HTTP_URL_RE = new RegExp('^https?://', 'i');
@@ -2361,9 +2496,13 @@
   const NORM_KEY_RE = new RegExp('[^a-z0-9가-힣]', 'g');
 
   function toPhysicalDbName(logicalName) {
-    if (!IS_SANDBOX || typeof logicalName !== 'string' || !logicalName) return logicalName;
-    if (logicalName.startsWith(SANDBOX_DB_PREFIX)) return logicalName;
-    return SANDBOX_DB_PREFIX + logicalName;
+    if (typeof logicalName !== 'string' || !logicalName) return logicalName;
+    if (IS_SANDBOX) {
+      if (logicalName.startsWith(SANDBOX_DB_PREFIX)) return logicalName;
+      return SANDBOX_DB_PREFIX + logicalName;
+    }
+    if (logicalName.startsWith(APP_DB_PREFIX)) return logicalName;
+    return APP_DB_PREFIX + logicalName;
   }
 
   /* 1) ES6 Proxy 기반 독립 LocalStorage 프록시 */
@@ -2435,12 +2574,51 @@
       if (typeof Blob !== 'undefined' && val instanceof Blob) return true;
       if (val instanceof ArrayBuffer || ArrayBuffer.isView(val)) {
         if ((val.byteLength || 0) > MAX_BINARY_BYTES) return true;
-        return true;
+        return false;
       }
     } catch (e) {
       return true;
     }
     return false;
+  }
+
+  function bytesToBase64Chunked(bytes) {
+    let bin = '';
+    const step = 0x8000;
+    for (let i = 0; i < bytes.length; i += step) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+    }
+    return btoa(bin);
+  }
+
+  function base64ToUint8(b64) {
+    const bin = atob(String(b64 || ''));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function reviveValue(val, depth) {
+    if (!val || typeof val !== 'object' || depth > 16) return val;
+    if (val.__zalnetType === 'Date' && typeof val.iso === 'string') {
+      return new Date(val.iso);
+    }
+    if (val.__zalnetType === 'Uint8Array' && typeof val.b64 === 'string') {
+      return base64ToUint8(val.b64);
+    }
+    if (val.__zalnetType === 'ArrayBuffer' && typeof val.b64 === 'string') {
+      return base64ToUint8(val.b64).buffer;
+    }
+    if (Array.isArray(val)) {
+      return val.map(function(item) { return reviveValue(item, depth + 1); });
+    }
+    const keys = Object.keys(val);
+    const out = {};
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      out[k] = reviveValue(val[k], depth + 1);
+    }
+    return out;
   }
 
   function sanitizeValue(val, depth, seen) {
@@ -2450,7 +2628,15 @@
     if (t === 'function' || t === 'symbol') return undefined;
     if (t === 'bigint') return String(val);
     if (depth > 14) return undefined;
-    if (val instanceof Date) return isNaN(val.getTime()) ? null : val.toISOString();
+    if (val instanceof Date) return isNaN(val.getTime()) ? null : { __zalnetType: 'Date', iso: val.toISOString() };
+    if (val instanceof ArrayBuffer) {
+      if (val.byteLength > MAX_BINARY_BYTES) return undefined;
+      return { __zalnetType: 'ArrayBuffer', b64: bytesToBase64Chunked(new Uint8Array(val)) };
+    }
+    if (ArrayBuffer.isView(val)) {
+      if (val.byteLength > MAX_BINARY_BYTES) return undefined;
+      return { __zalnetType: 'Uint8Array', b64: bytesToBase64Chunked(new Uint8Array(val.buffer, val.byteOffset, val.byteLength)) };
+    }
     if (isNonSerializableObject(val)) return undefined;
     if (seen.has(val)) return undefined;
     seen.add(val);
@@ -2483,6 +2669,7 @@
   }
 
   const origIdbOpen = window.indexedDB && window.indexedDB.open ? window.indexedDB.open : null;
+  const origIdbDelete = window.indexedDB && window.indexedDB.deleteDatabase ? window.indexedDB.deleteDatabase : null;
   const origStorePut = typeof IDBObjectStore !== 'undefined' ? IDBObjectStore.prototype.put : null;
   const origStoreAdd = typeof IDBObjectStore !== 'undefined' ? IDBObjectStore.prototype.add : null;
   const origStoreDelete = typeof IDBObjectStore !== 'undefined' ? IDBObjectStore.prototype.delete : null;
@@ -2645,12 +2832,13 @@
                 try {
                   const rec = records[i];
                   if (!rec || rec.value === undefined) continue;
+                  const revivedVal = reviveValue(rec.value, 0);
                   if (store.keyPath !== null && store.keyPath !== undefined) {
-                    origStorePut.call(store, rec.value);
+                    origStorePut.call(store, revivedVal);
                   } else if (rec.key !== undefined && rec.key !== null) {
-                    origStorePut.call(store, rec.value, rec.key);
+                    origStorePut.call(store, revivedVal, reviveValue(rec.key, 0));
                   } else {
-                    origStorePut.call(store, rec.value);
+                    origStorePut.call(store, revivedVal);
                   }
                 } catch (_) {}
               }
@@ -2675,10 +2863,37 @@
     }
   }
 
+  async function deletePhysicalDbsByPrefix(prefix, keepSet) {
+    if (!window.indexedDB || typeof window.indexedDB.databases !== 'function') return;
+    try {
+      const dbs = await window.indexedDB.databases();
+      for (const d of (dbs || [])) {
+        if (d && d.name && d.name.startsWith(prefix) && (!keepSet || !keepSet.has(d.name))) {
+          await new Promise((res) => {
+            try {
+              const delReq = origIdbDelete ? origIdbDelete.call(window.indexedDB, d.name) : window.indexedDB.deleteDatabase(d.name);
+              delReq.onsuccess = () => res();
+              delReq.onerror = () => res();
+              delReq.onblocked = () => res();
+            } catch (_) { res(); }
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
   async function restoreInitialIdb() {
-    if (!window.indexedDB || !origIdbOpen || !INITIAL_IDB || typeof INITIAL_IDB !== 'object') return;
-    const dbNames = Object.keys(INITIAL_IDB);
-    if (dbNames.length === 0) return;
+    if (!window.indexedDB || !origIdbOpen) return;
+    const dbNames = (INITIAL_IDB && typeof INITIAL_IDB === 'object') ? Object.keys(INITIAL_IDB) : [];
+    const prefix = IS_SANDBOX ? SANDBOX_DB_PREFIX : APP_DB_PREFIX;
+    if (dbNames.length === 0) {
+      if (FORCE_RESTORE_IDB) await deletePhysicalDbsByPrefix(prefix, null);
+      return;
+    }
+    if (FORCE_RESTORE_IDB) {
+      const keepPhysical = new Set(dbNames.map(n => toPhysicalDbName(n)));
+      await deletePhysicalDbsByPrefix(prefix, keepPhysical);
+    }
 
     let existingVersionMap = new Map();
     if (typeof window.indexedDB.databases === 'function') {
@@ -2756,11 +2971,18 @@
     }
   }
 
-  /* 5) IndexedDB 변경 감지 및 복원 완료 동기화 */
+  /* 5) IndexedDB 변경 감지(덤프 락 포함) 및 부모 비동기 복원 완료 동기화 */
   let idbSnapTimer = null;
+  let isDumpingIdb = false;
+  let needsAnotherDump = false;
   function scheduleIdbSnapshotPush() {
     clearTimeout(idbSnapTimer);
     idbSnapTimer = setTimeout(async () => {
+      if (isDumpingIdb) {
+        needsAnotherDump = true;
+        return;
+      }
+      isDumpingIdb = true;
       try {
         const snapshot = await dumpAppIndexedDB();
         window.parent.postMessage({
@@ -2768,18 +2990,58 @@
           appId: APP_ID,
           snapshot: snapshot
         }, '*');
-      } catch (_) {}
-    }, 1200);
+      } catch (_) {
+      } finally {
+        isDumpingIdb = false;
+        if (needsAnotherDump) {
+          needsAnotherDump = false;
+          scheduleIdbSnapshotPush();
+        }
+      }
+    }, 2500);
   }
 
-  let idbRestoreDone = false;
-  const idbReadyPromise = restoreInitialIdb()
-    .catch(() => {})
-    .finally(() => {
-      idbRestoreDone = true;
-    });
+  let idbRestoreDone = !NEED_HYDRATE_IDB;
+  const idbReadyPromise = !NEED_HYDRATE_IDB
+    ? Promise.resolve()
+    : new Promise((resolve) => {
+        let settled = false;
+        const finish = (idbData, forceFlag) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(waitTimer);
+          window.removeEventListener('message', onHydrateMsg);
+          INITIAL_IDB = idbData || {};
+          if (typeof forceFlag === 'boolean') FORCE_RESTORE_IDB = forceFlag;
+          Object.keys(INITIAL_IDB).forEach(k => touchedDbNames.add(k));
+          restoreInitialIdb().catch(() => {}).finally(() => {
+            idbRestoreDone = true;
+            resolve();
+          });
+        };
+        const waitTimer = setTimeout(() => finish({}, false), 15000);
+        function onHydrateMsg(ev) {
+          const m = ev.data;
+          if (m && m.type === 'ZALNET_HYDRATE_IDB' && m.appId === APP_ID) {
+            finish(m.idbData || {}, !!m.forceRestore);
+          }
+        }
+        window.addEventListener('message', onHydrateMsg);
+        try {
+          window.parent.postMessage({ type: 'ZALNET_BRIDGE_READY', appId: APP_ID }, '*');
+        } catch (_) {
+          finish({}, false);
+        }
+      });
 
   try {
+    if (origIdbDelete) {
+      window.indexedDB.deleteDatabase = function(name) {
+        const logicalName = typeof name === 'string' ? name : '';
+        if (logicalName) touchedDbNames.delete(logicalName);
+        return origIdbDelete.call(window.indexedDB, toPhysicalDbName(logicalName));
+      };
+    }
     if (origIdbOpen) {
       window.indexedDB.open = function(name, version) {
         const logicalName = typeof name === 'string' ? name : '';
@@ -2901,6 +3163,7 @@
     if (msg.type === 'ZALNET_REQUEST_SYNC_SNAPSHOT') {
       let idbSnap = {};
       try {
+        await idbReadyPromise;
         idbSnap = await dumpAppIndexedDB();
       } catch (_) {}
       window.parent.postMessage({
@@ -2921,7 +3184,12 @@
     URL.createObjectURL = function(obj) {
       const url = origCreateObjectURL(obj);
       if (obj instanceof Blob) {
+        if (blobRegistry.size >= 20) {
+          const oldestKey = blobRegistry.keys().next().value;
+          if (oldestKey) blobRegistry.delete(oldestKey);
+        }
         blobRegistry.set(url, obj);
+        setTimeout(function() { blobRegistry.delete(url); }, 60000);
       }
       return url;
     };
@@ -3043,7 +3311,7 @@
   const MAX_SHARED_EXCEL_BYTES = 35 * 1024 * 1024;
   const TRIGGER_MEMORY_MS = 60000;
   const DOWNLOAD_EXCLUDE_RE = new RegExp('(다운로드|양식|샘플|템플릿|내보내기|download|template|sample|export)', 'i');
-  const UPLOAD_TRIGGER_RE = new RegExp('(업로드|불러오기|파일\\s*선택|파일\\s*첨부|엑셀|가져오기|등록|upload|import|browse|choose\\s*file|excel|xlsx)', 'i');
+  const UPLOAD_TRIGGER_RE = new RegExp('(업로드|불러오기|파일\\\\s*선택|파일\\\\s*첨부|엑셀|가져오기|등록|upload|import|browse|choose\\\\s*file|excel|xlsx)', 'i');
   let lastTriggerButtonText = '';
   let lastTriggerTimestamp = 0;
   let armedSharedExcelPayload = null;
@@ -3191,20 +3459,21 @@
     return btoa(binary);
   }
 
-  async function notifyParentCapturedExcel(file, descriptor) {
+  async function notifyParentCapturedExcel(file, descriptor, extraFileCount) {
     if (!file || !isExcelLikeFile(file)) return;
     if (file.size > MAX_SHARED_EXCEL_BYTES) return;
     try {
-      const base64 = await encodeFileToBase64(file);
+      const arrayBuffer = await file.arrayBuffer();
       window.parent.postMessage({
         type: 'ZALNET_EXCEL_FILE_CAPTURED',
         appId: APP_ID,
         fileName: file.name || 'excel_upload.xlsx',
         mimeType: file.type || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         size: file.size || 0,
-        base64: base64,
+        extraFileCount: extraFileCount || 0,
+        arrayBuffer: arrayBuffer,
         descriptor: descriptor || { inputKey: '', inputLabel: '드래그 앤 드롭', explicitSlot: '', id: '', name: '' }
-      }, '*');
+      }, '*', [arrayBuffer]);
     } catch (_) {}
   }
 
@@ -3217,10 +3486,10 @@
 
     const files = target.files;
     if (!files || files.length === 0) return;
-    const excelFile = Array.from(files).find(isExcelLikeFile);
-    if (!excelFile) return;
+    const excelFiles = Array.from(files).filter(isExcelLikeFile);
+    if (excelFiles.length === 0) return;
     const descriptor = buildInputDescriptor(target);
-    notifyParentCapturedExcel(excelFile, descriptor);
+    notifyParentCapturedExcel(excelFiles[0], descriptor, excelFiles.length - 1);
   }
 
   document.addEventListener('change', function(e) {
@@ -3230,8 +3499,8 @@
   document.addEventListener('drop', function(e) {
     try {
       const files = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
-      const excelFile = files.find(isExcelLikeFile);
-      if (!excelFile) return;
+      const excelFiles = files.filter(isExcelLikeFile);
+      if (excelFiles.length === 0) return;
       const dropEl = e.target && e.target.closest ? e.target.closest('section, div, form, main') : null;
       const nearbyInput = dropEl ? dropEl.querySelector('input[type="file"]') : null;
       const descriptor = nearbyInput
@@ -3243,7 +3512,7 @@
             id: '',
             name: ''
           };
-      notifyParentCapturedExcel(excelFile, descriptor);
+      notifyParentCapturedExcel(excelFiles[0], descriptor, excelFiles.length - 1);
     } catch (_) {}
   }, true);
 
@@ -3267,28 +3536,38 @@
     clearTimeout(armedExpireTimer);
   }
 
-  function buildFileFromPayload(fileName, mimeType, base64) {
-    const binary = atob(base64);
-    const len = binary.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+  function buildFileFromPayload(fileName, mimeType, dataPayload) {
+    let bytes;
+    if (dataPayload instanceof ArrayBuffer) {
+      bytes = new Uint8Array(dataPayload);
+    } else if (ArrayBuffer.isView(dataPayload)) {
+      bytes = new Uint8Array(dataPayload.buffer, dataPayload.byteOffset, dataPayload.byteLength);
+    } else {
+      const binary = atob(String(dataPayload || ''));
+      const len = binary.length;
+      bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+    }
     return new File([bytes], fileName || 'shared_excel.xlsx', {
       type: mimeType || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       lastModified: Date.now()
     });
   }
 
-  function injectExcelIntoInputElement(inputEl, fileName, mimeType, base64) {
-    const file = buildFileFromPayload(fileName, mimeType, base64);
+  function injectExcelIntoInputElement(inputEl, fileName, mimeType, dataPayload) {
+    const file = buildFileFromPayload(fileName, mimeType, dataPayload);
     const dt = new DataTransfer();
     dt.items.add(file);
     inputEl.__zalnetInjecting = true;
-    inputEl.files = dt.files;
-    inputEl.dispatchEvent(new Event('input', { bubbles: true }));
-    inputEl.dispatchEvent(new Event('change', { bubbles: true }));
-    setTimeout(function() {
-      inputEl.__zalnetInjecting = false;
-    }, 800);
+    try {
+      inputEl.files = dt.files;
+      inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+      inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+    } finally {
+      setTimeout(function() {
+        inputEl.__zalnetInjecting = false;
+      }, 800);
+    }
   }
 
   function handleArmedInputTrigger(inputEl) {
@@ -3298,7 +3577,7 @@
 
     const meta = buildInputDescriptor(inputEl);
     setTimeout(function() {
-      injectExcelIntoInputElement(inputEl, payload.fileName, payload.mimeType, payload.base64);
+      injectExcelIntoInputElement(inputEl, payload.fileName, payload.mimeType, payload.arrayBuffer || payload.base64);
       window.parent.postMessage({
         type: 'ZALNET_ARMED_INJECT_SUCCESS',
         appId: APP_ID,
@@ -3318,7 +3597,7 @@
       if (armedSharedExcelPayload) {
         const payload = armedSharedExcelPayload;
         clearArmedSharedExcel();
-        const file = buildFileFromPayload(payload.fileName, payload.mimeType, payload.base64);
+        const file = buildFileFromPayload(payload.fileName, payload.mimeType, payload.arrayBuffer || payload.base64);
         const mockHandle = {
           kind: 'file',
           name: file.name,
@@ -3457,7 +3736,11 @@
     const domInputs = Array.from(document.querySelectorAll('input[type="file"]'));
     const merged = [...domInputs];
     dynamicFileInputs.forEach(function(el) {
-      if (el && el.type === 'file' && !merged.includes(el)) {
+      if (!el || !el.isConnected) {
+        dynamicFileInputs.delete(el);
+        return;
+      }
+      if (el.type === 'file' && !merged.includes(el)) {
         merged.push(el);
       }
     });
@@ -3479,7 +3762,8 @@
         slotId: msg.slotId,
         fileName: msg.fileName,
         mimeType: msg.mimeType,
-        base64: msg.base64
+        base64: msg.base64,
+        arrayBuffer: msg.arrayBuffer || null
       };
       clearTimeout(armedExpireTimer);
       armedExpireTimer = setTimeout(function() {
@@ -3516,14 +3800,15 @@
             slotId: msg.slotId,
             fileName: msg.fileName,
             mimeType: msg.mimeType,
-            base64: msg.base64
+            base64: msg.base64,
+            arrayBuffer: msg.arrayBuffer || null
           };
           clearTimeout(armedExpireTimer);
           armedExpireTimer = setTimeout(function() {
             armedSharedExcelPayload = null;
           }, 60000);
 
-          const autoClicked = msg.autoTriggerUploadButton !== false
+          const autoClicked = msg.autoTriggerUploadButton === true
             ? findAndTriggerDynamicUploadButton(msg.slotId, posWords, negWords, !!msg.singleSlotApp)
             : false;
 
@@ -3601,7 +3886,7 @@
         }
 
         clearArmedSharedExcel();
-        injectExcelIntoInputElement(chosen.element, msg.fileName, msg.mimeType, msg.base64);
+        injectExcelIntoInputElement(chosen.element, msg.fileName, msg.mimeType, msg.arrayBuffer || msg.base64);
         window.parent.postMessage({
           type: 'ZALNET_INJECT_RESULT',
           requestId: msg.requestId || '',
@@ -3638,14 +3923,16 @@
       for (const key of Object.keys(storageCache)) delete storageCache[key];
       for (const key of Object.keys(idbCache)) delete idbCache[key];
       for (const key of Object.keys(loadedSnapshotsCache)) delete loadedSnapshotsCache[key];
+      corruptReadGuard.clear();
 
       await loadLauncherConfig();
       await loadSharedExcelMeta();
+      await refreshExistingDiskIdbList();
       for (const app of appsList) {
         await preloadAppStorage(app.id);
-        await preloadAppIdb(app.id);
         if (forceIdb) pendingForceIdbRestore.add(app.id);
         if (runningAppIds.has(app.id)) {
+          await preloadAppIdb(app.id);
           await openOrSwitchApp(app.id, true, true, true);
         }
       }
@@ -4070,6 +4357,13 @@
           const backupDir = await getBackupDir(true);
           const fullPath = await tauri.path.join(backupDir, fileName);
           await nativeWriteText(fullPath, JSON.stringify(payload));
+          const allFiles = await nativeListJson(backupDir);
+          const preFiles = allFiles
+            .filter(name => name.startsWith('zalnet_preupdate_') && name.endsWith('.json'))
+            .sort((a, b) => extractBackupTimestamp(b) - extractBackupTimestamp(a));
+          for (const oldFile of preFiles.slice(10)) {
+            await nativeRemoveFile(await tauri.path.join(backupDir, oldFile));
+          }
         } else {
           const existing = JSON.parse(window.localStorage.getItem('zalnet_snapshots') || '{}');
           existing[fileName] = payload;
@@ -4452,6 +4746,12 @@
           const forceIdb = pendingForceIdbRestore.has(appId);
           pendingForceIdbRestore.delete(appId);
 
+          if (Object.keys(initialIdb || {}).length > 0 || forceIdb) {
+            pendingHydratePayloads[appId] = { idbData: initialIdb, forceRestore: forceIdb };
+          } else {
+            delete pendingHydratePayloads[appId];
+          }
+
           const bridgedHtml = injectLauncherBridgeIntoHtml(
             htmlCode,
             appId,
@@ -4648,19 +4948,20 @@
         const appIndex = appsList.findIndex(a => a.id === app.id);
         const storeObj = launcherSettings.sandboxMode ? (sandboxCache[app.id] || {}) : (storageCache[app.id] || {});
         const idbObj = launcherSettings.sandboxMode ? (sandboxIdbCache[app.id] || {}) : (idbCache[app.id] || {});
-        const storageSummary = formatStorageSummaryLabel(storeObj, idbObj);
+        const storageSummary = formatStorageSummaryLabel(storeObj, idbObj, app.id);
         const curVer = escapeHtml(app.version || 'V1.0');
         const nextVer = hasNewUpdate ? escapeHtml(updateInfo.nextVersion || 'NEW') : '';
+        const showUpdateBtn = hasNewUpdate && launcherSettings.updateMode === 'manual';
 
         const primaryLabel = isUpdating
           ? 'UPDATING...'
-          : hasNewUpdate
+          : showUpdateBtn
             ? 'UPDATE'
             : isRunning
               ? 'RESUME'
               : 'OPEN';
 
-        const primaryClass = (hasNewUpdate || isRunning) ? 'btn-solid' : 'btn-open-card';
+        const primaryClass = (showUpdateBtn || isRunning) ? 'btn-solid' : 'btn-open-card';
 
         const card = document.createElement('article');
         card.className = `app-card flex flex-col ${isRunning ? 'is-running' : ''}`;
@@ -4751,7 +5052,7 @@
         const primaryBtn = card.querySelector('[data-primary-action]');
         if (primaryBtn) {
           primaryBtn.onclick = () => {
-            if (hasNewUpdate) {
+            if (showUpdateBtn) {
               updateSingleAppCache(app.id, primaryBtn);
             } else {
               openOrSwitchApp(app.id, false);
@@ -4818,13 +5119,12 @@
         const resetPathBtn = document.getElementById('btn-reset-path');
         if (resetPathBtn) resetPathBtn.classList.toggle('hidden', !hasCustomDir);
 
+        await refreshExistingDiskIdbList();
         let needsCardRefresh = false;
         for (const app of initialFiltered) {
           const hadStoreCache = !!(launcherSettings.sandboxMode ? sandboxCache[app.id] : storageCache[app.id]);
-          const hadIdbCache = !!(launcherSettings.sandboxMode ? sandboxIdbCache[app.id] : idbCache[app.id]);
           await preloadAppStorage(app.id);
-          await preloadAppIdb(app.id);
-          if (!hadStoreCache || !hadIdbCache) needsCardRefresh = true;
+          if (!hadStoreCache) needsCardRefresh = true;
         }
 
         if (renderToken !== dashboardRenderSeq) return;
@@ -5462,16 +5762,19 @@
 
               const curKeys = Object.keys(storageCache[appId] || {}).length;
               const curIdbRows = getIdbStats(idbCache[appId]).recordCount;
+              const hasDiskIdb = existingDiskIdbAppIds.has(appId);
 
-              if (overwriteExisting || (curKeys === 0 && curIdbRows === 0)) {
+              if (overwriteExisting || (curKeys === 0 && curIdbRows === 0 && !hasDiskIdb)) {
                 if (normalized.appsData && normalized.appsData[appId]) {
+                  corruptReadGuard.delete(`storage:${appId}`);
                   storageCache[appId] = JSON.parse(JSON.stringify(normalized.appsData[appId]));
                   await writeAppStorageNow(appId);
                   restoredAny = true;
                 }
                 if (normalized.appsIdbData && normalized.appsIdbData[appId]) {
+                  corruptReadGuard.delete(`idb:${appId}`);
                   idbCache[appId] = JSON.parse(JSON.stringify(normalized.appsIdbData[appId]));
-                  await writeAppIdbNow(appId);
+                  await writeAppIdbNow(appId, false);
                   pendingForceIdbRestore.add(appId);
                   restoredAny = true;
                 }
@@ -5507,6 +5810,22 @@
       try {
         await syncAndFlushBeforeBackup();
         const todayFile = `zalnet_auto_${getTodayDateString()}.json`;
+        if (!forceUpdate) {
+          if (isTauriEnv()) {
+            const backupDir = await getBackupDir(true);
+            const existingList = await nativeListJson(backupDir);
+            if (existingList.includes(todayFile)) {
+              updateAutoBackupStatusUI();
+              return false;
+            }
+          } else {
+            const existing = JSON.parse(window.localStorage.getItem('zalnet_snapshots') || '{}');
+            if (existing[todayFile] && countBackupPayloadData(existing[todayFile]).hasAnyData) {
+              updateAutoBackupStatusUI();
+              return false;
+            }
+          }
+        }
         const payload = await buildBackupPayload();
         const newStats = countBackupPayloadData(payload);
 
@@ -5629,10 +5948,14 @@
       };
       for (const app of appsList) {
         if (isBackupExcludedApp(app.id)) continue;
+        const wasIdbCached = !!idbCache[app.id];
         await preloadAppStorage(app.id);
         await preloadAppIdb(app.id);
         payload.appsData[app.id] = storageCache[app.id] || {};
         payload.appsIdbData[app.id] = idbCache[app.id] || {};
+        if (!wasIdbCached && !runningAppIds.has(app.id)) {
+          delete idbCache[app.id];
+        }
       }
       return payload;
     }
@@ -5761,14 +6084,16 @@
         markAppExplicitlyReset(appId, false);
 
         if (payload.appsData && Object.prototype.hasOwnProperty.call(payload.appsData, appId)) {
+          corruptReadGuard.delete(`storage:${appId}`);
           const data = payload.appsData[appId] || {};
           storageCache[appId] = JSON.parse(JSON.stringify(data));
           await writeAppStorageNow(appId);
         }
 
         if (payload.appsIdbData && Object.prototype.hasOwnProperty.call(payload.appsIdbData, appId)) {
+          corruptReadGuard.delete(`idb:${appId}`);
           idbCache[appId] = JSON.parse(JSON.stringify(payload.appsIdbData[appId] || {}));
-          await writeAppIdbNow(appId);
+          await writeAppIdbNow(appId, false);
           pendingForceIdbRestore.add(appId);
         }
 
@@ -5960,17 +6285,20 @@
       if (!listEl) return;
       listEl.innerHTML = '';
 
+      await refreshExistingDiskIdbList();
       for (const app of appsList) {
         await preloadAppStorage(app.id);
-        await preloadAppIdb(app.id);
         const keyCount = Object.keys(storageCache[app.id] || {}).length;
         const idbStats = getIdbStats(idbCache[app.id]);
-        const hasAny = keyCount > 0 || idbStats.storeCount > 0;
+        const hasDiskIdb = existingDiskIdbAppIds.has(app.id);
+        const hasAny = keyCount > 0 || idbStats.storeCount > 0 || hasDiskIdb;
         const pal = getAppPalette(app);
         const isExcluded = isBackupExcludedApp(app.id);
         const countSummary = idbStats.storeCount > 0
           ? `(${keyCount}키 · IDB ${idbStats.storeCount}스토어/${idbStats.recordCount}건)`
-          : `(${keyCount} 항목 저장됨)`;
+          : hasDiskIdb
+            ? `(${keyCount}키 · IDB 디스크 저장됨)`
+            : `(${keyCount} 항목 저장됨)`;
 
         const row = document.createElement('div');
         row.className = 'px-3 py-2 flex justify-between items-center bg-surface text-xs gap-2';
@@ -5990,10 +6318,25 @@
       }
     }
 
-    async function deleteHostIndexedDatabases(dbNames) {
-      if (!window.indexedDB || !Array.isArray(dbNames) || dbNames.length === 0) return;
-      for (const dbName of dbNames) {
-        if (!dbName || dbName.startsWith('zalnet_launcher_')) continue;
+    async function deleteHostIndexedDatabases(dbNames, appId = '') {
+      if (!window.indexedDB) return;
+      const toDelete = new Set();
+      const prefix = appId ? `__zalnet_app_${appId}__` : '';
+      if (Array.isArray(dbNames)) {
+        dbNames.forEach((n) => {
+          if (!n || n.startsWith('zalnet_launcher_')) return;
+          if (prefix) toDelete.add(prefix + n);
+        });
+      }
+      if (prefix && typeof window.indexedDB.databases === 'function') {
+        try {
+          const dbs = await window.indexedDB.databases();
+          (dbs || []).forEach((d) => {
+            if (d && d.name && d.name.startsWith(prefix)) toDelete.add(d.name);
+          });
+        } catch (_) {}
+      }
+      for (const dbName of toDelete) {
         await new Promise((resolve) => {
           try {
             const req = window.indexedDB.deleteDatabase(dbName);
@@ -6022,6 +6365,7 @@
       );
       if (!ok) return;
 
+      await preloadAppIdb(appId);
       const existingDbNames = Object.keys(idbCache[appId] || {});
 
       if (runningAppIds.has(appId)) {
@@ -6030,10 +6374,13 @@
         renderQuickTabs();
       }
 
-      await deleteHostIndexedDatabases(existingDbNames);
+      await deleteHostIndexedDatabases(existingDbNames, appId);
 
+      corruptReadGuard.delete(`storage:${appId}`);
+      corruptReadGuard.delete(`idb:${appId}`);
       storageCache[appId] = {};
       idbCache[appId] = {};
+      existingDiskIdbAppIds.delete(appId);
       markAppExplicitlyReset(appId, true);
       await writeAppStorageNow(appId);
       await writeAppIdbNow(appId);
@@ -6210,8 +6557,45 @@
       }
     }
 
+    async function computeBytesHash(uint8Arr) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const digest = await window.crypto.subtle.digest('SHA-256', uint8Arr);
+          return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (_) {}
+      let h1 = 0x811c9dc5;
+      let h2 = 0x1000193;
+      const step = Math.max(1, Math.floor(uint8Arr.length / 65536));
+      for (let i = 0; i < uint8Arr.length; i += step) {
+        const b = uint8Arr[i];
+        h1 ^= b;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (b + i);
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}_${uint8Arr.length}`;
+    }
+
+    function uint8ToBase64(bytes) {
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToArrayBuffer(b64) {
+      const binary = atob(String(b64 || ''));
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes.buffer;
+    }
+
     async function saveSharedExcelPayload(slotId, base64, sha256) {
-      sharedExcelMemoryPayloads[slotId] = { base64, sha256 };
+      delete sharedExcelMemoryPayloads[slotId];
       if (isTauriEnv()) {
         try {
           const tauri = getTauri();
@@ -6227,31 +6611,16 @@
     }
 
     async function loadSharedExcelPayload(slotId) {
-      const meta = sharedExcelMeta[slotId];
-      const mem = sharedExcelMemoryPayloads[slotId];
-      if (mem && mem.base64 && (!meta || mem.sha256 === meta.sha256)) {
-        return mem.base64;
-      }
-
       if (isTauriEnv()) {
         try {
           const tauri = getTauri();
           const dir = await getSharedExcelDir();
           const filePath = await tauri.path.join(dir, `${slotId}_latest.b64`);
           const b64 = await nativeReadText(filePath);
-          if (b64) {
-            sharedExcelMemoryPayloads[slotId] = { base64: b64, sha256: meta ? meta.sha256 : '' };
-            return b64;
-          }
+          if (b64) return b64;
         } catch (_) {}
       }
-
-      const idbB64 = await readVaultBrowserPayload(slotId);
-      if (idbB64) {
-        sharedExcelMemoryPayloads[slotId] = { base64: idbB64, sha256: meta ? meta.sha256 : '' };
-        return idbB64;
-      }
-      return '';
+      return await readVaultBrowserPayload(slotId);
     }
 
     async function clearSharedExcelSlot(slotId) {
@@ -6274,8 +6643,24 @@
       showToast(`[${slot.badge}] 보관된 공용 엑셀 파일을 비웠습니다.`);
     }
 
+    function resolveSlotAppKey(appId) {
+      if (!appId) return '';
+      if (appId === 'report' || appId === 'balju' || appId === 'coupang') return appId;
+      const app = appsList.find(a => a.id === appId);
+      if (!app) return appId;
+      if (app.iconType === 'report' || app.iconType === 'balju' || app.iconType === 'coupang') {
+        return app.iconType;
+      }
+      const url = String(app.rawUrl || '').toLowerCase();
+      if (url.includes('/coupang/')) return 'coupang';
+      if (url.includes('/balju/')) return 'balju';
+      if (url.includes('/report/')) return 'report';
+      return appId;
+    }
+
     function getAllowedExcelSlotsForApp(appId) {
-      return Object.values(SHARED_EXCEL_SLOTS).filter(slot => slot.apps.includes(appId));
+      const canonical = resolveSlotAppKey(appId);
+      return Object.values(SHARED_EXCEL_SLOTS).filter(slot => slot.apps.includes(appId) || slot.apps.includes(canonical));
     }
 
     function resolveSharedExcelSlotAutomatically(appId, fileName, descriptor, allowedSlots) {
@@ -6307,8 +6692,8 @@
         return { slotId: slot.id, pos, neg, netScore: (pos * 10) - (neg * 15) };
       }).sort((a, b) => b.netScore - a.netScore);
 
-      /* 단일 슬롯 앱(매출 분석기->납품자료, 쿠팡 관리->재고자료)은 반대 키워드 충돌이 없으면 즉시 자동 등록 */
-      if (allowedSlots.length === 1 && scored[0] && scored[0].neg === 0) {
+      /* 단일 슬롯 앱도 긍정 키워드가 1개 이상 일치하고 반대 키워드 충돌이 없을 때만 자동 등록 */
+      if (allowedSlots.length === 1 && scored[0] && scored[0].pos > 0 && scored[0].neg === 0) {
         return { action: 'slot', slotId: scored[0].slotId };
       }
 
@@ -6330,9 +6715,19 @@
       const allowedSlots = getAllowedExcelSlotsForApp(appId);
       if (allowedSlots.length === 0) return;
 
-      const base64 = msg.base64 || '';
-      if (!base64) return;
-      const sha256 = await computeBase64Hash(base64);
+      let base64 = msg.base64 || '';
+      let bytes = null;
+      let sha256 = '';
+      if (msg.arrayBuffer instanceof ArrayBuffer) {
+        bytes = new Uint8Array(msg.arrayBuffer);
+        if (bytes.byteLength === 0) return;
+        sha256 = await computeBytesHash(bytes);
+      } else if (base64) {
+        sha256 = await computeBase64Hash(base64);
+      } else {
+        return;
+      }
+
       const descriptor = msg.descriptor || { inputKey: '', inputLabel: '', explicitSlot: '' };
 
       const alreadyAppliedSame = allowedSlots.some(slot => {
@@ -6346,11 +6741,16 @@
       const decision = resolveSharedExcelSlotAutomatically(appId, msg.fileName, descriptor, allowedSlots);
       if (decision.action === 'ignore') return;
 
+      if (!base64 && bytes) {
+        base64 = uint8ToBase64(bytes);
+      }
+
       const capturedObj = {
         appId,
         fileName: msg.fileName || 'excel_upload.xlsx',
         mimeType: msg.mimeType || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         size: msg.size || 0,
+        extraFileCount: msg.extraFileCount || 0,
         base64,
         sha256,
         inputKey: descriptor.inputKey || '',
@@ -6377,9 +6777,15 @@
 
       await saveSharedExcelPayload(slotId, capturedObj.base64, capturedObj.sha256);
 
-      const appliedBy = {};
+      const prevMeta = sharedExcelMeta[slotId];
+      const isSameContent = !!(prevMeta && prevMeta.sha256 === capturedObj.sha256);
+      const appliedBy = isSameContent ? { ...(prevMeta.appliedBy || {}) } : {};
+      const ignoredBy = isSameContent ? { ...(prevMeta.ignoredBy || {}) } : {};
       if (capturedObj.appId) {
         appliedBy[capturedObj.appId] = capturedObj.sha256;
+        const canonKey = resolveSlotAppKey(capturedObj.appId);
+        if (canonKey) appliedBy[canonKey] = capturedObj.sha256;
+        delete ignoredBy[capturedObj.appId];
       }
 
       sharedExcelMeta[slotId] = {
@@ -6393,7 +6799,7 @@
         sourceAppId: capturedObj.appId || 'manual',
         sourceAppName,
         appliedBy,
-        ignoredBy: {}
+        ignoredBy
       };
       await saveSharedExcelMeta();
 
@@ -6409,15 +6815,17 @@
       refreshSharedExcelBanner();
       renderSharedExcelSettingsUI();
 
+      const selfCanon = resolveSlotAppKey(capturedObj.appId);
       const peerNames = slot.apps
-        .filter(id => id !== capturedObj.appId)
+        .filter(id => id !== capturedObj.appId && id !== selfCanon)
         .map(id => {
           const found = appsList.find(a => a.id === id);
           return found ? found.name : id;
         })
         .join(', ');
 
-      showToast(`[${slot.badge}] '${capturedObj.fileName}' 원본 저장 완료${peerNames ? ` (${peerNames} 전환 시 적용 가능)` : ''}`);
+      const multiNotice = capturedObj.extraFileCount > 0 ? `\n(다중 업로드 중 첫 번째 파일만 공유됨 · 나머지 ${capturedObj.extraFileCount}개 제외)` : '';
+      showToast(`[${slot.badge}] '${capturedObj.fileName}' 원본 저장 완료${peerNames ? ` (${peerNames} 전환 시 적용 가능)` : ''}${multiNotice}`);
     }
 
     function showExcelClassificationPrompt(capturedObj) {
@@ -6488,12 +6896,13 @@
       if (!appId || appId === 'dashboard' || appId === 'settings') return [];
 
       const allowed = getAllowedExcelSlotsForApp(appId);
+      const canonKey = resolveSlotAppKey(appId);
       const pending = [];
       for (const slot of allowed) {
         const meta = sharedExcelMeta[slot.id];
         if (!meta || !meta.sha256) continue;
-        if (meta.appliedBy && meta.appliedBy[appId] === meta.sha256) continue;
-        if (meta.ignoredBy && meta.ignoredBy[appId] === meta.sha256) continue;
+        if (meta.appliedBy && (meta.appliedBy[appId] === meta.sha256 || (canonKey && meta.appliedBy[canonKey] === meta.sha256))) continue;
+        if (meta.ignoredBy && (meta.ignoredBy[appId] === meta.sha256 || (canonKey && meta.ignoredBy[canonKey] === meta.sha256))) continue;
         pending.push({ slot, meta });
       }
       pending.sort((a, b) => (b.meta.uploadedAt || '').localeCompare(a.meta.uploadedAt || ''));
@@ -6586,7 +6995,7 @@
       showToast('이번 공용 엑셀 알림을 무시했습니다. (새 파일 업로드 시 다시 안내됩니다.)');
     }
 
-    function postBridgeRequestToApp(appId, payload, timeoutMs = 4000) {
+    function postBridgeRequestToApp(appId, payload, timeoutMs = 4000, transferables = []) {
       const frame = document.getElementById(`frame-${appId}`);
       if (!frame || !frame.contentWindow) {
         return Promise.resolve({ ok: false, reason: 'FRAME_NOT_READY', candidates: [] });
@@ -6600,7 +7009,11 @@
 
         pendingExcelBridgeRequests.set(requestId, { resolve, timer });
         try {
-          frame.contentWindow.postMessage({ ...payload, requestId }, '*');
+          if (Array.isArray(transferables) && transferables.length > 0) {
+            frame.contentWindow.postMessage({ ...payload, requestId }, '*', transferables);
+          } else {
+            frame.contentWindow.postMessage({ ...payload, requestId }, '*');
+          }
         } catch (e) {
           clearTimeout(timer);
           pendingExcelBridgeRequests.delete(requestId);
@@ -6630,6 +7043,7 @@
     function disarmDynamicExcelInjectForApp(appId) {
       if (armedExcelBannerState && armedExcelBannerState.appId === appId) {
         armedExcelBannerState = null;
+        clearTimeout(armedBannerExpireTimer);
       }
       const frame = document.getElementById(`frame-${appId}`);
       if (!frame || !frame.contentWindow) return;
@@ -6645,11 +7059,14 @@
       const app = appsList.find(a => a.id === appId);
       if (armedExcelBannerState && armedExcelBannerState.appId === appId) {
         armedExcelBannerState = null;
+        clearTimeout(armedBannerExpireTimer);
       }
       if (!slot || !meta || !app) return;
 
       meta.appliedBy = meta.appliedBy || {};
       meta.appliedBy[appId] = meta.sha256;
+      const canonKey = resolveSlotAppKey(appId);
+      if (canonKey) meta.appliedBy[canonKey] = meta.sha256;
       if (meta.ignoredBy) delete meta.ignoredBy[appId];
       await saveSharedExcelMeta();
 
@@ -6668,76 +7085,92 @@
     }
 
     async function applySharedExcelToApp(appId, slotId, forceInputKey = null, rememberTarget = false) {
+      const lockKey = `${appId}::${slotId}`;
+      if (applyingSharedExcelLocks.has(lockKey)) return;
+
       const slot = SHARED_EXCEL_SLOTS[slotId];
       const meta = sharedExcelMeta[slotId];
       const app = appsList.find(a => a.id === appId);
       if (!slot || !meta || !app) return;
 
-      const base64 = await loadSharedExcelPayload(slotId);
-      if (!base64) {
-        showToast(`[${slot.badge}] 보관된 엑셀 원본 파일을 찾지 못했습니다. 다시 업로드해 주세요.`, 'error');
-        return;
-      }
+      const applyBtn = document.getElementById('btn-shared-excel-apply');
+      applyingSharedExcelLocks.add(lockKey);
+      if (applyBtn) applyBtn.disabled = true;
 
-      if (!launcherSettings.sandboxMode) {
-        await syncAndFlushBeforeBackup([appId]);
-        if (isDirtyForBackup || !lastAutoBackupLabel) {
-          await runAutoDailyBackup(isDirtyForBackup);
-        }
-      }
-
-      const preferredInputKey = (launcherSettings.sharedExcelTargetMappings || {})[`${appId}::${slotId}`] || '';
-      const allowedSlots = getAllowedExcelSlotsForApp(appId);
-
-      const res = await postBridgeRequestToApp(appId, {
-        type: 'ZALNET_INJECT_SHARED_EXCEL',
-        slotId,
-        fileName: meta.fileName,
-        mimeType: meta.mimeType,
-        base64,
-        forceInputKey: forceInputKey || '',
-        preferredInputKey,
-        positiveKeywords: slot.positiveKeywords,
-        negativeKeywords: slot.negativeKeywords,
-        singleSlotApp: allowedSlots.length === 1,
-        autoTriggerUploadButton: true
-      });
-
-      if (res && res.ok) {
-        armedExcelBannerState = null;
-        meta.appliedBy = meta.appliedBy || {};
-        meta.appliedBy[appId] = meta.sha256;
-        if (meta.ignoredBy) delete meta.ignoredBy[appId];
-        await saveSharedExcelMeta();
-
-        if (rememberTarget && res.matchedInputKey) {
-          launcherSettings.sharedExcelTargetMappings = launcherSettings.sharedExcelTargetMappings || {};
-          launcherSettings.sharedExcelInputMappings = launcherSettings.sharedExcelInputMappings || {};
-          launcherSettings.sharedExcelTargetMappings[`${appId}::${slotId}`] = res.matchedInputKey;
-          launcherSettings.sharedExcelInputMappings[`${appId}::${res.matchedInputKey}`] = slotId;
-          await saveSettings();
-          renderSharedExcelSettingsUI();
+      try {
+        const base64 = await loadSharedExcelPayload(slotId);
+        if (!base64) {
+          showToast(`[${slot.badge}] 보관된 엑셀 원본 파일을 찾지 못했습니다. 다시 업로드해 주세요.`, 'error');
+          return;
         }
 
-        closeModal('excel-target-modal');
-        refreshSharedExcelBanner();
-        if (!res.armedTriggered) {
-          showToast(`[${app.name}] 공용 ${slot.label}(${meta.fileName}) 적용을 완료했습니다.`);
+        const preferredInputKey = (launcherSettings.sharedExcelTargetMappings || {})[`${appId}::${slotId}`] || '';
+        const allowedSlots = getAllowedExcelSlotsForApp(appId);
+        const arrayBuffer = base64ToArrayBuffer(base64);
+
+        const res = await postBridgeRequestToApp(appId, {
+          type: 'ZALNET_INJECT_SHARED_EXCEL',
+          slotId,
+          fileName: meta.fileName,
+          mimeType: meta.mimeType,
+          arrayBuffer,
+          forceInputKey: forceInputKey || '',
+          preferredInputKey,
+          positiveKeywords: slot.positiveKeywords,
+          negativeKeywords: slot.negativeKeywords,
+          singleSlotApp: allowedSlots.length === 1,
+          autoTriggerUploadButton: false
+        }, 8000, [arrayBuffer]);
+
+        if (res && res.ok) {
+          armedExcelBannerState = null;
+          clearTimeout(armedBannerExpireTimer);
+          meta.appliedBy = meta.appliedBy || {};
+          meta.appliedBy[appId] = meta.sha256;
+          const canonKey = resolveSlotAppKey(appId);
+          if (canonKey) meta.appliedBy[canonKey] = meta.sha256;
+          if (meta.ignoredBy) delete meta.ignoredBy[appId];
+          await saveSharedExcelMeta();
+
+          if (rememberTarget && res.matchedInputKey) {
+            launcherSettings.sharedExcelTargetMappings = launcherSettings.sharedExcelTargetMappings || {};
+            launcherSettings.sharedExcelInputMappings = launcherSettings.sharedExcelInputMappings || {};
+            launcherSettings.sharedExcelTargetMappings[`${appId}::${slotId}`] = res.matchedInputKey;
+            launcherSettings.sharedExcelInputMappings[`${appId}::${res.matchedInputKey}`] = slotId;
+            await saveSettings();
+            renderSharedExcelSettingsUI();
+          }
+
+          closeModal('excel-target-modal');
+          refreshSharedExcelBanner();
+          if (!res.armedTriggered) {
+            showToast(`[${app.name}] 공용 ${slot.label}(${meta.fileName}) 적용을 완료했습니다.`);
+          }
+          return;
         }
-        return;
-      }
 
-      const candidateList = (res && res.candidates) || [];
-      if (candidateList.length === 0) {
-        armedExcelBannerState = { appId, slotId, fileName: meta.fileName };
-        refreshSharedExcelBanner();
-        showToast(
-          `[${app.name}] 자동 주입 대기 모드 활성화!\n화면의 [${slot.label} 업로드] 버튼을 클릭하면 '${meta.fileName}'이 자동으로 들어갑니다.`
-        );
-        return;
-      }
+        const candidateList = (res && res.candidates) || [];
+        if (candidateList.length === 0) {
+          armedExcelBannerState = { appId, slotId, fileName: meta.fileName };
+          clearTimeout(armedBannerExpireTimer);
+          armedBannerExpireTimer = setTimeout(() => {
+            if (armedExcelBannerState && armedExcelBannerState.appId === appId) {
+              armedExcelBannerState = null;
+              refreshSharedExcelBanner();
+            }
+          }, 60000);
+          refreshSharedExcelBanner();
+          showToast(
+            `[${app.name}] 자동 주입 대기 모드 활성화!\n60초 내에 화면의 [${slot.label} 업로드] 버튼을 클릭하면 '${meta.fileName}'이 자동으로 들어갑니다.`
+          );
+          return;
+        }
 
-      renderManualTargetPickerModal(appId, slotId, candidateList, (res && res.reason) || '');
+        renderManualTargetPickerModal(appId, slotId, candidateList, (res && res.reason) || '');
+      } finally {
+        applyingSharedExcelLocks.delete(lockKey);
+        if (applyBtn) applyBtn.disabled = false;
+      }
     }
 
     async function openManualTargetPickerForSlot(appId, slotId) {
@@ -6832,13 +7265,8 @@
       try {
         const buffer = await file.arrayBuffer();
         const bytes = new Uint8Array(buffer);
-        let binary = '';
-        const chunkSize = 0x8000;
-        for (let i = 0; i < bytes.length; i += chunkSize) {
-          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
-        }
-        const base64 = btoa(binary);
-        const sha256 = await computeBase64Hash(base64);
+        const sha256 = await computeBytesHash(bytes);
+        const base64 = uint8ToBase64(bytes);
         await registerSharedExcelToSlot(slotId, {
           appId: '',
           sourceLabel: '설정 직접 등록',
@@ -6974,16 +7402,16 @@
       try {
         await loadLauncherConfig();
         await loadSharedExcelMeta();
+        await refreshExistingDiskIdbList();
         for (const app of appsList) {
           await preloadAppStorage(app.id);
-          await preloadAppIdb(app.id);
         }
 
         if (isTauriEnv()) {
           const currentDataDir = await getDataDir();
           const hasAnyAppData = appsList.some(app => {
             if (isBackupExcludedApp(app.id)) return false;
-            return Object.keys(storageCache[app.id] || {}).length > 0 || getIdbStats(idbCache[app.id]).recordCount > 0;
+            return Object.keys(storageCache[app.id] || {}).length > 0 || existingDiskIdbAppIds.has(app.id);
           });
           if (!hasAnyAppData) {
             const restoredFile = await loadLatestBackupFromDirIfNeeded(currentDataDir, false);
@@ -6995,10 +7423,10 @@
 
         await syncTraySettingToRust(launcherSettings.keepInTray !== false);
         await refreshAutostartStateFromNative();
-        await runAutoDailyBackup(false);
         renderQuickTabs();
         await renderDashboard();
         syncAllMetadataFromGitHub(false);
+        setTimeout(() => { runAutoDailyBackup(false); }, 3000);
       } catch (e) {
         console.warn('초기 디스크/네트워크 동기화 경고:', e);
       }
@@ -7006,10 +7434,28 @@
       if (window.__TAURI__ && window.__TAURI__.window) {
         try {
           const appWindow = window.__TAURI__.window.getCurrentWindow();
-          await appWindow.onCloseRequested(async () => {
-            await syncAndFlushBeforeBackup();
-            if (isDirtyForBackup || !lastAutoBackupLabel) {
-              await runAutoDailyBackup(isDirtyForBackup);
+          let isClosingGracefully = false;
+          await appWindow.onCloseRequested(async (event) => {
+            if (isClosingGracefully) return;
+            if (launcherSettings.keepInTray !== false) {
+              await syncAndFlushBeforeBackup();
+              return;
+            }
+            event.preventDefault();
+            isClosingGracefully = true;
+            try {
+              await syncAndFlushBeforeBackup();
+              if (!launcherSettings.sandboxMode && (isDirtyForBackup || !lastAutoBackupLabel)) {
+                await runAutoDailyBackup(isDirtyForBackup);
+              }
+            } catch (err) {
+              console.warn('[ZALNET] 종료 전 저장 오류:', err);
+            } finally {
+              try {
+                await appWindow.destroy();
+              } catch (_) {
+                try { await appWindow.close(); } catch (__) {}
+              }
             }
           });
         } catch (e) {}
