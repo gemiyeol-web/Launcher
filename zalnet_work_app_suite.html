@@ -6956,9 +6956,14 @@
         return { slotId: slot.id, pos, neg, netScore: (pos * 10) - (neg * 15) };
       }).sort((a, b) => b.netScore - a.netScore);
 
-      /* 단일 슬롯 앱도 긍정 키워드가 1개 이상 일치하고 반대 키워드 충돌이 없을 때만 자동 등록 */
-      if (allowedSlots.length === 1 && scored[0] && scored[0].pos > 0 && scored[0].neg === 0) {
-        return { action: 'slot', slotId: scored[0].slotId };
+      /* 단일 슬롯 앱: 반대 키워드만 일치하면 공유 대상이 아니므로 팝업 없이 자동 무시 */
+      if (allowedSlots.length === 1 && scored[0]) {
+        if (scored[0].neg > 0 && scored[0].pos === 0) {
+          return { action: 'ignore' };
+        }
+        if (scored[0].pos > 0 && scored[0].neg === 0) {
+          return { action: 'slot', slotId: scored[0].slotId };
+        }
       }
 
       /* 복수 슬롯 앱(발주 관리)은 점수 우세 슬롯을 자동 등록 */
@@ -7132,6 +7137,22 @@
         };
         actionsEl.appendChild(btn);
       });
+
+      if (capturedObj.inputKey && !capturedObj.inputKey.startsWith('lbl:파일업로드창')) {
+        const neverBtn = document.createElement('button');
+        neverBtn.type = 'button';
+        neverBtn.className = 'h-7 px-2.5 bg-surface border border-red-400/50 text-red-600 text-[11px] font-medium hover:bg-red-600 hover:text-white rounded';
+        neverBtn.innerText = '이 창은 공유 제외';
+        neverBtn.onclick = async () => {
+          launcherSettings.sharedExcelInputMappings = launcherSettings.sharedExcelInputMappings || {};
+          launcherSettings.sharedExcelInputMappings[`${capturedObj.appId}::${capturedObj.inputKey}`] = 'ignore';
+          await saveSettings();
+          dismissPendingExcelClassification();
+          renderSharedExcelSettingsUI();
+          showToast('이 업로드 창을 공용 엑셀 공유에서 영구 제외했습니다. (설정에서 해제 가능)');
+        };
+        actionsEl.appendChild(neverBtn);
+      }
 
       const ignoreBtn = document.createElement('button');
       ignoreBtn.type = 'button';
