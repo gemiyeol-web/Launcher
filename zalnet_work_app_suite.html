@@ -416,17 +416,6 @@
         </div>
       </div>
 
-      <!-- 원클릭 업무 프리셋 바 -->
-      <div id="presets-bar" class="mb-4 flex items-center justify-between gap-2 flex-wrap bg-surface border border-line px-3 py-2 rounded-md">
-        <div class="flex items-center gap-2 flex-wrap min-w-0">
-          <span class="font-mono text-[10px] font-bold text-inkmuted tracking-[0.06em] shrink-0">PRESETS</span>
-          <div id="presets-buttons" class="flex items-center gap-1.5 flex-wrap"></div>
-        </div>
-        <button type="button" onclick="saveCurrentTabsAsPreset()" class="h-7 px-2.5 bg-canvas border border-line text-ink text-[11px] font-medium hover:bg-subtle rounded shrink-0">
-          + 현재 열린 탭 프리셋 저장
-        </button>
-      </div>
-
       <!-- 여백형 앱 카드 그리드 -->
       <div id="apps-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
@@ -1148,9 +1137,6 @@
       restoreLastTabs: false,
       autoSleepInactive: false,
       autoSleepMinutes: 30,
-      workPresets: [
-        { id: 'preset_supply', name: '발주·재고 세트', appIds: ['coupang', 'balju', 'report'] }
-      ],
       lastSessionTabs: [],
       lastActiveViewId: 'dashboard',
       quickLinks: DEFAULT_QUICK_LINKS
@@ -1742,106 +1728,13 @@
       }, 60000);
     }
 
-    /* 12-F. 업무 프리셋 & 마지막 열린 탭 세션 복원 */
+    /* 12-F. 마지막 열린 탭 세션 복원 */
     function saveLastSessionState() {
       try {
         launcherSettings.lastSessionTabs = [...openTabOrder];
         launcherSettings.lastActiveViewId = activeViewId;
         window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(launcherSettings));
       } catch (_) {}
-    }
-
-    function renderPresetsBar() {
-      const box = document.getElementById('presets-buttons');
-      if (!box) return;
-      box.innerHTML = '';
-
-      const presets = Array.isArray(launcherSettings.workPresets) ? launcherSettings.workPresets : [];
-      if (presets.length === 0) {
-        box.innerHTML = '<span class="text-[11px] text-inkmuted">저장된 프리셋 없음</span>';
-        return;
-      }
-
-      presets.forEach((preset) => {
-        const wrap = document.createElement('div');
-        wrap.className = 'inline-flex items-center border border-line bg-canvas rounded overflow-hidden';
-
-        const runBtn = document.createElement('button');
-        runBtn.type = 'button';
-        runBtn.className = 'h-7 px-2.5 text-[11px] font-medium text-ink hover:bg-subtle flex items-center gap-1.5';
-        const appNames = (preset.appIds || [])
-          .map(id => { const a = appsList.find(x => x.id === id); return a ? a.name : id; })
-          .join(' + ');
-        runBtn.title = `원클릭 실행: ${appNames}`;
-        runBtn.innerHTML = `<span>🚀</span><span>${escapeHtml(preset.name)}</span><span class="font-mono text-[9.5px] text-inkmuted">(${(preset.appIds || []).length})</span>`;
-        runBtn.onclick = () => runWorkPreset(preset.id);
-        wrap.appendChild(runBtn);
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'h-7 w-6 border-l border-linelight text-[10px] text-inkmuted hover:text-red-600 hover:bg-subtle flex items-center justify-center';
-        delBtn.title = '프리셋 삭제';
-        delBtn.innerText = '✕';
-        delBtn.onclick = () => deleteWorkPreset(preset.id);
-        wrap.appendChild(delBtn);
-
-        box.appendChild(wrap);
-      });
-    }
-
-    async function runWorkPreset(presetId) {
-      const presets = Array.isArray(launcherSettings.workPresets) ? launcherSettings.workPresets : [];
-      const preset = presets.find(p => p.id === presetId);
-      if (!preset || !Array.isArray(preset.appIds) || preset.appIds.length === 0) return;
-
-      const validIds = preset.appIds.filter(id => appsList.some(a => a.id === id));
-      if (validIds.length === 0) {
-        showToast('프리셋에 실행할 수 있는 등록 앱이 없습니다.', 'error');
-        return;
-      }
-
-      showToast(`[${preset.name}] ${validIds.length}개 프로그램을 준비하는 중...`);
-      for (let i = 0; i < validIds.length; i++) {
-        const id = validIds[i];
-        if (i === 0) {
-          await openOrSwitchApp(id, false);
-        } else {
-          if (!openTabOrder.includes(id)) openTabOrder.push(id);
-          if (!runningAppIds.has(id)) sleepingAppIds.add(id);
-        }
-      }
-      updateHeaderViewControls();
-      renderQuickTabs();
-      saveLastSessionState();
-      showToast(`[${preset.name}] 첫 번째 앱을 실행하고 나머지 ${validIds.length - 1}개 탭을 절전 대기 배치했습니다.`);
-    }
-
-    async function saveCurrentTabsAsPreset() {
-      if (openTabOrder.length === 0) {
-        showToast('먼저 프리셋으로 묶을 프로그램을 1개 이상 열어 주세요.', 'error');
-        return;
-      }
-      const names = openTabOrder.map(id => {
-        const a = appsList.find(x => x.id === id);
-        return a ? a.name.replace(/\s.*/, '') : id;
-      });
-      const presetName = names.slice(0, 3).join('·') + (names.length > 3 ? ` 외 ${names.length - 3}` : ' 세트');
-      launcherSettings.workPresets = Array.isArray(launcherSettings.workPresets) ? launcherSettings.workPresets : [];
-      launcherSettings.workPresets.push({
-        id: `preset_${Date.now()}`,
-        name: presetName,
-        appIds: [...openTabOrder]
-      });
-      await saveSettings();
-      renderPresetsBar();
-      showToast(`'${presetName}' 프리셋을 저장했습니다.`);
-    }
-
-    async function deleteWorkPreset(presetId) {
-      launcherSettings.workPresets = (launcherSettings.workPresets || []).filter(p => p.id !== presetId);
-      await saveSettings();
-      renderPresetsBar();
-      showToast('업무 프리셋을 삭제했습니다.');
     }
 
     /* 12-G. 공용 엑셀 제외 키워드 저장 및 최근 3개 이력 복원 */
@@ -2147,7 +2040,6 @@
             autoSleepInactive: !!parsed.autoSleepInactive,
             autoSleepMinutes: Number(parsed.autoSleepMinutes) || 30,
             sharedExcelExcludeKeywords: Array.isArray(parsed.sharedExcelExcludeKeywords) ? parsed.sharedExcelExcludeKeywords : [],
-            workPresets: Array.isArray(parsed.workPresets) ? parsed.workPresets : JSON.parse(JSON.stringify(DEFAULT_SETTINGS.workPresets)),
             lastSessionTabs: Array.isArray(parsed.lastSessionTabs) ? parsed.lastSessionTabs : [],
             lastActiveViewId: parsed.lastActiveViewId || 'dashboard',
             quickLinks: Array.isArray(parsed.quickLinks) && parsed.quickLinks.length > 0
@@ -2987,10 +2879,7 @@
                 : (launcherSettings.sharedExcelExcludeKeywords || []),
               fastCacheLaunch: parsed.settings.fastCacheLaunch !== false,
               restoreLastTabs: !!parsed.settings.restoreLastTabs,
-              autoSleepInactive: !!parsed.settings.autoSleepInactive,
-              workPresets: Array.isArray(parsed.settings.workPresets)
-                ? parsed.settings.workPresets
-                : (launcherSettings.workPresets || JSON.parse(JSON.stringify(DEFAULT_SETTINGS.workPresets)))
+              autoSleepInactive: !!parsed.settings.autoSleepInactive
             };
             applyTheme(launcherSettings.theme);
             applySandboxBadge();
@@ -5615,7 +5504,6 @@
       refreshSharedExcelBanner();
       refreshAppUpdateReadyBanner();
       renderQuickTabs();
-      renderPresetsBar();
       renderDashboard();
     }
 
@@ -8596,7 +8484,6 @@
       loadSettingsSync();
       loadLauncherConfigSync();
       renderQuickTabs();
-      renderPresetsBar();
       renderDashboard();
       startAutoSleepWatcher();
 
@@ -8625,7 +8512,6 @@
         await syncTraySettingToRust(launcherSettings.keepInTray !== false);
         await refreshAutostartStateFromNative();
         renderQuickTabs();
-        renderPresetsBar();
         await renderDashboard();
 
         if (launcherSettings.restoreLastTabs && Array.isArray(launcherSettings.lastSessionTabs) && launcherSettings.lastSessionTabs.length > 0) {
