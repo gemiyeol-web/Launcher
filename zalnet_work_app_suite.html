@@ -289,16 +289,19 @@
 .z-dup-path-btn-hidden { display: none !important; }
 </style>
 
-<style id="zalnet-series-v84-header-tabs-css">
-html body [data-z-v84-hide-refresh="1"] {
+
+
+<style id="zalnet-series-v85-header-tabs-css">
+/* ZALNET V8.5 — 상단 앱 탭 시그니처 컬러(전체 소프트 틴트 + 활성 풀컬러) · 새로고침 숨김 · 정렬/폭 압축 */
+html body [data-z-v85-hide-refresh="1"] {
   display: none !important;
 }
-/* ZALNET V8.4 — 상단 앱 탭 전체 소프트 틴트(파스텔 구분) + 활성 풀컬러 & 정렬/폭 압축 */
-html body [data-z-v84="header-row"] {
+
+html body [data-z-v85="header-row"] {
   align-items: center !important;
 }
 
-html body [data-z-v84="tabs-bar"] {
+html body #quick-tabs[data-z-v85="tabs-bar"] {
   display: flex !important;
   align-items: center !important;
   flex-wrap: nowrap !important;
@@ -313,34 +316,34 @@ html body [data-z-v84="tabs-bar"] {
   margin-bottom: 0 !important;
   align-self: center !important;
   min-width: 0 !important;
-  height: var(--z-v84-btn-h, 34px) !important;
+  height: var(--z-v85-btn-h, 34px) !important;
 }
-html body [data-z-v84="tabs-bar"]::-webkit-scrollbar {
+html body #quick-tabs[data-z-v85="tabs-bar"]::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
 }
 
 /* 넘침 상태 시각화 (라이트·다크모드 공통 알파 페이드) */
-html body [data-z-v84="tabs-bar"][data-z-v84-fade="right"] {
+html body #quick-tabs[data-z-v85="tabs-bar"][data-z-v85-fade="right"] {
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
   mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
 }
-html body [data-z-v84="tabs-bar"][data-z-v84-fade="left"] {
+html body #quick-tabs[data-z-v85="tabs-bar"][data-z-v85-fade="left"] {
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 18px);
   mask-image: linear-gradient(to right, transparent 0%, #000 18px);
 }
-html body [data-z-v84="tabs-bar"][data-z-v84-fade="both"] {
+html body #quick-tabs[data-z-v85="tabs-bar"][data-z-v85-fade="both"] {
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
   mask-image: linear-gradient(to right, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
 }
-html body [data-z-v84="tabs-bar"][data-z-v84-fade="none"] {
+html body #quick-tabs[data-z-v85="tabs-bar"][data-z-v85-fade="none"] {
   -webkit-mask-image: none;
   mask-image: none;
 }
 
 /* 비활성 탭 (라이트모드: 앱별 9% 소프트 틴트 배경 + 28% 컬러 테두리) */
-html body [data-z-v84="tabs-bar"] [data-z-v84="tab"] {
+html body #quick-tabs [data-z-v85="tab"] {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
@@ -348,9 +351,9 @@ html body [data-z-v84="tabs-bar"] [data-z-v84="tab"] {
   width: auto !important;
   min-width: 0 !important;
   max-width: none !important;
-  height: var(--z-v84-btn-h, 34px) !important;
-  padding: 0 7px 0 9px !important;
-  gap: 6px !important;
+  height: var(--z-v85-btn-h, 34px) !important;
+  padding: 0 6px 0 9px !important;
+  gap: 4px !important;
   margin-top: 0 !important;
   margin-bottom: 0 !important;
   box-sizing: border-box !important;
@@ -361,47 +364,48 @@ html body [data-z-v84="tabs-bar"] [data-z-v84="tab"] {
   box-shadow: none !important;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease !important;
 }
-html body [data-z-v84="tabs-bar"] [data-z-v84="tab"]:hover {
+html body #quick-tabs [data-z-v85="tab"]:hover {
   background-color: rgba(var(--z-app-rgb, 99, 102, 241), 0.17) !important;
-  border-color: rgba(var(--z-app-rgb, 99, 102, 241), 0.50) !important;
+  border-color: rgba(var(--z-app-rgb, 99, 102, 241), 0.52) !important;
   color: #0f172a !important;
 }
 
 /* 비활성 탭 (다크모드: 14% 소프트 틴트 배경 + 34% 컬러 테두리) */
-html.dark body [data-z-v84="tabs-bar"] [data-z-v84="tab"],
-html.zalnet-dark body [data-z-v84="tabs-bar"] [data-z-v84="tab"],
-body.dark [data-z-v84="tabs-bar"] [data-z-v84="tab"],
-[data-theme="dark"] [data-z-v84="tabs-bar"] [data-z-v84="tab"] {
+html.dark body #quick-tabs [data-z-v85="tab"],
+html.zalnet-dark body #quick-tabs [data-z-v85="tab"],
+body.dark #quick-tabs [data-z-v85="tab"],
+[data-theme="dark"] #quick-tabs [data-z-v85="tab"] {
   background-color: rgba(var(--z-app-rgb, 99, 102, 241), 0.14) !important;
   border-color: rgba(var(--z-app-rgb, 99, 102, 241), 0.34) !important;
   color: #e2e8f0 !important;
 }
-html.dark body [data-z-v84="tabs-bar"] [data-z-v84="tab"]:hover,
-html.zalnet-dark body [data-z-v84="tabs-bar"] [data-z-v84="tab"]:hover,
-body.dark [data-z-v84="tabs-bar"] [data-z-v84="tab"]:hover,
-[data-theme="dark"] [data-z-v84="tabs-bar"] [data-z-v84="tab"]:hover {
+html.dark body #quick-tabs [data-z-v85="tab"]:hover,
+html.zalnet-dark body #quick-tabs [data-z-v85="tab"]:hover,
+body.dark #quick-tabs [data-z-v85="tab"]:hover,
+[data-theme="dark"] #quick-tabs [data-z-v85="tab"]:hover {
   background-color: rgba(var(--z-app-rgb, 99, 102, 241), 0.24) !important;
-  border-color: rgba(var(--z-app-rgb, 99, 102, 241), 0.56) !important;
+  border-color: rgba(var(--z-app-rgb, 99, 102, 241), 0.58) !important;
   color: #ffffff !important;
 }
 
 /* 활성 탭 (라이트·다크 공통: 진한 시그니처 컬러 풀배경 + 고대비 텍스트) */
-html body [data-z-v84="tabs-bar"] [data-z-v84="tab"][data-z-v84-active="1"],
-html.dark body [data-z-v84="tabs-bar"] [data-z-v84="tab"][data-z-v84-active="1"],
-html.zalnet-dark body [data-z-v84="tabs-bar"] [data-z-v84="tab"][data-z-v84-active="1"],
-body.dark [data-z-v84="tabs-bar"] [data-z-v84="tab"][data-z-v84-active="1"],
-[data-theme="dark"] [data-z-v84="tabs-bar"] [data-z-v84="tab"][data-z-v84-active="1"] {
+html body #quick-tabs [data-z-v85="tab"][data-z-v85-active="1"],
+html.dark body #quick-tabs [data-z-v85="tab"][data-z-v85-active="1"],
+html.zalnet-dark body #quick-tabs [data-z-v85="tab"][data-z-v85-active="1"],
+body.dark #quick-tabs [data-z-v85="tab"][data-z-v85-active="1"],
+[data-theme="dark"] #quick-tabs [data-z-v85="tab"][data-z-v85-active="1"] {
   background-color: var(--z-app-color, #18181b) !important;
   border-color: var(--z-app-color, #18181b) !important;
   color: var(--z-app-fg, #ffffff) !important;
   box-shadow: 0 2px 8px rgba(var(--z-app-rgb, 24, 24, 27), 0.30) !important;
 }
 
-/* 내부 메인 래퍼 보호 */
-html body [data-z-v84="tabs-bar"] [data-z-v84="tab-main"] {
+/* 탭 내부 메인 버튼 */
+html body #quick-tabs [data-z-v85="tab"] > button:first-child {
   display: inline-flex !important;
   align-items: center !important;
   gap: 6px !important;
+  flex: 0 1 auto !important;
   min-width: 0 !important;
   height: 100% !important;
   padding: 0 !important;
@@ -412,7 +416,7 @@ html body [data-z-v84="tabs-bar"] [data-z-v84="tab-main"] {
 }
 
 /* 시그니처 컬러 원형 도트 (8x8px 고정으로 눌림 방지) */
-html body [data-z-v84="tabs-bar"] [data-z-v84="tab-dot"] {
+html body #quick-tabs [data-z-v85="tab"] [data-z-v85="tab-dot"] {
   display: inline-block !important;
   flex: 0 0 8px !important;
   width: 8px !important;
@@ -428,17 +432,17 @@ html body [data-z-v84="tabs-bar"] [data-z-v84="tab-dot"] {
   background-color: var(--z-app-color, #64748b) !important;
   box-shadow: none !important;
 }
-html body [data-z-v84="tabs-bar"] [data-z-v84="tab"][data-z-v84-active="1"] [data-z-v84="tab-dot"] {
+html body #quick-tabs [data-z-v85="tab"][data-z-v85-active="1"] [data-z-v85="tab-dot"] {
   background-color: var(--z-app-active-dot, rgba(255, 255, 255, 0.92)) !important;
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.24) !important;
 }
 
 /* 앱 이름 텍스트: '매출 분석기' 기준 딱 맞게, 그보다 길면 ... 말줄임 */
-html body [data-z-v84="tabs-bar"] [data-z-v84="tab-label"] {
+html body #quick-tabs [data-z-v85="tab"] [data-z-v85="tab-label"] {
   display: inline-block !important;
   flex: 0 1 auto !important;
   min-width: 0 !important;
-  max-width: var(--z-v84-label-max, 68px) !important;
+  max-width: var(--z-v85-label-max, 68px) !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
@@ -448,13 +452,13 @@ html body [data-z-v84="tabs-bar"] [data-z-v84="tab-label"] {
   font-weight: 600 !important;
   color: inherit !important;
 }
-html body [data-z-v84="tabs-bar"] [data-z-v84="tab"][data-z-v84-active="1"] [data-z-v84="tab-label"] {
+html body #quick-tabs [data-z-v85="tab"][data-z-v85-active="1"] [data-z-v85="tab-label"] {
   font-weight: 700 !important;
   color: var(--z-app-fg, #ffffff) !important;
 }
 
-/* 닫기(×) 버튼 정돈 */
-html body [data-z-v84="tabs-bar"] [data-z-v84="tab-close"] {
+/* 닫기(×) 버튼 */
+html body #quick-tabs [data-z-v85="tab"] [data-z-v85="tab-close"] {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -469,29 +473,899 @@ html body [data-z-v84="tabs-bar"] [data-z-v84="tab-close"] {
   background: transparent !important;
   transition: background-color 0.14s ease, color 0.14s ease !important;
 }
-html body [data-z-v84="tabs-bar"] [data-z-v84="tab-close"]:hover {
+html body #quick-tabs [data-z-v85="tab"] [data-z-v85="tab-close"]:hover {
   background-color: rgba(var(--z-app-rgb, 99, 102, 241), 0.18) !important;
   color: #0f172a !important;
 }
-html.dark body [data-z-v84="tabs-bar"] [data-z-v84="tab-close"],
-html.zalnet-dark body [data-z-v84="tabs-bar"] [data-z-v84="tab-close"],
-body.dark [data-z-v84="tabs-bar"] [data-z-v84="tab-close"],
-[data-theme="dark"] [data-z-v84="tabs-bar"] [data-z-v84="tab-close"] {
+html.dark body #quick-tabs [data-z-v85="tab"] [data-z-v85="tab-close"],
+html.zalnet-dark body #quick-tabs [data-z-v85="tab"] [data-z-v85="tab-close"],
+body.dark #quick-tabs [data-z-v85="tab"] [data-z-v85="tab-close"],
+[data-theme="dark"] #quick-tabs [data-z-v85="tab"] [data-z-v85="tab-close"] {
   color: rgba(203, 213, 225, 0.78) !important;
 }
-html.dark body [data-z-v84="tabs-bar"] [data-z-v84="tab-close"]:hover,
-html.zalnet-dark body [data-z-v84="tabs-bar"] [data-z-v84="tab-close"]:hover,
-body.dark [data-z-v84="tabs-bar"] [data-z-v84="tab-close"]:hover,
-[data-theme="dark"] [data-z-v84="tabs-bar"] [data-z-v84="tab-close"]:hover {
+html.dark body #quick-tabs [data-z-v85="tab"] [data-z-v85="tab-close"]:hover,
+html.zalnet-dark body #quick-tabs [data-z-v85="tab"] [data-z-v85="tab-close"]:hover,
+body.dark #quick-tabs [data-z-v85="tab"] [data-z-v85="tab-close"]:hover,
+[data-theme="dark"] #quick-tabs [data-z-v85="tab"] [data-z-v85="tab-close"]:hover {
   background-color: rgba(var(--z-app-rgb, 99, 102, 241), 0.28) !important;
   color: #ffffff !important;
 }
-html body [data-z-v84="tabs-bar"] [data-z-v84="tab"][data-z-v84-active="1"] [data-z-v84="tab-close"] {
+html body #quick-tabs [data-z-v85="tab"][data-z-v85-active="1"] [data-z-v85="tab-close"] {
   color: var(--z-app-active-close, rgba(255, 255, 255, 0.85)) !important;
 }
-html body [data-z-v84="tabs-bar"] [data-z-v84="tab"][data-z-v84-active="1"] [data-z-v84="tab-close"]:hover {
+html body #quick-tabs [data-z-v85="tab"][data-z-v85-active="1"] [data-z-v85="tab-close"]:hover {
   background-color: rgba(255, 255, 255, 0.24) !important;
   color: var(--z-app-fg, #ffffff) !important;
+}
+</style>
+
+
+
+<style id="zalnet-series-v87-ux-suite-css">
+/* ==========================================================================
+   ZALNET V8.7 — 올인원 헤더 UX · 캡슐 닫기 · SVG 아이콘 · 마이크로 모션 ·
+                 리치 툴팁 · 크롬식 탭 조작 · 커맨드 팔레트 · 워크스페이스 프리셋
+   ========================================================================== */
+
+/* 1) 헤더 하단 시그니처 컬러 라인 부드러운 전환 */
+html body header,
+html body header > *,
+html body [id*="accent-bar" i],
+html body [id*="accent-line" i],
+html body [class*="accent-bar" i] {
+  transition: border-color 0.28s ease, background-color 0.28s ease !important;
+}
+
+/* 2) 절전 탭 구분 (점선 테두리 + 흐림) & 탭 등장·클릭·도트 호흡 마이크로 인터랙션 */
+@keyframes z-v87-tab-in {
+  from { opacity: 0; transform: translateY(2px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes z-v87-dot-pulse {
+  0%   { transform: scale(1);   opacity: 0.75; }
+  70%  { transform: scale(2.1); opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+@keyframes z-v87-gauge {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+
+html body #quick-tabs [data-z-v85="tab"] {
+  position: relative !important;
+  animation: z-v87-tab-in 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+  cursor: grab !important;
+  user-select: none !important;
+}
+html body #quick-tabs [data-z-v85="tab"]:active {
+  transform: scale(0.97) !important;
+}
+html body #quick-tabs [data-z-v85="tab"][data-z-v85-sleeping="1"]:not([data-z-v85-active="1"]),
+html body #quick-tabs .tab-sleeping:not(.btn-solid) {
+  border-style: dashed !important;
+  opacity: 0.72 !important;
+}
+html body #quick-tabs [data-z-v85="tab"][data-z-v85-sleeping="1"]:not([data-z-v85-active="1"]):hover,
+html body #quick-tabs .tab-sleeping:not(.btn-solid):hover {
+  opacity: 1 !important;
+}
+
+/* 활성 탭 원형 도트 은은한 호흡 광채 */
+html body #quick-tabs [data-z-v85="tab"][data-z-v85-active="1"] [data-z-v85="tab-dot"] {
+  position: relative !important;
+  overflow: visible !important;
+}
+html body #quick-tabs [data-z-v85="tab"][data-z-v85-active="1"] [data-z-v85="tab-dot"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: var(--z-app-active-dot, rgba(255, 255, 255, 0.85));
+  animation: z-v87-dot-pulse 2.4s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+  pointer-events: none;
+}
+
+/* 탭 드래그 순서 변경 인디케이터 */
+html body #quick-tabs [data-z-v85="tab"].z-v87-dragging {
+  opacity: 0.38 !important;
+  transform: scale(0.95) !important;
+  cursor: grabbing !important;
+}
+html body #quick-tabs [data-z-v85="tab"].z-v87-drop-before {
+  box-shadow: -3px 0 0 0 var(--z-v87-drag-color, #6366f1) !important;
+}
+html body #quick-tabs [data-z-v85="tab"].z-v87-drop-after {
+  box-shadow: 3px 0 0 0 var(--z-v87-drag-color, #6366f1) !important;
+}
+
+/* 3) 원본 텍스트 보관 슬롯 (런처 내부 ID/텍스트 업데이트 보호용) */
+.z-v87-src {
+  display: none !important;
+}
+
+/* 4) 일체형 닫기 캡슐 ([현재 | 전체 N]) */
+#z-v87-close-capsule {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: var(--z-v85-btn-h, 32px) !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(244, 63, 94, 0.28) !important;
+  background-color: rgba(255, 241, 242, 0.65) !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+}
+html.dark #z-v87-close-capsule,
+html.zalnet-dark #z-v87-close-capsule,
+body.dark #z-v87-close-capsule,
+[data-theme="dark"] #z-v87-close-capsule {
+  border-color: rgba(244, 63, 94, 0.36) !important;
+  background-color: rgba(244, 63, 94, 0.10) !important;
+}
+#z-v87-close-capsule[data-z-v87-capsule="empty"] {
+  display: none !important;
+}
+
+#z-v87-close-capsule > button {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 9px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  cursor: pointer !important;
+  transition: color 0.18s ease, background-color 0.18s ease, transform 0.12s ease !important;
+}
+#z-v87-close-capsule > button.hidden {
+  display: none !important;
+}
+#z-v87-close-capsule > button:active {
+  transform: scale(0.96) !important;
+}
+#z-v87-close-capsule[data-z-v87-capsule="both"] > button[data-z-v87-role="close-all"] {
+  border-left: 1px solid rgba(244, 63, 94, 0.24) !important;
+}
+
+/* 닫기 버튼 내부 UI */
+.z-v87-ui {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  line-height: 1;
+  pointer-events: none;
+}
+.z-v87-x-icon {
+  display: inline-flex;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#z-v87-close-capsule > button:hover .z-v87-x-icon {
+  transform: rotate(90deg);
+}
+
+/* 현재 앱 닫기: 활성 앱 시그니처 컬러 도트 연동 -> 호버 시 레드 전환 */
+#z-v87-close-capsule > button[data-z-v87-role="close-current"] {
+  color: #be123c !important;
+}
+html.dark #z-v87-close-capsule > button[data-z-v87-role="close-current"],
+html.zalnet-dark #z-v87-close-capsule > button[data-z-v87-role="close-current"],
+body.dark #z-v87-close-capsule > button[data-z-v87-role="close-current"],
+[data-theme="dark"] #z-v87-close-capsule > button[data-z-v87-role="close-current"] {
+  color: #fda4af !important;
+}
+#z-v87-close-capsule > button[data-z-v87-role="close-current"]:hover {
+  background-color: rgba(244, 63, 94, 0.15) !important;
+  color: #9f1239 !important;
+}
+html.dark #z-v87-close-capsule > button[data-z-v87-role="close-current"]:hover,
+html.zalnet-dark #z-v87-close-capsule > button[data-z-v87-role="close-current"]:hover,
+body.dark #z-v87-close-capsule > button[data-z-v87-role="close-current"]:hover,
+[data-theme="dark"] #z-v87-close-capsule > button[data-z-v87-role="close-current"]:hover {
+  background-color: rgba(244, 63, 94, 0.24) !important;
+  color: #ffffff !important;
+}
+.z-v87-cur-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--z-v87-active-color, #e11d48);
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+#z-v87-close-capsule > button[data-z-v87-role="close-current"]:hover .z-v87-cur-dot {
+  background-color: #e11d48;
+  transform: scale(1.15);
+}
+
+/* 전체 닫기: 좌->우 스윕 호버 + 레드 필 뱃지 + 2클릭 3초 카운트다운 게이지 */
+#z-v87-close-capsule > button[data-z-v87-role="close-all"] {
+  color: #e11d48 !important;
+}
+html.dark #z-v87-close-capsule > button[data-z-v87-role="close-all"],
+html.zalnet-dark #z-v87-close-capsule > button[data-z-v87-role="close-all"],
+body.dark #z-v87-close-capsule > button[data-z-v87-role="close-all"],
+[data-theme="dark"] #z-v87-close-capsule > button[data-z-v87-role="close-all"] {
+  color: #fb7185 !important;
+}
+#z-v87-close-capsule > button[data-z-v87-role="close-all"]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #e11d48 0%, #f43f5e 100%);
+  transform: translateX(-101%);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+#z-v87-close-capsule > button[data-z-v87-role="close-all"]:hover::before,
+#z-v87-close-capsule > button[data-z-v87-role="close-all"][data-z-v87-armed="1"]::before {
+  transform: translateX(0);
+}
+#z-v87-close-capsule > button[data-z-v87-role="close-all"]:hover,
+#z-v87-close-capsule > button[data-z-v87-role="close-all"][data-z-v87-armed="1"] {
+  color: #ffffff !important;
+}
+.z-v87-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  background-color: #e11d48;
+  color: #ffffff;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+#z-v87-close-capsule > button[data-z-v87-role="close-all"]:hover .z-v87-count-badge,
+#z-v87-close-capsule > button[data-z-v87-role="close-all"][data-z-v87-armed="1"] .z-v87-count-badge {
+  background-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+.z-v87-arm-gauge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.92);
+  transform-origin: left center;
+  z-index: 3;
+  animation: z-v87-gauge 3s linear forwards;
+  pointer-events: none;
+}
+
+/* 5) 절전 버튼 (전체 닫기와 다크 사이, 선형 Zz SVG) */
+html body header button[data-z-v87-role="sleep"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: var(--z-v85-btn-h, 32px) !important;
+  padding: 0 9px !important;
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  background-color: #f8fafc !important;
+  color: #475569 !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease !important;
+}
+html body header button[data-z-v87-role="sleep"].hidden {
+  display: none !important;
+}
+html body header button[data-z-v87-role="sleep"]:hover {
+  background-color: rgba(99, 102, 241, 0.10) !important;
+  border-color: rgba(99, 102, 241, 0.42) !important;
+  color: #4338ca !important;
+}
+html body header button[data-z-v87-role="sleep"]:active {
+  transform: scale(0.96) !important;
+}
+html.dark body header button[data-z-v87-role="sleep"],
+html.zalnet-dark body header button[data-z-v87-role="sleep"],
+body.dark header button[data-z-v87-role="sleep"],
+[data-theme="dark"] header button[data-z-v87-role="sleep"] {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #cbd5e1 !important;
+}
+html.dark body header button[data-z-v87-role="sleep"]:hover,
+html.zalnet-dark body header button[data-z-v87-role="sleep"]:hover,
+body.dark header button[data-z-v87-role="sleep"]:hover,
+[data-theme="dark"] header button[data-z-v87-role="sleep"]:hover {
+  background-color: rgba(129, 140, 248, 0.18) !important;
+  border-color: rgba(129, 140, 248, 0.48) !important;
+  color: #e0e7ff !important;
+}
+
+/* 헤더 제어 그룹 구분선 */
+.z-v87-divider {
+  width: 1px;
+  height: 18px;
+  background-color: rgba(148, 163, 184, 0.35);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+/* 6) 우측 시스템 버튼 SVG 아이콘 전용 컴팩트화 (다크·프리셋·검색·설정·폴더·전체화면) */
+html body header button[data-z-v87-icon-only="1"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: var(--z-v85-btn-h, 32px) !important;
+  min-width: var(--z-v85-btn-h, 32px) !important;
+  height: var(--z-v85-btn-h, 32px) !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  background-color: #ffffff !important;
+  color: #334155 !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  cursor: pointer !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease !important;
+}
+html body header button[data-z-v87-icon-only="1"]:hover {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html body header button[data-z-v87-icon-only="1"]:active {
+  transform: scale(0.94) !important;
+}
+html.dark body header button[data-z-v87-icon-only="1"],
+html.zalnet-dark body header button[data-z-v87-icon-only="1"],
+body.dark header button[data-z-v87-icon-only="1"],
+[data-theme="dark"] header button[data-z-v87-icon-only="1"] {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #cbd5e1 !important;
+}
+html.dark body header button[data-z-v87-icon-only="1"]:hover,
+html.zalnet-dark body header button[data-z-v87-icon-only="1"]:hover,
+body.dark header button[data-z-v87-icon-only="1"]:hover,
+[data-theme="dark"] header button[data-z-v87-icon-only="1"]:hover {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+
+/* 전체화면 버튼 포인트 유지 */
+html body header button[data-z-v87-role="fullscreen"] {
+  background-color: #0f172a !important;
+  border-color: #0f172a !important;
+  color: #ffffff !important;
+}
+html body header button[data-z-v87-role="fullscreen"]:hover {
+  background-color: #1e293b !important;
+  border-color: #1e293b !important;
+  color: #ffffff !important;
+}
+html.dark body header button[data-z-v87-role="fullscreen"],
+html.zalnet-dark body header button[data-z-v87-role="fullscreen"],
+body.dark header button[data-z-v87-role="fullscreen"],
+[data-theme="dark"] header button[data-z-v87-role="fullscreen"] {
+  background-color: #f8fafc !important;
+  border-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+/* 7) 커스텀 리치 툴팁 */
+#z-v87-tooltip {
+  position: fixed;
+  z-index: 99999;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  max-width: 260px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.96);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.34);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+#z-v87-tooltip.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+#z-v87-tooltip .z-tip-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: #ffffff;
+}
+#z-v87-tooltip .z-tip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+#z-v87-tooltip .z-tip-kbd {
+  margin-left: auto;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 600;
+}
+#z-v87-tooltip .z-tip-sub {
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+/* 8) 워크스페이스 프리셋 팝오버 */
+#z-v87-preset-popover {
+  position: fixed;
+  z-index: 99980;
+  width: 300px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+  padding: 10px;
+  display: none;
+}
+#z-v87-preset-popover.open {
+  display: block;
+  animation: z-v87-tab-in 0.14s ease-out both;
+}
+html.dark #z-v87-preset-popover,
+html.zalnet-dark #z-v87-preset-popover,
+body.dark #z-v87-preset-popover,
+[data-theme="dark"] #z-v87-preset-popover {
+  background: #111827;
+  color: #f1f5f9;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+.z-preset-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 4px 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  margin-bottom: 6px;
+}
+.z-preset-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+.z-preset-item:hover {
+  background-color: rgba(99, 102, 241, 0.10);
+}
+.z-preset-dots {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+}
+.z-preset-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+}
+.z-preset-del {
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.z-preset-del:hover {
+  background: rgba(244, 63, 94, 0.14);
+  color: #e11d48;
+}
+.z-preset-save-row {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+}
+.z-preset-save-row input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: transparent;
+  color: inherit;
+  font-size: 11.5px;
+  outline: none;
+}
+.z-preset-save-row input:focus {
+  border-color: #6366f1;
+}
+.z-preset-save-row button {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 0;
+  background: #4f46e5;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.z-preset-save-row button:hover {
+  background: #4338ca;
+}
+
+/* 9) 빠른 실행 커맨드 팔레트 (Ctrl + K) */
+#z-v87-cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+}
+#z-v87-cmd-backdrop.open {
+  display: flex;
+}
+#z-v87-cmd-modal {
+  width: min(540px, 92vw);
+  border-radius: 14px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.32);
+  overflow: hidden;
+  animation: z-v87-tab-in 0.14s ease-out both;
+}
+html.dark #z-v87-cmd-modal,
+html.zalnet-dark #z-v87-cmd-modal,
+body.dark #z-v87-cmd-modal,
+[data-theme="dark"] #z-v87-cmd-modal {
+  background: #0f172a;
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.z-cmd-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+}
+#z-v87-cmd-input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+#z-v87-cmd-list {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 6px;
+}
+.z-cmd-group-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #64748b;
+  padding: 6px 10px 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.z-cmd-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background-color 0.1s ease;
+}
+.z-cmd-item.selected,
+.z-cmd-item:hover {
+  background-color: rgba(99, 102, 241, 0.12);
+}
+.z-cmd-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+.z-cmd-sub {
+  font-size: 11px;
+  color: #64748b;
+  margin-left: 4px;
+}
+.z-cmd-right {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  color: #64748b;
+}
+.z-cmd-pill {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(148, 163, 184, 0.16);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 600;
+}
+.z-cmd-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  font-size: 11px;
+  color: #64748b;
+  border-top: 1px solid rgba(148, 163, 184, 0.20);
+  background: rgba(148, 163, 184, 0.05);
+}
+</style>
+
+<style id="zalnet-series-v88-layout-compact-css">
+/* ==========================================================================
+   ZALNET V8.8 — 설정 아이콘 최우측 배치 + 대시보드 상단 툴바/카드뷰 상하 압축
+   ========================================================================== */
+
+/* 1) 대시보드 외곽 및 내부 래퍼 상하 여백 타이트화 */
+html body [data-z-v88="dashboard-root"] {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+html body [data-z-v88="dashboard-inner"] {
+  padding-top: 2px !important;
+  padding-bottom: 6px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* 2) 캡처 상단 툴바 (ALL APPS / SORT / DATA DIR) 상하 압축 */
+html body [data-z-v88="toolbar-wrap"] {
+  padding-top: 0 !important;
+  padding-bottom: 6px !important;
+  margin-top: 0 !important;
+  margin-bottom: 10px !important;
+  gap: 5px !important;
+}
+
+html body [data-z-v88="toolbar-row1"] {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 5px !important;
+  min-height: 0 !important;
+  align-items: center !important;
+}
+html body [data-z-v88="toolbar-row1"] button,
+html body [data-z-v88="toolbar-row1"] select,
+html body [data-z-v88="toolbar-row1"] input[type="text"],
+html body [data-z-v88="toolbar-row1"] input[type="search"] {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: 1.2 !important;
+  font-size: 11.5px !important;
+  box-sizing: border-box !important;
+}
+
+html body [data-z-v88="toolbar-row2"] {
+  padding-top: 3px !important;
+  padding-bottom: 6px !important;
+  margin-top: 0 !important;
+  margin-bottom: 10px !important;
+  min-height: 0 !important;
+  line-height: 1.25 !important;
+  align-items: center !important;
+}
+html body [data-z-v88="toolbar-wrap"] [data-z-v88="toolbar-row2"] {
+  margin-bottom: 0 !important;
+  padding-bottom: 2px !important;
+}
+html body [data-z-v88="toolbar-row2"] button {
+  height: 23px !important;
+  min-height: 23px !important;
+  padding: 0 7px !important;
+  line-height: 1 !important;
+  font-size: 10.5px !important;
+}
+
+/* 3) 앱 카드뷰 그리드 상하 간격 압축 (그리드 모드 전용) */
+html body [data-z-v88="apps-grid"][data-z-v88-grid-mode="1"] {
+  row-gap: 10px !important;
+  column-gap: 12px !important;
+  gap: 10px 12px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 4px !important;
+}
+@media (min-width: 1120px) {
+  html body [data-z-v88="apps-grid"][data-z-v88-grid-mode="1"][data-z-v88-force4="1"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+html body [data-z-v88="apps-grid"][data-z-v88-grid-mode="1"] > [data-z-v88="app-card"] {
+  padding: 11px 13px !important;
+  min-height: 0 !important;
+  gap: 6px !important;
+  box-sizing: border-box !important;
+}
+html body [data-z-v88="apps-grid"][data-z-v88-grid-mode="1"] > [data-z-v88="app-card"] > * {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+html body [data-z-v88="apps-grid"][data-z-v88-grid-mode="1"] > [data-z-v88="app-card"] [data-z-v88="card-icon"] {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+}
+html body [data-z-v88="apps-grid"][data-z-v88-grid-mode="1"] > [data-z-v88="app-card"] [data-z-v88="card-icon"] svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+html body [data-z-v88="apps-grid"][data-z-v88-grid-mode="1"] > [data-z-v88="app-card"] [data-z-v88="card-desc"] {
+  margin-top: 2px !important;
+  margin-bottom: 2px !important;
+  line-height: 1.32 !important;
+  font-size: 11.5px !important;
+  min-height: 0 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+html body [data-z-v88="apps-grid"][data-z-v88-grid-mode="1"] > [data-z-v88="app-card"] [data-z-v88="card-footer"] {
+  padding-top: 7px !important;
+  margin-top: 4px !important;
+  gap: 6px !important;
+}
+html body [data-z-v88="apps-grid"][data-z-v88-grid-mode="1"] > [data-z-v88="app-card"] [data-z-v88="card-footer"] button {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  font-size: 11.5px !important;
+}
+
+/* 4) 자동 무스크롤 2단계 (tight): 약간의 세로 넘침 발생 시 자동 전환 */
+html body [data-z-v88="dashboard-root"][data-z-v88-density="tight"] {
+  padding-top: 6px !important;
+  padding-bottom: 4px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="tight"] [data-z-v88="toolbar-wrap"] {
+  padding-bottom: 4px !important;
+  margin-bottom: 8px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="tight"] [data-z-v88="toolbar-row1"] {
+  margin-bottom: 4px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="tight"] [data-z-v88="toolbar-row2"] {
+  padding-top: 2px !important;
+  padding-bottom: 4px !important;
+  margin-bottom: 8px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="tight"] [data-z-v88="apps-grid"][data-z-v88-grid-mode="1"] {
+  row-gap: 8px !important;
+  gap: 8px 12px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="tight"] [data-z-v88="apps-grid"][data-z-v88-grid-mode="1"] > [data-z-v88="app-card"] {
+  padding: 9px 12px !important;
+  gap: 4px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="tight"] [data-z-v88="card-icon"] {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="tight"] [data-z-v88="card-footer"] {
+  padding-top: 5px !important;
+  margin-top: 3px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="tight"] [data-z-v88="card-footer"] button {
+  height: 26px !important;
+  min-height: 26px !important;
+}
+
+/* 5) 자동 무스크롤 3단계 (ultra): 저해상도/고배율 화면에서도 스크롤 제거 */
+html body [data-z-v88="dashboard-root"][data-z-v88-density="ultra"] {
+  padding-top: 4px !important;
+  padding-bottom: 2px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="ultra"] [data-z-v88="toolbar-wrap"] {
+  padding-bottom: 3px !important;
+  margin-bottom: 6px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="ultra"] [data-z-v88="toolbar-row1"] {
+  margin-bottom: 3px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="ultra"] [data-z-v88="toolbar-row1"] button,
+html body [data-z-v88="dashboard-root"][data-z-v88-density="ultra"] [data-z-v88="toolbar-row1"] select,
+html body [data-z-v88="dashboard-root"][data-z-v88-density="ultra"] [data-z-v88="toolbar-row1"] input {
+  height: 27px !important;
+  min-height: 27px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="ultra"] [data-z-v88="toolbar-row2"] {
+  padding-top: 1px !important;
+  padding-bottom: 3px !important;
+  margin-bottom: 6px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="ultra"] [data-z-v88="apps-grid"][data-z-v88-grid-mode="1"] {
+  row-gap: 6px !important;
+  gap: 6px 10px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="ultra"] [data-z-v88="apps-grid"][data-z-v88-grid-mode="1"] > [data-z-v88="app-card"] {
+  padding: 7px 11px !important;
+  gap: 3px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="ultra"] [data-z-v88="card-icon"] {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="ultra"] [data-z-v88="card-icon"] svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="ultra"] [data-z-v88="card-desc"] {
+  -webkit-line-clamp: 1 !important;
+  font-size: 11px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="ultra"] [data-z-v88="card-footer"] {
+  padding-top: 4px !important;
+  margin-top: 2px !important;
+}
+html body [data-z-v88="dashboard-root"][data-z-v88-density="ultra"] [data-z-v88="card-footer"] button {
+  height: 24px !important;
+  min-height: 24px !important;
+  font-size: 11px !important;
 }
 </style>
 </head>
@@ -525,7 +1399,7 @@ html body [data-z-v84="tabs-bar"] [data-z-v84="tab"][data-z-v84-active="1"] [dat
         <span>현재 앱 닫기</span>
       </button>
       <button type="button" id="btn-sleep-inactive-apps" onclick="sleepInactiveApps()" title="현재 보고 있지 않은 탭들을 데이터 저장 후 절전(메모리 해제)합니다" class="hidden h-[30px] px-2.5 bg-surface border border-line text-ink text-xs font-medium hover:bg-subtle transition-colors items-center gap-1 rounded">
-        <span>🌙</span>
+        <span>💤</span>
         <span class="hidden sm:inline">절전</span>
       </button>
       <button type="button" id="btn-close-all-apps" onclick="closeAllRunningApps()" title="실행 중인 모든 프로그램 일괄 닫기" class="hidden h-[30px] px-2.5 bg-surface border border-red-400/50 text-red-600 text-xs font-medium hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors items-center gap-1 rounded">
@@ -6424,6 +7298,15 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
         const isActive = activeViewId === app.id;
         const isSleeping = sleepingAppIds.has(app.id) && !runningAppIds.has(app.id);
         const wrap = document.createElement('div');
+        /* ZALNET_V85_TAB_META */
+        wrap.dataset.appId = app.id;
+        wrap.dataset.appColor = (pal && pal.swatch) ? pal.swatch : '';
+        wrap.dataset.appRgb = (pal && pal.rgb) ? pal.rgb : '';
+        wrap.setAttribute('data-z-v85', 'tab');
+        wrap.setAttribute('data-z-v85-active', isActive ? '1' : '0');
+        wrap.setAttribute('data-z-v85-sleeping', isSleeping ? '1' : '0');
+        if (pal && pal.swatch) wrap.style.setProperty('--z-app-color', pal.swatch);
+        if (pal && pal.rgb) wrap.style.setProperty('--z-app-rgb', pal.rgb);
         wrap.className = `w-[132px] inline-flex items-center justify-between border rounded shrink-0 transition-colors overflow-hidden ${
           isActive
             ? 'btn-solid'
@@ -6439,7 +7322,7 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
           ? `${app.name} (절전 중 · 클릭하여 즉시 복구, Ctrl+${idx + 1})`
           : `${app.name} 전환 (Ctrl+${idx + 1})`;
         btn.innerHTML = isSleeping
-          ? `<span class="text-[10px] shrink-0">🌙</span><span class="truncate">${escapeHtml(app.name)}</span>`
+          ? `<span class="text-[10px] shrink-0">💤</span><span class="truncate">${escapeHtml(app.name)}</span>`
           : `<span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${pal.swatch}; box-shadow: 0 0 0 1px rgba(255,255,255,0.25);"></span><span class="truncate">${escapeHtml(app.name)}</span>`;
         btn.onclick = () => openOrSwitchApp(app.id, false);
         wrap.appendChild(btn);
@@ -9158,78 +10041,31 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
 
 
 
-<script id="zalnet-series-v84-header-tabs-js">
+
+
+<script id="zalnet-series-v85-header-tabs-js">
 (function() {
   const REF_LABEL = '매출 분석기';
-  const APP_TAB_HINT_RE = /쿠팡|보이러|매출|광고|발주|문의|마진|N배송|네이버|허브|대시보드/;
-  const RIGHT_BTN_RE = /새로고침|전체\s*닫기|설정|폴더|전체화면/;
-
-  const FALLBACK_BY_ID = {
-    coupang: '#0ea5e9',
-    beurer: '#f97316',
-    report: '#6366f1',
-    sales: '#6366f1',
-    ad: '#8b5cf6',
-    ads: '#8b5cf6',
-    balju: '#14b8a6',
-    order: '#14b8a6',
-    cs: '#f59e0b',
-    qa: '#f59e0b',
-    qna: '#f59e0b',
-    csqa: '#f59e0b',
-    beurer_qa: '#f59e0b',
-    inquiry: '#f59e0b',
-    margin: '#10b981',
-    ndelivery: '#f43f5e',
-    naver: '#22c55e'
-  };
-
-  const FALLBACK_BY_NAME = [
-    { re: /문의|CS|Q&A|QnA/i, id: 'cs', color: '#f59e0b' },
-    { re: /쿠팡/, id: 'coupang', color: '#0ea5e9' },
-    { re: /보이러/, id: 'beurer', color: '#f97316' },
-    { re: /매출/, id: 'report', color: '#6366f1' },
-    { re: /광고/, id: 'ad', color: '#8b5cf6' },
-    { re: /발주/, id: 'balju', color: '#14b8a6' },
-    { re: /마진/, id: 'margin', color: '#10b981' },
-    { re: /N배송|네이버|허브/i, id: 'ndelivery', color: '#f43f5e' }
-  ];
-
-  let isUpdating = false;
-  let rafId = 0;
-  let headerObserver = null;
+  const RIGHT_BTN_RE = /전체\s*닫기|설정|폴더|전체화면|절전|다크|라이트/;
   let measuredLabelPx = 0;
+  let rafId = 0;
+  let isSyncing = false;
+  let tabsObserver = null;
 
-  function parseColorToRgb(str) {
+  function parseRgb(str) {
     if (!str) return null;
     const s = String(str).trim();
     const hexM = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
     if (hexM) {
       let h = hexM[1];
       if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
-      return {
-        r: parseInt(h.slice(0, 2), 16),
-        g: parseInt(h.slice(2, 4), 16),
-        b: parseInt(h.slice(4, 6), 16)
-      };
+      return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
     }
-    const rgbM = s.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)$/i);
-    if (rgbM) {
-      const a = rgbM[4] !== undefined ? parseFloat(rgbM[4]) : 1;
-      if (a <= 0.05) return null;
-      return { r: Number(rgbM[1]), g: Number(rgbM[2]), b: Number(rgbM[3]) };
-    }
+    const triM = s.match(/^(\d+)\s*,\s*(\d+)\s*,\s*(\d+)$/);
+    if (triM) return { r: Number(triM[1]), g: Number(triM[2]), b: Number(triM[3]) };
+    const rgbM = s.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+    if (rgbM) return { r: Number(rgbM[1]), g: Number(rgbM[2]), b: Number(rgbM[3]) };
     return null;
-  }
-
-  function rgbToHex(rgb) {
-    const h = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
-    return '#' + h(rgb.r) + h(rgb.g) + h(rgb.b);
-  }
-
-  function isSaturatedColor(rgb) {
-    if (!rgb) return false;
-    return (Math.max(rgb.r, rgb.g, rgb.b) - Math.min(rgb.r, rgb.g, rgb.b)) >= 22;
   }
 
   function relativeLuminance(rgb) {
@@ -9240,55 +10076,6 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
     return 0.2126 * lin(rgb.r) + 0.7152 * lin(rgb.g) + 0.0722 * lin(rgb.b);
   }
 
-  function findHeaderEl() {
-    const h = document.querySelector('header');
-    if (h) return h;
-    const btns = document.querySelectorAll('button');
-    for (let i = 0; i < btns.length; i++) {
-      if (/전체\s*닫기|새로고침/.test(btns[i].textContent || '')) {
-        let p = btns[i].parentElement;
-        for (let d = 0; d < 5 && p && p !== document.body; d++) {
-          if ((p.textContent || '').indexOf('ZALNET') !== -1) return p;
-          p = p.parentElement;
-        }
-      }
-    }
-    return null;
-  }
-
-  function looksLikeTabItem(el) {
-    if (!el || el.nodeType !== 1 || el.matches('script, style, input, select')) return false;
-    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-    if (!txt || txt.length > 40) return false;
-    if (RIGHT_BTN_RE.test(txt) || /현재\s*앱\s*닫기|절전|다크|라이트/.test(txt)) return false;
-    const hasClose = !!(el.querySelector('button, span, a, svg') && (/[×✕✖]/.test(txt) || el.querySelector('[onclick*="close" i], [data-close], [class*="close" i], [title*="닫기"]')));
-    return hasClose || APP_TAB_HINT_RE.test(txt);
-  }
-
-  function findTabsBar(headerEl) {
-    if (!headerEl) return null;
-    const direct = headerEl.querySelector(
-      '#open-tabs, #tabs-container, #tab-bar, #app-tabs, #header-tabs, #running-tabs, #active-tabs, .open-tabs, .tabs-container, .tab-bar, [id*="tab-list" i], [id*="tabs" i]'
-    );
-    if (direct && !direct.matches('button, a, span, input')) return direct;
-
-    const candidates = headerEl.querySelectorAll('div, nav, ul');
-    let best = null, bestScore = 0;
-    for (let i = 0; i < candidates.length; i++) {
-      const el = candidates[i];
-      if ((el.textContent || '').indexOf('WORK APP SUITE') !== -1) continue;
-      if (RIGHT_BTN_RE.test(el.textContent || '')) continue;
-      const cs = window.getComputedStyle(el);
-      const cls = String(el.className || '');
-      const isScrollX = cs.overflowX === 'auto' || cs.overflowX === 'scroll' || /overflow-x-auto|overflow-x-scroll/.test(cls);
-      const kids = Array.from(el.children).filter((ch) => ch.nodeType === 1 && !ch.matches('script, style'));
-      const tabHits = kids.filter(looksLikeTabItem).length;
-      let score = tabHits * 10 + (isScrollX ? 6 : 0) + (/tab/i.test(el.id + ' ' + cls) ? 4 : 0);
-      if (score > bestScore) { bestScore = score; best = el; }
-    }
-    return bestScore >= 6 ? best : null;
-  }
-
   function hideHeaderRefreshButton(headerEl, tabsBar) {
     if (!headerEl) return;
     const btns = headerEl.querySelectorAll('button');
@@ -9296,10 +10083,8 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
       const b = btns[i];
       if (tabsBar && tabsBar.contains(b)) continue;
       const clean = (b.textContent || '').replace(/[↻↺⟳🔄\s]+/g, '').trim();
-      if (clean === '새로고침') {
-        if (b.getAttribute('data-z-v84-hide-refresh') !== '1') {
-          b.setAttribute('data-z-v84-hide-refresh', '1');
-        }
+      if (clean === '새로고침' && b.getAttribute('data-z-v85-hide-refresh') !== '1') {
+        b.setAttribute('data-z-v85-hide-refresh', '1');
       }
     }
   }
@@ -9311,11 +10096,11 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
     for (let i = 0; i < btns.length; i++) {
       const b = btns[i];
       if (tabsBar && tabsBar.contains(b)) continue;
-      if (b.getAttribute('data-z-v84-hide-refresh') === '1') continue;
+      if (b.getAttribute('data-z-v85-hide-refresh') === '1') continue;
       if (!RIGHT_BTN_RE.test(b.textContent || '')) continue;
       const h = Math.round(b.getBoundingClientRect().height);
       if (h >= 24 && h <= 46) {
-        document.documentElement.style.setProperty('--z-v84-btn-h', h + 'px');
+        document.documentElement.style.setProperty('--z-v85-btn-h', h + 'px');
         return;
       }
     }
@@ -9327,7 +10112,7 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
       const cs = window.getComputedStyle(sampleLabelEl);
       const fontSpec = cs.font && cs.font.trim()
         ? cs.font
-        : `${cs.fontWeight || '600'} ${cs.fontSize || '13px'} ${cs.fontFamily || 'sans-serif'}`;
+        : `${cs.fontWeight || '600'} ${cs.fontSize || '11.5px'} ${cs.fontFamily || 'sans-serif'}`;
       const canvas = measureRefLabelWidth._c || (measureRefLabelWidth._c = document.createElement('canvas'));
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
@@ -9336,7 +10121,7 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
       const clamped = Math.max(54, Math.min(96, w));
       if (clamped !== measuredLabelPx) {
         measuredLabelPx = clamped;
-        document.documentElement.style.setProperty('--z-v84-label-max', clamped + 'px');
+        document.documentElement.style.setProperty('--z-v85-label-max', clamped + 'px');
       }
     } catch (_) {}
   }
@@ -9352,14 +10137,14 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
       else if (!atLeft) mode = 'left';
       else if (!atRight) mode = 'right';
     }
-    if (tabsBar.getAttribute('data-z-v84-fade') !== mode) {
-      tabsBar.setAttribute('data-z-v84-fade', mode);
+    if (tabsBar.getAttribute('data-z-v85-fade') !== mode) {
+      tabsBar.setAttribute('data-z-v85-fade', mode);
     }
   }
 
   function bindTabsBarEvents(tabsBar) {
-    if (!tabsBar || tabsBar.dataset.zV84Bound === '1') return;
-    tabsBar.dataset.zV84Bound = '1';
+    if (!tabsBar || tabsBar.dataset.zV85Bound === '1') return;
+    tabsBar.dataset.zV85Bound = '1';
 
     tabsBar.addEventListener('wheel', function(e) {
       if (tabsBar.scrollWidth <= tabsBar.clientWidth + 1) return;
@@ -9374,362 +10159,1611 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
     tabsBar.addEventListener('scroll', function() {
       updateFadeMask(tabsBar);
     }, { passive: true });
-
-    tabsBar.addEventListener('click', function() {
-      scheduleApply();
-      setTimeout(applyTabLayout, 60);
-    }, true);
   }
 
-  function detectActiveFrameAppId() {
-    const frames = document.querySelectorAll('.app-frame, iframe[id^="frame-"]');
-    for (let i = 0; i < frames.length; i++) {
-      const f = frames[i];
-      if (!f.classList.contains('hidden')) {
-        const cs = window.getComputedStyle(f);
-        if (cs.display !== 'none' && cs.visibility !== 'hidden') {
-          const id = String(f.id || '').replace(/^frame-/, '');
-          if (id) return id;
-        }
-      }
-    }
-    return '';
-  }
-
-  function extractAppIdFromTab(tab, fullName) {
-    const attrId = tab.getAttribute('data-app-id') || tab.getAttribute('data-app') || tab.getAttribute('data-id');
-    if (attrId) return attrId.trim();
-
-    if (tab.id && /tab/i.test(tab.id)) {
-      const stripped = tab.id.replace(/^(?:app-)?tab[-_]?/i, '').trim();
-      if (stripped) return stripped;
-    }
-
-    const ocTargets = [tab, ...Array.from(tab.querySelectorAll('[onclick]'))];
-    for (let i = 0; i < ocTargets.length; i++) {
-      const oc = ocTargets[i].getAttribute('onclick') || '';
-      if (/close/i.test(oc)) continue;
-      const m = oc.match(/\(\s*['"]([a-z0-9_-]{2,28})['"]/i);
-      if (m) return m[1];
-    }
-
+  function syncQuickTabs() {
+    if (isSyncing) return;
+    isSyncing = true;
     try {
-      if (typeof APPS !== 'undefined' && Array.isArray(APPS) && fullName) {
-        const found = APPS.find((a) => a && (a.name === fullName || a.shortName === fullName || a.title === fullName));
-        if (found && (found.id || found.appId)) return found.id || found.appId;
-      }
-    } catch (_) {}
-
-    for (let i = 0; i < FALLBACK_BY_NAME.length; i++) {
-      if (FALLBACK_BY_NAME[i].re.test(fullName || '')) return FALLBACK_BY_NAME[i].id;
-    }
-    return '';
-  }
-
-  function resolveColorFromLauncher(appId) {
-    if (!appId) return '';
-    try {
-      if (typeof getThemePayloadForApp === 'function') {
-        const p = getThemePayloadForApp(appId);
-        if (p && typeof p === 'object') {
-          const cand = p.accent || p.accentColor || p.color || p.primaryColor || p.hex || (p.palette && p.palette.accent);
-          const parsedCand = parseColorToRgb(cand); if (isSaturatedColor(parsedCand)) return rgbToHex(parsedCand);
-        }
-      }
-    } catch (_) {}
-
-    try {
-      if (typeof launcherSettings !== 'undefined' && launcherSettings) {
-        const maps = [launcherSettings.appColors, launcherSettings.appAccents, launcherSettings.customColors];
-        for (let i = 0; i < maps.length; i++) {
-          if (maps[i] && maps[i][appId]) {
-            const rgb = parseColorToRgb(maps[i][appId]);
-            if (rgb) return rgbToHex(rgb);
-          }
-        }
-      }
-    } catch (_) {}
-
-    try {
-      if (typeof APPS !== 'undefined' && Array.isArray(APPS)) {
-        const found = APPS.find((a) => a && (a.id === appId || a.appId === appId));
-        if (found) {
-          const cand = found.accent || found.color || found.accentColor || found.themeColor;
-          const rgb = parseColorToRgb(cand);
-          if (rgb) return rgbToHex(rgb);
-        }
-      }
-    } catch (_) {}
-
-    return '';
-  }
-
-  function extractInlineDotColor(dotEl) {
-    if (!dotEl) return '';
-    const inlineBg = dotEl.style && (dotEl.style.backgroundColor || dotEl.style.background);
-    const rgb1 = parseColorToRgb(inlineBg);
-    if (isSaturatedColor(rgb1)) return rgbToHex(rgb1);
-
-    if (dotEl.getAttribute('data-z-v84') !== 'tab-dot') {
-      const comp = window.getComputedStyle(dotEl).backgroundColor;
-      const rgb2 = parseColorToRgb(comp);
-      if (isSaturatedColor(rgb2)) return rgbToHex(rgb2);
-    }
-    return '';
-  }
-
-  function resolveSignatureColor(tab, dotEl, appId, fullName) {
-    const live = resolveColorFromLauncher(appId);
-    if (live) { tab.dataset.zV84Color = live; return live; }
-    const dotCol = extractInlineDotColor(dotEl);
-    if (dotCol) { tab.dataset.zV84Color = dotCol; return dotCol; }
-    if (tab.dataset.zV84Color && parseColorToRgb(tab.dataset.zV84Color)) return tab.dataset.zV84Color;
-    if (appId && FALLBACK_BY_ID[appId.toLowerCase()]) return FALLBACK_BY_ID[appId.toLowerCase()];
-    for (let i = 0; i < FALLBACK_BY_NAME.length; i++) {
-      if (FALLBACK_BY_NAME[i].re.test(fullName || '')) return FALLBACK_BY_NAME[i].color;
-    }
-    return '#6366f1';
-  }
-
-  function detectTabActive(tab, appId, activeFrameAppId) {
-    if (activeFrameAppId && appId) return appId === activeFrameAppId;
-    if (tab.classList.contains('active') || tab.classList.contains('is-active') || tab.classList.contains('tab-active')) return true;
-    if (tab.getAttribute('aria-selected') === 'true' || tab.getAttribute('data-active') === 'true') return true;
-    const isDark = document.documentElement.classList.contains('dark') ||
-                   document.documentElement.classList.contains('zalnet-dark') ||
-                   document.body.classList.contains('dark');
-    if (!isDark) {
-      const cls = String(tab.className || '');
-      if (/\b(?:bg-slate-900|bg-zinc-900|bg-neutral-900|bg-gray-900|bg-black)\b/.test(cls)) return true;
-    }
-    return false;
-  }
-
-  function tagSingleTab(tab, activeFrameAppId) {
-    if (!tab || tab.nodeType !== 1 || tab.matches('script, style')) return null;
-
-    if (tab.getAttribute('data-z-v84') !== 'tab') {
-      tab.setAttribute('data-z-v84', 'tab');
-    }
-
-    let closeEl = tab.querySelector('[data-z-v84="tab-close"]');
-    if (!closeEl) {
-      const descendants = Array.from(tab.querySelectorAll('button, span, a'));
-      for (let i = descendants.length - 1; i >= 0; i--) {
-        const el = descendants[i];
-        const t = (el.textContent || '').trim();
-        const meta = (el.className || '') + ' ' + (el.getAttribute('onclick') || '') + ' ' + (el.getAttribute('title') || '');
-        if (/^[×✕✖xX]$/.test(t) || /close|닫기/i.test(meta)) {
-          closeEl = el;
-          break;
-        }
-      }
-    }
-    if (closeEl && closeEl.getAttribute('data-z-v84') !== 'tab-close') {
-      closeEl.setAttribute('data-z-v84', 'tab-close');
-    }
-
-    let dotEl = tab.querySelector('[data-z-v84="tab-dot"]');
-    if (!dotEl) {
-      const empties = Array.from(tab.querySelectorAll('span, i, div'));
-      for (let i = 0; i < empties.length; i++) {
-        const el = empties[i];
-        if (closeEl && (el === closeEl || closeEl.contains(el))) continue;
-        if (el.children.length > 0) continue;
-        if ((el.textContent || '').trim() !== '') continue;
-        const cls = String(el.className || '');
-        const hasBg = !!(el.style.backgroundColor || el.style.background || /\b(?:bg-|dot|rounded-full)\b/i.test(cls));
-        if (hasBg || el.getBoundingClientRect().width <= 16) {
-          dotEl = el;
-          break;
-        }
-      }
-    }
-
-    let labelEl = tab.querySelector('[data-z-v84="tab-label"]');
-    if (!labelEl) {
-      const container = (dotEl && dotEl.parentElement && dotEl.parentElement !== tab) ? dotEl.parentElement : tab;
-      if (container !== tab && container.getAttribute('data-z-v84') !== 'tab-main') {
-        container.setAttribute('data-z-v84', 'tab-main');
-      }
-
-      const cKids = Array.from(container.children).filter((ch) => ch.nodeType === 1);
-      for (let i = 0; i < cKids.length; i++) {
-        const k = cKids[i];
-        if (k === closeEl || k === dotEl) continue;
-        if ((closeEl && k.contains(closeEl)) || (dotEl && k.contains(dotEl))) continue;
-        const t = (k.textContent || '').replace(/[×✕✖]/g, '').trim();
-        if (t.length > 0) {
-          labelEl = k;
-          break;
-        }
-      }
-
-      if (!labelEl) {
-        const textNodes = Array.from(container.childNodes).filter((n) => n.nodeType === 3 && (n.nodeValue || '').trim().length > 0);
-        if (textNodes.length > 0) {
-          labelEl = document.createElement('span');
-          labelEl.textContent = textNodes.map((n) => n.nodeValue).join(' ').replace(/\s+/g, ' ').trim();
-          container.insertBefore(labelEl, textNodes[0]);
-          textNodes.forEach((n) => n.parentNode && n.parentNode.removeChild(n));
-        }
-      }
-    }
-
-    if (!dotEl) {
-      dotEl = document.createElement('span');
-      dotEl.className = 'z-v84-auto-dot';
-      if (labelEl && labelEl.parentElement) {
-        labelEl.parentElement.insertBefore(dotEl, labelEl);
-      } else {
-        tab.insertBefore(dotEl, tab.firstChild);
-      }
-    }
-
-    const fullName = labelEl
-      ? (labelEl.textContent || '').replace(/\s+/g, ' ').trim()
-      : (tab.textContent || '').replace(/[×✕✖]/g, '').replace(/\s+/g, ' ').trim();
-    const appId = extractAppIdFromTab(tab, fullName);
-    const sigHex = resolveSignatureColor(tab, dotEl, appId, fullName);
-    const sigRgb = parseColorToRgb(sigHex) || { r: 99, g: 102, b: 241 };
-    const isLightBg = relativeLuminance(sigRgb) > 0.62;
-    const isActive = detectTabActive(tab, appId, activeFrameAppId);
-
-    if (dotEl.getAttribute('data-z-v84') !== 'tab-dot') {
-      dotEl.setAttribute('data-z-v84', 'tab-dot');
-    }
-    if (labelEl) {
-      if (labelEl.getAttribute('data-z-v84') !== 'tab-label') {
-        labelEl.setAttribute('data-z-v84', 'tab-label');
-      }
-      if (fullName && tab.getAttribute('title') !== fullName) {
-        tab.setAttribute('title', fullName);
-      }
-    }
-
-    tab.style.setProperty('--z-app-color', sigHex);
-    tab.style.setProperty('--z-app-rgb', `${sigRgb.r}, ${sigRgb.g}, ${sigRgb.b}`);
-    tab.style.setProperty('--z-app-fg', isLightBg ? '#0f172a' : '#ffffff');
-    tab.style.setProperty('--z-app-active-dot', isLightBg ? 'rgba(15, 23, 42, 0.78)' : 'rgba(255, 255, 255, 0.92)');
-    tab.style.setProperty('--z-app-active-close', isLightBg ? 'rgba(15, 23, 42, 0.72)' : 'rgba(255, 255, 255, 0.85)');
-
-    const nextActiveStr = isActive ? '1' : '0';
-    if (tab.getAttribute('data-z-v84-active') !== nextActiveStr) {
-      tab.setAttribute('data-z-v84-active', nextActiveStr);
-    }
-
-    return labelEl;
-  }
-
-  function applyTabLayout() {
-    if (isUpdating) return;
-    isUpdating = true;
-    try {
-      const headerEl = findHeaderEl();
-      if (!headerEl) return;
-
-      const tabsBar = findTabsBar(headerEl);
+      const tabsBar = document.getElementById('quick-tabs');
+      const headerEl = (tabsBar && tabsBar.closest('header')) || document.querySelector('header');
+      syncButtonHeight(headerEl, tabsBar);
       if (!tabsBar) return;
 
-      if (tabsBar.getAttribute('data-z-v84') !== 'tabs-bar') {
-        tabsBar.setAttribute('data-z-v84', 'tabs-bar');
+      if (tabsBar.getAttribute('data-z-v85') !== 'tabs-bar') {
+        tabsBar.setAttribute('data-z-v85', 'tabs-bar');
       }
-      if (tabsBar.parentElement && tabsBar.parentElement !== document.body && tabsBar.parentElement.getAttribute('data-z-v84') !== 'header-row') {
-        tabsBar.parentElement.setAttribute('data-z-v84', 'header-row');
+      if (tabsBar.parentElement && tabsBar.parentElement.getAttribute('data-z-v85') !== 'header-row') {
+        tabsBar.parentElement.setAttribute('data-z-v85', 'header-row');
       }
-
-      syncButtonHeight(headerEl, tabsBar);
       bindTabsBarEvents(tabsBar);
 
-      const PLACEHOLDER_RE = /실행\s*중|실행된|열린\s*앱|프로그램|없습니다|없음|앱을\s*선택|대시보드에서/;
-      function isRealAppTab(el) {
-        if (!el || el.nodeType !== 1 || el.matches('script, style, input, select')) return false;
-        const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-        if (!txt || PLACEHOLDER_RE.test(txt)) return false;
-        const hasClose = !!(
-          /[×✕✖]/.test(txt) ||
-          el.querySelector('[onclick*="close" i], [data-close], [class*="close" i], [title*="닫기"]')
-        );
-        const hasAppId = !!(el.getAttribute('data-app-id') || el.getAttribute('data-app') || (el.id && /tab/i.test(el.id)));
-        return hasClose || hasAppId || APP_TAB_HINT_RE.test(txt);
-      }
-
-      const activeFrameAppId = detectActiveFrameAppId();
+      const tabs = tabsBar.querySelectorAll(':scope > [data-z-v85="tab"]');
       let firstLabel = null;
-      const children = Array.from(tabsBar.children);
-      for (let i = 0; i < children.length; i++) {
-        const ch = children[i];
-        if (!isRealAppTab(ch)) {
-          ch.removeAttribute('data-z-v84');
-          ch.removeAttribute('data-z-v84-active');
-          continue;
+
+      for (let i = 0; i < tabs.length; i++) {
+        const wrap = tabs[i];
+        const appId = wrap.dataset.appId || '';
+
+        /* 런처 실시간 팔레트(설정 색상 변경 즉시 반영) */
+        let swatch = wrap.dataset.appColor || '';
+        let rgbStr = wrap.dataset.appRgb || '';
+        try {
+          if (appId && typeof getThemePayloadForApp === 'function') {
+            const payload = getThemePayloadForApp(appId);
+            if (payload && payload.accent) swatch = payload.accent;
+            if (payload && payload.accentRgb) rgbStr = payload.accentRgb;
+          }
+        } catch (_) {}
+
+        const rgbObj = parseRgb(rgbStr) || parseRgb(swatch) || { r: 99, g: 102, b: 241 };
+        const finalRgb = `${rgbObj.r}, ${rgbObj.g}, ${rgbObj.b}`;
+        const finalHex = swatch || `rgb(${finalRgb})`;
+        const isLightBg = relativeLuminance(rgbObj) > 0.65;
+
+        wrap.style.setProperty('--z-app-color', finalHex);
+        wrap.style.setProperty('--z-app-rgb', finalRgb);
+        wrap.style.setProperty('--z-app-fg', isLightBg ? '#0f172a' : '#ffffff');
+        wrap.style.setProperty('--z-app-active-dot', isLightBg ? 'rgba(15, 23, 42, 0.78)' : 'rgba(255, 255, 255, 0.92)');
+        wrap.style.setProperty('--z-app-active-close', isLightBg ? 'rgba(15, 23, 42, 0.72)' : 'rgba(255, 255, 255, 0.85)');
+
+        const mainBtn = wrap.querySelector(':scope > button:first-child');
+        if (mainBtn) {
+          const dotEl = mainBtn.querySelector('.rounded-full');
+          if (dotEl && dotEl.getAttribute('data-z-v85') !== 'tab-dot') {
+            dotEl.setAttribute('data-z-v85', 'tab-dot');
+          }
+          const lblEl = mainBtn.querySelector('.truncate') || mainBtn.querySelector('span:last-child');
+          if (lblEl) {
+            if (lblEl.getAttribute('data-z-v85') !== 'tab-label') {
+              lblEl.setAttribute('data-z-v85', 'tab-label');
+            }
+            if (!firstLabel) firstLabel = lblEl;
+          }
         }
-        const lbl = tagSingleTab(ch, activeFrameAppId);
-        if (!firstLabel && lbl) firstLabel = lbl;
+
+        const closeBtn = wrap.querySelector(':scope > button:last-child');
+        if (closeBtn && closeBtn !== mainBtn && closeBtn.getAttribute('data-z-v85') !== 'tab-close') {
+          closeBtn.setAttribute('data-z-v85', 'tab-close');
+        }
       }
 
-      if (firstLabel) {
-        measureRefLabelWidth(firstLabel);
-      }
+      if (firstLabel) measureRefLabelWidth(firstLabel);
       updateFadeMask(tabsBar);
     } finally {
-      if (headerObserver) headerObserver.takeRecords();
-      isUpdating = false;
+      if (tabsObserver) tabsObserver.takeRecords();
+      isSyncing = false;
     }
   }
 
-  function scheduleApply() {
+  function scheduleSync() {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(() => {
       rafId = 0;
-      applyTabLayout();
+      syncQuickTabs();
     });
   }
 
-  function initV84() {
-    applyTabLayout();
-    setTimeout(applyTabLayout, 180);
-    setTimeout(applyTabLayout, 600);
-    window.addEventListener('resize', scheduleApply);
+  function initV85() {
+    syncQuickTabs();
+    setTimeout(syncQuickTabs, 180);
+    setTimeout(syncQuickTabs, 600);
+    window.addEventListener('resize', scheduleSync);
+
+    const tabsBar = document.getElementById('quick-tabs');
+    if (tabsBar && typeof MutationObserver !== 'undefined') {
+      tabsObserver = new MutationObserver(() => {
+        if (!isSyncing) scheduleSync();
+      });
+      tabsObserver.observe(tabsBar, { childList: true });
+    }
 
     document.addEventListener('click', (e) => {
-      if (e.target && e.target.closest && e.target.closest('header button, [data-theme-btn], [onclick*="Theme"], [onclick*="Color"], [onclick*="App"], [onclick*="Dashboard"]')) {
-        setTimeout(applyTabLayout, 50);
+      if (e.target && e.target.closest && e.target.closest('button, [data-theme-btn]')) {
+        setTimeout(syncQuickTabs, 50);
       }
     }, true);
-    document.addEventListener('change', (e) => {
-      if (e.target && e.target.matches && e.target.matches('input[type="color"], select')) {
-        setTimeout(applyTabLayout, 60);
-      }
-    }, true);
+  }
 
-    const headerEl = findHeaderEl();
-    if (headerEl && typeof MutationObserver !== 'undefined') {
-      headerObserver = new MutationObserver((mutations) => {
-        if (isUpdating) return;
-        for (let i = 0; i < mutations.length; i++) {
-          const m = mutations[i];
-          if (m.type === 'childList' && (m.addedNodes.length > 0 || m.removedNodes.length > 0)) {
-            scheduleApply();
-            return;
-          }
-          if (m.type === 'attributes') {
-            scheduleApply();
-            return;
-          }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV85);
+  else initV85();
+})();
+</script>
+
+
+
+<script id="zalnet-series-v87-ux-suite-js">
+(function() {
+  const PRESET_KEY = 'zalnet_v87_workspace_presets_v1';
+
+  const SVG = {
+    x: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    sleep: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h6l-6 7h6"/><path d="M13 5h7l-7 8h7"/></svg>',
+    moon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+    sun: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+    settings: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>',
+    folder: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+    fullscreen: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>',
+    exitFs: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>',
+    preset: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    search: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+    home: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>'
+  };
+
+  const CHOSUNG = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  function toChosung(str) {
+    let out = '';
+    for (let i = 0; i < str.length; i++) {
+      const code = str.charCodeAt(i);
+      if (code >= 0xAC00 && code <= 0xD7A3) {
+        out += CHOSUNG[Math.floor((code - 0xAC00) / 588)];
+      } else {
+        out += str[i].toLowerCase();
+      }
+    }
+    return out;
+  }
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function safeAppsList() {
+    try { return (typeof appsList !== 'undefined' && Array.isArray(appsList)) ? appsList : []; } catch (_) { return []; }
+  }
+  function safeOpenTabs() {
+    try { return (typeof openTabOrder !== 'undefined' && Array.isArray(openTabOrder)) ? openTabOrder : []; } catch (_) { return []; }
+  }
+  function safeActiveAppId() {
+    try {
+      if (typeof activeViewId !== 'undefined' && activeViewId && activeViewId !== 'dashboard') return activeViewId;
+    } catch (_) {}
+    const frames = document.querySelectorAll('.app-frame, iframe[id^="frame-"]');
+    for (let i = 0; i < frames.length; i++) {
+      if (!frames[i].classList.contains('hidden') && window.getComputedStyle(frames[i]).display !== 'none') {
+        return String(frames[i].id || '').replace(/^frame-/, '');
+      }
+    }
+    return '';
+  }
+  function getAppAccent(appId) {
+    try {
+      if (appId && typeof getThemePayloadForApp === 'function') {
+        const p = getThemePayloadForApp(appId);
+        if (p && p.accent) return p.accent;
+      }
+    } catch (_) {}
+    return '#6366f1';
+  }
+  function isDarkNow() {
+    return document.documentElement.classList.contains('dark') ||
+           document.documentElement.classList.contains('zalnet-dark') ||
+           document.body.classList.contains('dark') ||
+           document.documentElement.getAttribute('data-theme') === 'dark';
+  }
+  function isVisible(el) {
+    if (!el) return false;
+    if (el.classList.contains('hidden')) return false;
+    const cs = window.getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden';
+  }
+
+  /* ---------- 버튼 내부 원본 보호 래핑 유틸 ---------- */
+  function ensureSrcAndUi(btn) {
+    if (!btn) return { src: null, ui: null };
+    let src = btn.querySelector(':scope > .z-v87-src');
+    let ui = btn.querySelector(':scope > .z-v87-ui');
+
+    /* 런처가 btn.innerHTML을 덮어쓴 경우 재래핑 */
+    if (!src || !ui) {
+      const existingNodes = Array.from(btn.childNodes).filter((n) => {
+        return !(n.nodeType === 1 && (n.classList.contains('z-v87-ui') || n.classList.contains('z-v87-arm-gauge')));
+      });
+      if (!src) {
+        src = document.createElement('span');
+        src.className = 'z-v87-src';
+        src.setAttribute('aria-hidden', 'true');
+        existingNodes.forEach((n) => src.appendChild(n));
+        btn.appendChild(src);
+      }
+      if (!ui) {
+        ui = document.createElement('span');
+        ui.className = 'z-v87-ui';
+        btn.appendChild(ui);
+      }
+    }
+    return { src, ui };
+  }
+
+  function readOriginalText(btn) {
+    if (!btn) return '';
+    const src = btn.querySelector(':scope > .z-v87-src');
+    return ((src ? src.textContent : btn.textContent) || '').replace(/\s+/g, ' ').trim();
+  }
+
+  /* ---------- 역할별 헤더 버튼 식별 ---------- */
+  const roles = {
+    closeCurrent: null,
+    closeAll: null,
+    sleep: null,
+    theme: null,
+    settings: null,
+    folder: null,
+    fullscreen: null,
+    preset: null,
+    cmd: null
+  };
+
+  let isSyncing = false;
+  let closeAllArmTimer = null;
+  let lastCloseAllCount = '';
+
+  function classifyHeaderButtons(header) {
+    const quickTabs = document.getElementById('quick-tabs');
+    const btns = Array.from(header.querySelectorAll('button'));
+    for (let i = 0; i < btns.length; i++) {
+      const b = btns[i];
+      if (quickTabs && quickTabs.contains(b)) continue;
+      const existingRole = b.getAttribute('data-z-v87-role');
+      if (existingRole) {
+        if (existingRole === 'close-current') roles.closeCurrent = b;
+        else if (existingRole === 'close-all') roles.closeAll = b;
+        else if (existingRole === 'sleep') roles.sleep = b;
+        else if (existingRole === 'theme') roles.theme = b;
+        else if (existingRole === 'settings') roles.settings = b;
+        else if (existingRole === 'folder') roles.folder = b;
+        else if (existingRole === 'fullscreen') roles.fullscreen = b;
+        else if (existingRole === 'preset') roles.preset = b;
+        else if (existingRole === 'cmd') roles.cmd = b;
+        continue;
+      }
+
+      const txt = readOriginalText(b);
+      if (/현재\s*앱\s*닫기|현재\s*탭\s*닫기/.test(txt)) {
+        b.setAttribute('data-z-v87-role', 'close-current');
+        roles.closeCurrent = b;
+      } else if (/전체\s*닫기/.test(txt)) {
+        b.setAttribute('data-z-v87-role', 'close-all');
+        roles.closeAll = b;
+      } else if (/절전/.test(txt) && !/다크|라이트/.test(txt)) {
+        b.setAttribute('data-z-v87-role', 'sleep');
+        roles.sleep = b;
+      } else if (/다크|라이트|테마/.test(txt) && !/설정/.test(txt)) {
+        b.setAttribute('data-z-v87-role', 'theme');
+        roles.theme = b;
+      } else if (/^.*설정$/.test(txt) && txt.length <= 8) {
+        b.setAttribute('data-z-v87-role', 'settings');
+        roles.settings = b;
+      } else if (/폴더/.test(txt) && txt.length <= 8) {
+        b.setAttribute('data-z-v87-role', 'folder');
+        roles.folder = b;
+      } else if (/전체화면|창모드|축소/.test(txt) && txt.length <= 10) {
+        b.setAttribute('data-z-v87-role', 'fullscreen');
+        roles.fullscreen = b;
+      }
+    }
+  }
+
+  /* ---------- 헤더 버튼 재배치 (캡슐 생성 + 절전을 전체닫기와 다크 사이로 이동 + 프리셋/검색 추가) ---------- */
+  function arrangeHeaderControls(header) {
+    const anchorBtn = roles.theme || roles.settings || roles.folder || roles.fullscreen;
+    if (!anchorBtn || !anchorBtn.parentElement) return;
+    const controlsRow = anchorBtn.parentElement;
+
+    /* 1) 닫기 캡슐 생성 및 [현재, 전체] 배치 */
+    let capsule = document.getElementById('z-v87-close-capsule');
+    if (!capsule && (roles.closeCurrent || roles.closeAll)) {
+      capsule = document.createElement('div');
+      capsule.id = 'z-v87-close-capsule';
+      controlsRow.insertBefore(capsule, roles.closeCurrent || roles.closeAll || anchorBtn);
+    }
+    if (capsule) {
+      if (roles.closeCurrent && roles.closeCurrent.parentElement !== capsule) {
+        capsule.appendChild(roles.closeCurrent);
+      }
+      if (roles.closeAll && roles.closeAll.parentElement !== capsule) {
+        capsule.appendChild(roles.closeAll);
+      }
+    }
+
+    /* 2) 절전 버튼을 [닫기 캡슐] 뒤, [다크 버튼] 바로 앞으로 이동 */
+    if (roles.sleep && roles.theme && roles.theme.parentElement === controlsRow) {
+      if (roles.sleep.nextElementSibling !== roles.theme && !(roles.sleep.nextElementSibling && roles.sleep.nextElementSibling.classList.contains('z-v87-divider'))) {
+        controlsRow.insertBefore(roles.sleep, roles.theme);
+      }
+    }
+
+    /* 3) 절전과 다크 사이 미세 구분선 */
+    let divider = controlsRow.querySelector(':scope > .z-v87-divider');
+    if (!divider && roles.theme && roles.theme.parentElement === controlsRow) {
+      divider = document.createElement('span');
+      divider.className = 'z-v87-divider';
+      divider.setAttribute('aria-hidden', 'true');
+      controlsRow.insertBefore(divider, roles.theme);
+    }
+
+    /* 4) 워크스페이스 프리셋 버튼 & 빠른 실행(Ctrl+K) 버튼 삽입 (다크 뒤 ~ 설정 앞) */
+    if (!roles.preset) {
+      const pBtn = document.createElement('button');
+      pBtn.type = 'button';
+      pBtn.setAttribute('data-z-v87-role', 'preset');
+      pBtn.setAttribute('data-z-v87-icon-only', '1');
+      pBtn.innerHTML = `<span class="z-v87-ui">${SVG.preset}</span>`;
+      pBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePresetPopover(pBtn);
+      });
+      roles.preset = pBtn;
+      const refNode = roles.settings || roles.folder || roles.fullscreen;
+      if (refNode && refNode.parentElement === controlsRow) controlsRow.insertBefore(pBtn, refNode);
+      else controlsRow.appendChild(pBtn);
+    }
+
+    if (!roles.cmd) {
+      const cBtn = document.createElement('button');
+      cBtn.type = 'button';
+      cBtn.setAttribute('data-z-v87-role', 'cmd');
+      cBtn.setAttribute('data-z-v87-icon-only', '1');
+      cBtn.innerHTML = `<span class="z-v87-ui">${SVG.search}</span>`;
+      cBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openCommandPalette();
+      });
+      roles.cmd = cBtn;
+      const refNode = roles.settings || roles.folder || roles.fullscreen;
+      if (refNode && refNode.parentElement === controlsRow) controlsRow.insertBefore(cBtn, refNode);
+      else controlsRow.appendChild(cBtn);
+    }
+  }
+
+  /* ---------- 전체 닫기 2클릭 오클릭 방지 ---------- */
+  function disarmCloseAll() {
+    if (closeAllArmTimer) { clearTimeout(closeAllArmTimer); closeAllArmTimer = null; }
+    const btn = roles.closeAll;
+    if (!btn) return;
+    btn.removeAttribute('data-z-v87-armed');
+    const gauge = btn.querySelector(':scope > .z-v87-arm-gauge');
+    if (gauge) gauge.remove();
+    renderCloseAllUi();
+  }
+
+  function armCloseAll() {
+    const btn = roles.closeAll;
+    if (!btn) return;
+    if (closeAllArmTimer) clearTimeout(closeAllArmTimer);
+    btn.setAttribute('data-z-v87-armed', '1');
+    renderCloseAllUi();
+    let gauge = btn.querySelector(':scope > .z-v87-arm-gauge');
+    if (gauge) gauge.remove();
+    gauge = document.createElement('span');
+    gauge.className = 'z-v87-arm-gauge';
+    btn.appendChild(gauge);
+    closeAllArmTimer = setTimeout(disarmCloseAll, 3000);
+  }
+
+  function getCloseAllCount() {
+    const txt = readOriginalText(roles.closeAll);
+    const m = txt.match(/(\d+)/);
+    if (m) return m[1];
+    const open = safeOpenTabs();
+    return open.length > 0 ? String(open.length) : '';
+  }
+
+  function renderCloseAllUi() {
+    const btn = roles.closeAll;
+    if (!btn) return;
+    const { ui } = ensureSrcAndUi(btn);
+    const cnt = getCloseAllCount();
+    const armed = btn.getAttribute('data-z-v87-armed') === '1';
+    const badgeHtml = cnt ? `<span class="z-v87-count-badge">${escHtml(cnt)}</span>` : '';
+    const nextHtml = armed
+      ? `<span class="z-v87-x-icon">${SVG.x}</span><span>정말 닫기?</span>${badgeHtml}`
+      : `<span class="z-v87-x-icon">${SVG.x}</span><span>전체</span>${badgeHtml}`;
+    if (ui.innerHTML !== nextHtml) ui.innerHTML = nextHtml;
+
+    btn.removeAttribute('title');
+    btn.dataset.zTipTitle = armed ? '한 번 더 클릭하면 모두 닫힙니다' : '열린 앱 전체 닫기';
+    btn.dataset.zTipSub = cnt ? `현재 ${cnt}개 앱이 열려 있습니다 (오클릭 방지 2클릭)` : '열린 모든 앱을 종료합니다';
+    btn.dataset.zTipKbd = '2클릭';
+    btn.dataset.zTipColor = '#e11d48';
+  }
+
+  /* ---------- 각 버튼 UI 동기화 ---------- */
+  function syncHeaderButtonsUi() {
+    const activeId = safeActiveAppId();
+    const activeColor = getAppAccent(activeId);
+    const activeApp = safeAppsList().find((a) => a.id === activeId);
+
+    /* 현재 앱 닫기 */
+    if (roles.closeCurrent) {
+      const { ui } = ensureSrcAndUi(roles.closeCurrent);
+      roles.closeCurrent.style.setProperty('--z-v87-active-color', activeColor);
+      const html = `<span class="z-v87-cur-dot"></span><span class="z-v87-x-icon">${SVG.x}</span><span>현재</span>`;
+      if (ui.innerHTML !== html) ui.innerHTML = html;
+      roles.closeCurrent.removeAttribute('title');
+      roles.closeCurrent.dataset.zTipTitle = activeApp ? `${activeApp.name} 닫기` : '현재 앱 닫기';
+      roles.closeCurrent.dataset.zTipSub = '현재 보고 있는 탭만 닫습니다 (탭 휠 클릭도 가능)';
+      roles.closeCurrent.dataset.zTipKbd = 'Ctrl+W';
+      roles.closeCurrent.dataset.zTipColor = activeColor;
+    }
+
+    /* 전체 닫기 */
+    if (roles.closeAll) {
+      const cnt = getCloseAllCount();
+      if (cnt !== lastCloseAllCount) {
+        lastCloseAllCount = cnt;
+        if (roles.closeAll.getAttribute('data-z-v87-armed') === '1') disarmCloseAll();
+      }
+      renderCloseAllUi();
+    }
+
+    /* 닫기 캡슐 가시성 동기화 */
+    const capsule = document.getElementById('z-v87-close-capsule');
+    if (capsule) {
+      const vL = isVisible(roles.closeCurrent);
+      const vR = isVisible(roles.closeAll);
+      const mode = (vL && vR) ? 'both' : (vL ? 'single-left' : (vR ? 'single-right' : 'empty'));
+      if (capsule.getAttribute('data-z-v87-capsule') !== mode) {
+        capsule.setAttribute('data-z-v87-capsule', mode);
+      }
+    }
+
+    /* 절전 버튼 (선형 Zz SVG) */
+    if (roles.sleep) {
+      const { ui } = ensureSrcAndUi(roles.sleep);
+      const html = `${SVG.sleep}<span>절전</span>`;
+      if (ui.innerHTML !== html) ui.innerHTML = html;
+      roles.sleep.removeAttribute('title');
+      roles.sleep.dataset.zTipTitle = '비활성 앱 절전';
+      roles.sleep.dataset.zTipSub = '현재 보고 있지 않은 탭을 절전 모드로 전환해 메모리를 절약합니다';
+      roles.sleep.dataset.zTipKbd = '';
+      roles.sleep.dataset.zTipColor = '#6366f1';
+    }
+
+    /* 다크/라이트 모드 버튼 (아이콘 전용) */
+    if (roles.theme) {
+      roles.theme.setAttribute('data-z-v87-icon-only', '1');
+      const { ui } = ensureSrcAndUi(roles.theme);
+      const dark = isDarkNow();
+      const html = dark ? SVG.sun : SVG.moon;
+      if (ui.innerHTML !== html) ui.innerHTML = html;
+      roles.theme.removeAttribute('title');
+      roles.theme.dataset.zTipTitle = dark ? '라이트 모드로 전환' : '다크 모드로 전환';
+      roles.theme.dataset.zTipSub = '런처와 열린 모든 앱의 테마를 함께 전환합니다';
+      roles.theme.dataset.zTipKbd = '';
+      roles.theme.dataset.zTipColor = dark ? '#f59e0b' : '#6366f1';
+    }
+
+    /* 프리셋 버튼 */
+    if (roles.preset) {
+      roles.preset.dataset.zTipTitle = '워크스페이스 프리셋';
+      roles.preset.dataset.zTipSub = '자주 쓰는 업무 앱 조합을 한 번에 실행·저장합니다';
+      roles.preset.dataset.zTipKbd = '세트';
+      roles.preset.dataset.zTipColor = '#8b5cf6';
+    }
+
+    /* 커맨드 팔레트 버튼 */
+    if (roles.cmd) {
+      roles.cmd.dataset.zTipTitle = '빠른 실행 팔레트';
+      roles.cmd.dataset.zTipSub = '앱 검색(초성 지원) · 프리셋 · 런처 기능을 즉시 실행합니다';
+      roles.cmd.dataset.zTipKbd = 'Ctrl+K';
+      roles.cmd.dataset.zTipColor = '#0ea5e9';
+    }
+
+    /* 설정 버튼 */
+    if (roles.settings) {
+      roles.settings.setAttribute('data-z-v87-icon-only', '1');
+      const { ui } = ensureSrcAndUi(roles.settings);
+      if (ui.innerHTML !== SVG.settings) ui.innerHTML = SVG.settings;
+      roles.settings.removeAttribute('title');
+      roles.settings.dataset.zTipTitle = '런처 설정';
+      roles.settings.dataset.zTipSub = '앱 업데이트 확인, 테마 색상, 데이터·다운로드 경로 관리';
+      roles.settings.dataset.zTipKbd = '';
+      roles.settings.dataset.zTipColor = '#64748b';
+    }
+
+    /* 폴더 버튼 */
+    if (roles.folder) {
+      roles.folder.setAttribute('data-z-v87-icon-only', '1');
+      const { ui } = ensureSrcAndUi(roles.folder);
+      if (ui.innerHTML !== SVG.folder) ui.innerHTML = SVG.folder;
+      roles.folder.removeAttribute('title');
+      roles.folder.dataset.zTipTitle = '데이터 폴더 열기';
+      roles.folder.dataset.zTipSub = 'ZALNET 로컬 데이터 저장 폴더를 탐색기에서 엽니다';
+      roles.folder.dataset.zTipKbd = '';
+      roles.folder.dataset.zTipColor = '#f59e0b';
+    }
+
+    /* 전체화면 버튼 */
+    if (roles.fullscreen) {
+      roles.fullscreen.setAttribute('data-z-v87-icon-only', '1');
+      const { ui } = ensureSrcAndUi(roles.fullscreen);
+      const isFs = !!document.fullscreenElement || /해제|창모드|축소/.test(readOriginalText(roles.fullscreen));
+      const html = isFs ? SVG.exitFs : SVG.fullscreen;
+      if (ui.innerHTML !== html) ui.innerHTML = html;
+      roles.fullscreen.removeAttribute('title');
+      roles.fullscreen.dataset.zTipTitle = isFs ? '전체화면 해제' : '전체화면 전환';
+      roles.fullscreen.dataset.zTipSub = '작업 공간을 최대화합니다';
+      roles.fullscreen.dataset.zTipKbd = 'F11';
+      roles.fullscreen.dataset.zTipColor = '#0f172a';
+    }
+  }
+
+  /* ---------- 탭 리치 툴팁 + 절전 아이콘(💤) + 크롬식 드래그·휠클릭 바인딩 ---------- */
+  let dragAppId = '';
+  let dragColor = '#6366f1';
+
+  function enhanceQuickTabs() {
+    const tabsBar = document.getElementById('quick-tabs');
+    if (!tabsBar) return;
+
+    const tabs = Array.from(tabsBar.querySelectorAll(':scope > [data-z-v85="tab"]'));
+    const apps = safeAppsList();
+    tabs.forEach((tab, idx) => {
+      const appId = tab.dataset.appId || '';
+      const app = apps.find((a) => a.id === appId);
+      const isSleeping = tab.getAttribute('data-z-v85-sleeping') === '1';
+      const isActive = tab.getAttribute('data-z-v85-active') === '1';
+      const color = tab.dataset.appColor || getAppAccent(appId);
+      const name = (app && app.name) || (tab.textContent || '').replace(/[×✕✖🌙💤]/g, '').trim();
+
+      /* 절전 탭 달 아이콘이 혹시 남아있으면 💤로 교체 */
+      const spans = tab.querySelectorAll('span');
+      for (let i = 0; i < spans.length; i++) {
+        if (spans[i].textContent && spans[i].textContent.trim() === '🌙') {
+          spans[i].textContent = '💤';
+        }
+      }
+
+      /* 기본 title 제거 후 리치 툴팁 데이터 주입 */
+      const mainBtn = tab.querySelector(':scope > button:first-child');
+      if (mainBtn && mainBtn.hasAttribute('title')) mainBtn.removeAttribute('title');
+      if (tab.hasAttribute('title')) tab.removeAttribute('title');
+
+      tab.dataset.zTipTitle = name;
+      tab.dataset.zTipSub = isSleeping
+        ? '절전 중 · 클릭해 즉시 복구 · 휠클릭 닫기 · 드래그 이동'
+        : (isActive ? '현재 활성 탭 · 휠클릭 닫기 · 드래그로 순서 변경' : '실행 중 · 클릭해 전환 · 휠클릭 닫기 · 드래그 이동');
+      tab.dataset.zTipKbd = idx < 9 ? `Ctrl+${idx + 1}` : '';
+      tab.dataset.zTipColor = color;
+
+      /* 드래그 가능 활성화 */
+      if (!tab.draggable) tab.draggable = true;
+    });
+
+    if (tabsBar.dataset.zV87TabOps !== '1') {
+      tabsBar.dataset.zV87TabOps = '1';
+
+      /* 마우스 휠 클릭(가운데 버튼) 닫기 */
+      tabsBar.addEventListener('mousedown', (e) => {
+        if (e.button === 1 && e.target.closest('[data-z-v85="tab"]')) {
+          e.preventDefault();
         }
       });
-      headerObserver.observe(headerEl, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['class', 'aria-selected']
+      tabsBar.addEventListener('auxclick', (e) => {
+        if (e.button !== 1) return;
+        const tab = e.target.closest('[data-z-v85="tab"]');
+        if (!tab) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const closeBtn = tab.querySelector('[data-z-v85="tab-close"], :scope > button:last-child');
+        if (closeBtn) closeBtn.click();
+      });
+
+      /* 크롬식 탭 드래그 순서 변경 */
+      tabsBar.addEventListener('dragstart', (e) => {
+        const tab = e.target.closest('[data-z-v85="tab"]');
+        if (!tab) return;
+        dragAppId = tab.dataset.appId || '';
+        dragColor = tab.dataset.appColor || '#6366f1';
+        tabsBar.style.setProperty('--z-v87-drag-color', dragColor);
+        tab.classList.add('z-v87-dragging');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', dragAppId);
+        }
+        hideTooltip();
+      });
+
+      tabsBar.addEventListener('dragover', (e) => {
+        if (!dragAppId) return;
+        const target = e.target.closest('[data-z-v85="tab"]');
+        if (!target || target.dataset.appId === dragAppId) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        clearDropIndicators(tabsBar);
+        const rect = target.getBoundingClientRect();
+        const isAfter = (e.clientX - rect.left) > (rect.width / 2);
+        target.classList.add(isAfter ? 'z-v87-drop-after' : 'z-v87-drop-before');
+      });
+
+      tabsBar.addEventListener('dragleave', (e) => {
+        const target = e.target.closest('[data-z-v85="tab"]');
+        if (target && !target.contains(e.relatedTarget)) {
+          target.classList.remove('z-v87-drop-before', 'z-v87-drop-after');
+        }
+      });
+
+      tabsBar.addEventListener('drop', (e) => {
+        if (!dragAppId) return;
+        const target = e.target.closest('[data-z-v85="tab"]');
+        clearDropIndicators(tabsBar);
+        if (!target || target.dataset.appId === dragAppId) return;
+        e.preventDefault();
+
+        const targetId = target.dataset.appId || '';
+        const rect = target.getBoundingClientRect();
+        const isAfter = (e.clientX - rect.left) > (rect.width / 2);
+
+        try {
+          if (typeof openTabOrder !== 'undefined' && Array.isArray(openTabOrder)) {
+            const fromIdx = openTabOrder.indexOf(dragAppId);
+            const toIdx = openTabOrder.indexOf(targetId);
+            if (fromIdx !== -1 && toIdx !== -1 && fromIdx !== toIdx) {
+              openTabOrder.splice(fromIdx, 1);
+              let insertIdx = openTabOrder.indexOf(targetId);
+              if (isAfter) insertIdx += 1;
+              openTabOrder.splice(insertIdx, 0, dragAppId);
+              if (typeof renderQuickTabs === 'function') renderQuickTabs();
+            }
+          }
+        } catch (_) {}
+      });
+
+      tabsBar.addEventListener('dragend', () => {
+        dragAppId = '';
+        tabsBar.querySelectorAll('.z-v87-dragging').forEach((el) => el.classList.remove('z-v87-dragging'));
+        clearDropIndicators(tabsBar);
       });
     }
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV84);
-  else initV84();
+  function clearDropIndicators(tabsBar) {
+    tabsBar.querySelectorAll('.z-v87-drop-before, .z-v87-drop-after').forEach((el) => {
+      el.classList.remove('z-v87-drop-before', 'z-v87-drop-after');
+    });
+  }
+
+  /* ---------- 커스텀 리치 툴팁 엔진 ---------- */
+  let tipEl = null;
+  let tipTimer = null;
+  let tipTarget = null;
+
+  function ensureTooltipEl() {
+    if (tipEl) return tipEl;
+    tipEl = document.createElement('div');
+    tipEl.id = 'z-v87-tooltip';
+    document.body.appendChild(tipEl);
+    return tipEl;
+  }
+
+  function showTooltipFor(el) {
+    if (!el || !el.dataset.zTipTitle) return;
+    const tip = ensureTooltipEl();
+    const color = el.dataset.zTipColor || '#6366f1';
+    const kbd = el.dataset.zTipKbd ? `<span class="z-tip-kbd">${escHtml(el.dataset.zTipKbd)}</span>` : '';
+    const sub = el.dataset.zTipSub ? `<div class="z-tip-sub">${escHtml(el.dataset.zTipSub)}</div>` : '';
+    tip.innerHTML = `<div class="z-tip-head"><span class="z-tip-dot" style="background:${escHtml(color)}"></span><span>${escHtml(el.dataset.zTipTitle)}</span>${kbd}</div>${sub}`;
+
+    tip.classList.add('show');
+    const rect = el.getBoundingClientRect();
+    const tRect = tip.getBoundingClientRect();
+    let left = rect.left + (rect.width - tRect.width) / 2;
+    left = Math.max(8, Math.min(window.innerWidth - tRect.width - 8, left));
+    let top = rect.bottom + 8;
+    if (top + tRect.height > window.innerHeight - 8) top = rect.top - tRect.height - 8;
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(top) + 'px';
+  }
+
+  function hideTooltip() {
+    if (tipTimer) { clearTimeout(tipTimer); tipTimer = null; }
+    tipTarget = null;
+    if (tipEl) tipEl.classList.remove('show');
+  }
+
+  function bindTooltipEvents() {
+    document.addEventListener('mouseover', (e) => {
+      const el = e.target && e.target.closest ? e.target.closest('[data-z-tip-title]') : null;
+      if (!el) return;
+      if (el === tipTarget) return;
+      hideTooltip();
+      tipTarget = el;
+      tipTimer = setTimeout(() => showTooltipFor(el), 110);
+    }, true);
+
+    document.addEventListener('mouseout', (e) => {
+      if (!tipTarget) return;
+      if (!e.relatedTarget || !tipTarget.contains(e.relatedTarget)) {
+        hideTooltip();
+      }
+    }, true);
+
+    document.addEventListener('mousedown', hideTooltip, true);
+  }
+
+  /* ---------- 워크스페이스 프리셋 (기본 3종 + 커스텀 저장/삭제) ---------- */
+  function getDefaultPresets() {
+    const ids = new Set(safeAppsList().map((a) => a.id));
+    const defs = [
+      { id: 'preset_logistics', name: '출고 · 물류 세트', appIds: ['coupang', 'balju', 'beurer'], builtin: true },
+      { id: 'preset_analytics', name: '매출 · 마케팅 세트', appIds: ['report', 'ad', 'margin'], builtin: true },
+      { id: 'preset_cs',        name: 'CS · 고객응대 세트', appIds: ['qna', 'beurer', 'coupang'], builtin: true }
+    ];
+    return defs.map((d) => ({ ...d, appIds: d.appIds.filter((id) => ids.size === 0 || ids.has(id)) }))
+               .filter((d) => d.appIds.length > 0);
+  }
+
+  function loadCustomPresets() {
+    try {
+      const raw = localStorage.getItem(PRESET_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) { return []; }
+  }
+
+  function saveCustomPresets(list) {
+    try { localStorage.setItem(PRESET_KEY, JSON.stringify(list)); } catch (_) {}
+  }
+
+  function getAllPresets() {
+    return [...getDefaultPresets(), ...loadCustomPresets()];
+  }
+
+  function runPreset(preset) {
+    if (!preset || !Array.isArray(preset.appIds) || preset.appIds.length === 0) return;
+    closePresetPopover();
+    const validIds = new Set(safeAppsList().map((a) => a.id));
+    const list = preset.appIds.filter((id) => validIds.size === 0 || validIds.has(id));
+    if (list.length === 0) return;
+
+    list.forEach((appId, idx) => {
+      setTimeout(() => {
+        try { if (typeof openOrSwitchApp === 'function') openOrSwitchApp(appId, false); } catch (_) {}
+      }, idx * 95);
+    });
+    setTimeout(() => {
+      try {
+        if (typeof openOrSwitchApp === 'function') openOrSwitchApp(list[0], false);
+        if (typeof showToast === 'function') showToast(`'${preset.name}' (${list.length}개 앱)을 열었습니다.`);
+      } catch (_) {}
+    }, list.length * 95 + 60);
+  }
+
+  let presetPopEl = null;
+
+  function ensurePresetPopover() {
+    if (presetPopEl) return presetPopEl;
+    presetPopEl = document.createElement('div');
+    presetPopEl.id = 'z-v87-preset-popover';
+    document.body.appendChild(presetPopEl);
+    return presetPopEl;
+  }
+
+  function renderPresetPopover() {
+    const pop = ensurePresetPopover();
+    const apps = safeAppsList();
+    const appMap = new Map(apps.map((a) => [a.id, a]));
+    const presets = getAllPresets();
+    const openCount = safeOpenTabs().length;
+
+    const listHtml = presets.map((p) => {
+      const names = p.appIds.map((id) => (appMap.get(id) && appMap.get(id).name) || id).join(' · ');
+      const dots = p.appIds.map((id) => `<span style="background:${escHtml(getAppAccent(id))}"></span>`).join('');
+      const delBtn = p.builtin ? '' : `<button type="button" class="z-preset-del" data-del-preset="${escHtml(p.id)}" title="프리셋 삭제">${SVG.x}</button>`;
+      return `
+        <div class="z-preset-item" data-run-preset="${escHtml(p.id)}">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(p.name)}</div>
+            <div style="font-size:10.5px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(names)}</div>
+            <div class="z-preset-dots">${dots}</div>
+          </div>
+          ${delBtn}
+        </div>`;
+    }).join('');
+
+    pop.innerHTML = `
+      <div class="z-preset-title">
+        <span>워크스페이스 프리셋</span>
+        <span style="font-size:10px;font-weight:500;color:#64748b;">원클릭 세트 실행</span>
+      </div>
+      <div>${listHtml}</div>
+      <div class="z-preset-save-row">
+        <input type="text" id="z-v87-preset-name" placeholder="${openCount > 0 ? `현재 열린 ${openCount}개 탭 세트 이름` : '앱을 먼저 열어주세요'}" ${openCount === 0 ? 'disabled' : ''} />
+        <button type="button" id="z-v87-preset-save" ${openCount === 0 ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''}>저장</button>
+      </div>`;
+
+    pop.querySelectorAll('[data-run-preset]').forEach((row) => {
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('[data-del-preset]')) return;
+        const found = getAllPresets().find((p) => p.id === row.dataset.runPreset);
+        if (found) runPreset(found);
+      });
+    });
+
+    pop.querySelectorAll('[data-del-preset]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const next = loadCustomPresets().filter((p) => p.id !== btn.dataset.delPreset);
+        saveCustomPresets(next);
+        renderPresetPopover();
+      });
+    });
+
+    const saveBtn = pop.querySelector('#z-v87-preset-save');
+    const nameInp = pop.querySelector('#z-v87-preset-name');
+    if (saveBtn && nameInp) {
+      const doSave = () => {
+        const currentIds = [...safeOpenTabs()];
+        if (currentIds.length === 0) return;
+        const name = (nameInp.value || '').trim() || `내 업무 세트 (${currentIds.length}개)`;
+        const custom = loadCustomPresets();
+        custom.push({ id: 'custom_' + Date.now(), name, appIds: currentIds, builtin: false });
+        saveCustomPresets(custom);
+        try { if (typeof showToast === 'function') showToast(`'${name}' 프리셋이 저장되었습니다.`); } catch (_) {}
+        renderPresetPopover();
+      };
+      saveBtn.addEventListener('click', doSave);
+      nameInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSave(); });
+    }
+  }
+
+  function closePresetPopover() {
+    if (presetPopEl) presetPopEl.classList.remove('open');
+  }
+
+  function togglePresetPopover(anchorBtn) {
+    const pop = ensurePresetPopover();
+    if (pop.classList.contains('open')) {
+      closePresetPopover();
+      return;
+    }
+    hideTooltip();
+    renderPresetPopover();
+    pop.classList.add('open');
+    const rect = anchorBtn.getBoundingClientRect();
+    const left = Math.max(8, Math.min(window.innerWidth - 308, rect.right - 300));
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(rect.bottom + 8) + 'px';
+  }
+
+  /* ---------- 빠른 실행 커맨드 팔레트 (Ctrl + K) ---------- */
+  let cmdBackdrop = null;
+  let cmdInput = null;
+  let cmdListEl = null;
+  let cmdItems = [];
+  let cmdSelIdx = 0;
+
+  function buildCommandItems(query) {
+    const q = (query || '').trim().toLowerCase();
+    const apps = safeAppsList();
+    const openOrder = safeOpenTabs();
+    const activeId = safeActiveAppId();
+    const sleeping = (typeof sleepingAppIds !== 'undefined' && sleepingAppIds) ? sleepingAppIds : new Set();
+
+    const items = [];
+
+    /* 1) 앱 실행/전환 */
+    apps.forEach((a) => {
+      const tabIdx = openOrder.indexOf(a.id);
+      const isOpen = tabIdx !== -1;
+      const isActive = a.id === activeId;
+      const isSleep = sleeping.has(a.id);
+      items.push({
+        group: '앱 실행 · 전환',
+        title: a.name,
+        sub: a.category || a.subtitle || '',
+        color: getAppAccent(a.id),
+        badge: isActive ? '활성' : (isSleep ? '절전' : (isOpen ? '실행 중' : '')),
+        kbd: isOpen && tabIdx < 9 ? `Ctrl+${tabIdx + 1}` : '',
+        keywords: `${a.name} ${a.id} ${a.category || ''} ${a.subtitle || ''} ${toChosung(a.name)}`,
+        run: () => { try { if (typeof openOrSwitchApp === 'function') openOrSwitchApp(a.id, false); } catch (_) {} }
+      });
+    });
+
+    /* 2) 워크스페이스 프리셋 */
+    getAllPresets().forEach((p) => {
+      items.push({
+        group: '워크스페이스 프리셋',
+        title: p.name,
+        sub: `${p.appIds.length}개 앱 원클릭 실행`,
+        color: '#8b5cf6',
+        badge: '세트',
+        kbd: '',
+        keywords: `프리셋 세트 ${p.name} ${toChosung(p.name)}`,
+        run: () => runPreset(p)
+      });
+    });
+
+    /* 3) 런처 빠른 명령 */
+    items.push({
+      group: '런처 제어',
+      title: '대시보드 홈으로 이동',
+      sub: 'ZALNET 메인 앱 목록',
+      color: '#0f172a',
+      badge: '',
+      kbd: '',
+      keywords: '대시보드 홈 메인 dashboard home ㄷㅅㅂㄷ ㅎ',
+      run: () => {
+        try {
+          if (typeof showDashboard === 'function') showDashboard();
+          else if (typeof switchToDashboard === 'function') switchToDashboard();
+          else {
+            const logo = document.querySelector('header [onclick*="Dashboard"], header [onclick*="dashboard"], header button');
+            if (logo) logo.click();
+          }
+        } catch (_) {}
+      }
+    });
+    if (roles.sleep) {
+      items.push({
+        group: '런처 제어',
+        title: '비활성 앱 절전 모드 실행',
+        sub: '열려 있는 백그라운드 탭 메모리 절약',
+        color: '#6366f1',
+        badge: '',
+        kbd: '',
+        keywords: '절전 슬립 메모리 sleep ㅈㅈ',
+        run: () => roles.sleep.click()
+      });
+    }
+    if (roles.theme) {
+      items.push({
+        group: '런처 제어',
+        title: isDarkNow() ? '라이트 모드로 전환' : '다크 모드로 전환',
+        sub: '런처 및 전체 앱 테마 변경',
+        color: isDarkNow() ? '#f59e0b' : '#4f46e5',
+        badge: '',
+        kbd: '',
+        keywords: '다크 라이트 테마 화면 dark light theme ㄷㅋ ㄹㅇㅌ ㅌㅁ',
+        run: () => roles.theme.click()
+      });
+    }
+    if (roles.folder) {
+      items.push({
+        group: '런처 제어',
+        title: '데이터 폴더 열기',
+        sub: '로컬 저장 경로 탐색기 실행',
+        color: '#f59e0b',
+        badge: '',
+        kbd: '',
+        keywords: '폴더 경로 탐색기 folder ㅍㄷ',
+        run: () => roles.folder.click()
+      });
+    }
+    if (roles.settings) {
+      items.push({
+        group: '런처 제어',
+        title: '런처 설정 열기',
+        sub: '업데이트 · 테마 · 백업 관리',
+        color: '#64748b',
+        badge: '',
+        kbd: '',
+        keywords: '설정 업데이트 settings ㅅㅈ ㅇㄷㅇㅌ',
+        run: () => roles.settings.click()
+      });
+    }
+    if (roles.fullscreen) {
+      items.push({
+        group: '런처 제어',
+        title: '전체화면 전환',
+        sub: '창 최대화 / 복원',
+        color: '#0f172a',
+        badge: '',
+        kbd: 'F11',
+        keywords: '전체화면 풀스크린 fullscreen ㅈㅊㅎㅁ',
+        run: () => roles.fullscreen.click()
+      });
+    }
+    if (roles.closeCurrent && isVisible(roles.closeCurrent)) {
+      items.push({
+        group: '런처 제어',
+        title: '현재 앱 닫기',
+        sub: '현재 활성 탭 종료',
+        color: '#e11d48',
+        badge: '',
+        kbd: '',
+        keywords: '현재 닫기 종료 close ㅎㅈ ㄷㄱ',
+        run: () => roles.closeCurrent.click()
+      });
+    }
+    if (roles.closeAll && isVisible(roles.closeAll)) {
+      items.push({
+        group: '런처 제어',
+        title: '열린 앱 전체 닫기',
+        sub: '실행 중인 모든 탭 일괄 종료',
+        color: '#e11d48',
+        badge: '',
+        kbd: '',
+        keywords: '전체 닫기 모두 종료 close all ㅈㅊ ㄷㄱ',
+        run: () => {
+          roles.closeAll.setAttribute('data-z-v87-armed', '1');
+          roles.closeAll.click();
+        }
+      });
+    }
+
+    if (!q) return items;
+    return items.filter((it) => it.keywords.toLowerCase().includes(q));
+  }
+
+  function renderCommandList() {
+    if (!cmdListEl) return;
+    cmdItems = buildCommandItems(cmdInput ? cmdInput.value : '');
+    if (cmdSelIdx >= cmdItems.length) cmdSelIdx = 0;
+
+    if (cmdItems.length === 0) {
+      cmdListEl.innerHTML = '<div style="padding:26px 12px;text-align:center;color:#64748b;font-size:12.5px;">일치하는 앱이나 명령이 없습니다.</div>';
+      return;
+    }
+
+    let html = '';
+    let lastGroup = '';
+    cmdItems.forEach((it, idx) => {
+      if (it.group !== lastGroup) {
+        lastGroup = it.group;
+        html += `<div class="z-cmd-group-label">${escHtml(it.group)}</div>`;
+      }
+      const selCls = idx === cmdSelIdx ? ' selected' : '';
+      const badge = it.badge ? `<span class="z-cmd-pill">${escHtml(it.badge)}</span>` : '';
+      const kbd = it.kbd ? `<span class="z-cmd-pill">${escHtml(it.kbd)}</span>` : '';
+      html += `
+        <div class="z-cmd-item${selCls}" data-cmd-idx="${idx}">
+          <span class="z-cmd-dot" style="background:${escHtml(it.color)}"></span>
+          <span style="font-weight:600;">${escHtml(it.title)}</span>
+          <span class="z-cmd-sub">${escHtml(it.sub)}</span>
+          <span class="z-cmd-right">${badge}${kbd}</span>
+        </div>`;
+    });
+    cmdListEl.innerHTML = html;
+
+    cmdListEl.querySelectorAll('.z-cmd-item').forEach((row) => {
+      row.addEventListener('click', () => executeCommand(Number(row.dataset.cmdIdx)));
+      row.addEventListener('mouseenter', () => {
+        cmdSelIdx = Number(row.dataset.cmdIdx);
+        cmdListEl.querySelectorAll('.z-cmd-item').forEach((el, i) => el.classList.toggle('selected', i === cmdSelIdx));
+      });
+    });
+
+    const activeRow = cmdListEl.querySelector('.z-cmd-item.selected');
+    if (activeRow && activeRow.scrollIntoView) activeRow.scrollIntoView({ block: 'nearest' });
+  }
+
+  function executeCommand(idx) {
+    const it = cmdItems[idx];
+    closeCommandPalette();
+    if (it && typeof it.run === 'function') it.run();
+  }
+
+  function ensureCommandPalette() {
+    if (cmdBackdrop) return;
+    cmdBackdrop = document.createElement('div');
+    cmdBackdrop.id = 'z-v87-cmd-backdrop';
+    cmdBackdrop.innerHTML = `
+      <div id="z-v87-cmd-modal" role="dialog" aria-modal="true" aria-label="ZALNET 빠른 실행">
+        <div class="z-cmd-search-wrap">
+          <span style="color:#64748b;display:inline-flex;">${SVG.search}</span>
+          <input type="text" id="z-v87-cmd-input" placeholder="앱 이름, 초성(ㅁㅊ·ㅋㅍ·ㅂㅈ), 프리셋 또는 기능 검색..." autocomplete="off" />
+          <span class="z-cmd-pill">ESC</span>
+        </div>
+        <div id="z-v87-cmd-list"></div>
+        <div class="z-cmd-footer">
+          <span>↑↓ 이동 · Enter 실행 · ESC 닫기</span>
+          <span>ZALNET Quick Command</span>
+        </div>
+      </div>`;
+    document.body.appendChild(cmdBackdrop);
+
+    cmdInput = cmdBackdrop.querySelector('#z-v87-cmd-input');
+    cmdListEl = cmdBackdrop.querySelector('#z-v87-cmd-list');
+
+    cmdBackdrop.addEventListener('mousedown', (e) => {
+      if (e.target === cmdBackdrop) closeCommandPalette();
+    });
+    cmdInput.addEventListener('input', () => {
+      cmdSelIdx = 0;
+      renderCommandList();
+    });
+    cmdInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (cmdItems.length) { cmdSelIdx = (cmdSelIdx + 1) % cmdItems.length; renderCommandList(); }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (cmdItems.length) { cmdSelIdx = (cmdSelIdx - 1 + cmdItems.length) % cmdItems.length; renderCommandList(); }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        executeCommand(cmdSelIdx);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeCommandPalette();
+      }
+    });
+  }
+
+  function openCommandPalette() {
+    ensureCommandPalette();
+    closePresetPopover();
+    hideTooltip();
+    cmdInput.value = '';
+    cmdSelIdx = 0;
+    cmdBackdrop.classList.add('open');
+    renderCommandList();
+    setTimeout(() => cmdInput && cmdInput.focus(), 20);
+  }
+
+  function closeCommandPalette() {
+    if (cmdBackdrop) cmdBackdrop.classList.remove('open');
+  }
+
+  /* ---------- 통합 동기화 ---------- */
+  let rafId = 0;
+  let headerObserver = null;
+
+  function syncAll() {
+    if (isSyncing) return;
+    isSyncing = true;
+    try {
+      const header = document.querySelector('header');
+      if (!header) return;
+      classifyHeaderButtons(header);
+      arrangeHeaderControls(header);
+      syncHeaderButtonsUi();
+      enhanceQuickTabs();
+    } finally {
+      if (headerObserver) headerObserver.takeRecords();
+      isSyncing = false;
+    }
+  }
+
+  function scheduleSync() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => {
+      rafId = 0;
+      syncAll();
+    });
+  }
+
+  function initV87() {
+    syncAll();
+    setTimeout(syncAll, 160);
+    setTimeout(syncAll, 500);
+    bindTooltipEvents();
+
+    const header = document.querySelector('header');
+    if (header) {
+      /* 전체 닫기 2클릭 오클릭 방지 (캡처 단계에서 1차 클릭 가로채기) */
+      header.addEventListener('click', (e) => {
+        const allBtn = e.target && e.target.closest ? e.target.closest('[data-z-v87-role="close-all"]') : null;
+        if (!allBtn) return;
+        if (allBtn.getAttribute('data-z-v87-armed') !== '1') {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          armCloseAll();
+        } else {
+          disarmCloseAll();
+        }
+      }, true);
+
+      if (typeof MutationObserver !== 'undefined') {
+        headerObserver = new MutationObserver(() => {
+          if (!isSyncing) scheduleSync();
+        });
+        headerObserver.observe(header, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+          attributes: true,
+          attributeFilter: ['class', 'style', 'data-z-v85-active', 'data-z-v85-sleeping']
+        });
+      }
+    }
+
+    /* 외부 클릭 시 프리셋 팝오버 / 전체닫기 확인 해제 */
+    document.addEventListener('mousedown', (e) => {
+      if (presetPopEl && presetPopEl.classList.contains('open')) {
+        if (!presetPopEl.contains(e.target) && (!roles.preset || !roles.preset.contains(e.target))) {
+          closePresetPopover();
+        }
+      }
+      if (roles.closeAll && roles.closeAll.getAttribute('data-z-v87-armed') === '1') {
+        if (!roles.closeAll.contains(e.target)) disarmCloseAll();
+      }
+    }, true);
+
+    /* 테마/전체화면/앱 전환 시 즉시 동기화 */
+    document.addEventListener('fullscreenchange', scheduleSync);
+    document.addEventListener('click', () => setTimeout(syncAll, 60), true);
+
+    /* Ctrl+K 단축키 (런처 본창 + 자식 iframe 전달 메시지 모두 지원) */
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'k') {
+        e.preventDefault();
+        if (cmdBackdrop && cmdBackdrop.classList.contains('open')) closeCommandPalette();
+        else openCommandPalette();
+      } else if (e.key === 'Escape') {
+        closePresetPopover();
+        closeCommandPalette();
+        disarmCloseAll();
+      }
+    });
+
+    window.addEventListener('message', (event) => {
+      const msg = event.data;
+      if (msg && msg.type === 'ZALNET_SHORTCUT' && msg.ctrlOrMeta && String(msg.key || '').toLowerCase() === 'k') {
+        if (cmdBackdrop && cmdBackdrop.classList.contains('open')) closeCommandPalette();
+        else openCommandPalette();
+      }
+    });
+
+    /* 다크모드 클래스 변경 감시 */
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(scheduleSync).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'data-theme']
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV87);
+  else initV87();
+})();
+</script>
+
+<script id="zalnet-series-v88-layout-compact-js">
+(function() {
+  let isApplying = false;
+  let rafId = 0;
+  let resizeTimer = null;
+  let domObserver = null;
+
+  /* 1) 헤더 우측 아이콘 순서 강제: [다크] [프리셋] [검색] [폴더] [전체화면] [설정(최우측)] */
+  function reorderHeaderRightIcons() {
+    const header = document.querySelector('header');
+    if (!header) return;
+
+    const findRole = (roleName, fallbackRe) => {
+      const byAttr = header.querySelector(`button[data-z-v87-role="${roleName}"]`);
+      if (byAttr) return byAttr;
+      const quickTabs = document.getElementById('quick-tabs');
+      const btns = header.querySelectorAll('button');
+      for (let i = 0; i < btns.length; i++) {
+        const b = btns[i];
+        if (quickTabs && quickTabs.contains(b)) continue;
+        const txt = (b.textContent || '').replace(/\s+/g, ' ').trim();
+        if (fallbackRe && fallbackRe.test(txt)) return b;
+      }
+      return null;
+    };
+
+    const btnTheme      = findRole('theme',      /다크|라이트|테마/);
+    const btnPreset     = findRole('preset',     null);
+    const btnCmd        = findRole('cmd',        null);
+    const btnFolder     = findRole('folder',     /폴더/);
+    const btnFullscreen = findRole('fullscreen', /전체화면|창모드|축소/);
+    const btnSettings   = findRole('settings',   /설정/);
+
+    const anchor = btnSettings || btnFolder || btnFullscreen || btnTheme;
+    if (!anchor || !anchor.parentElement) return;
+    const row = anchor.parentElement;
+
+    const desired = [btnTheme, btnPreset, btnCmd, btnFolder, btnSettings, btnFullscreen]
+      .filter((b) => b && b.parentElement === row);
+    if (desired.length < 2) return;
+
+    const tail = Array.from(row.children).slice(-desired.length);
+    const alreadyOrdered = tail.length === desired.length && desired.every((el, idx) => tail[idx] === el);
+    if (alreadyOrdered) return;
+
+    desired.forEach((el) => row.appendChild(el));
+  }
+
+  /* 2) 대시보드 상단 툴바 & 앱 카드 그리드 식별 및 태깅 */
+  function findDashboardRoot() {
+    const direct = document.getElementById('dashboard-view') ||
+                   document.getElementById('view-dashboard') ||
+                   document.getElementById('dashboard');
+    if (direct) return direct;
+
+    const btns = document.querySelectorAll('main button, section button, div button');
+    for (let i = 0; i < btns.length; i++) {
+      if (/ALL\s*APPS/i.test(btns[i].textContent || '')) {
+        let p = btns[i].parentElement;
+        while (p && p.parentElement && p.parentElement !== document.body && p.parentElement.tagName !== 'MAIN') {
+          p = p.parentElement;
+        }
+        return p;
+      }
+    }
+    return null;
+  }
+
+  function findAppsGrid(dashRoot) {
+    if (!dashRoot) return null;
+    const direct = dashRoot.querySelector('#apps-grid, #dashboard-grid, #app-cards-grid, #apps-container, #app-list');
+    if (direct && direct.children.length > 0) return direct;
+
+    const APP_HINT_RE = /쿠팡|보이러|매출|발주|광고|마진|문의/;
+    const divs = dashRoot.querySelectorAll('div');
+    let best = null;
+    let bestScore = 0;
+
+    for (let i = 0; i < divs.length; i++) {
+      const el = divs[i];
+      if (el.children.length < 2) continue;
+      if (/ALL\s*APPS/i.test(el.textContent || '')) continue;
+      const kids = Array.from(el.children).filter((c) => c.nodeType === 1 && !c.matches('script, style'));
+      const matched = kids.filter((c) => APP_HINT_RE.test(c.textContent || '')).length;
+      if (matched < 2) continue;
+
+      const cs = window.getComputedStyle(el);
+      const isGrid = cs.display === 'grid' || /\bgrid\b/.test(String(el.className || ''));
+      const score = matched * 10 + (isGrid ? 20 : 0) - kids.length;
+      if (score > bestScore) {
+        bestScore = score;
+        best = el;
+      }
+    }
+    return best;
+  }
+
+  function findToolbarRows(dashRoot, appsGrid) {
+    let row1 = null;
+    let row2 = null;
+
+    /* Row 1: ALL APPS 버튼과 검색창/정렬을 함께 감싸는 줄 */
+    const btns = dashRoot.querySelectorAll('button');
+    let allAppsBtn = null;
+    for (let i = 0; i < btns.length; i++) {
+      if (/ALL\s*APPS/i.test(btns[i].textContent || '')) {
+        allAppsBtn = btns[i];
+        break;
+      }
+    }
+    if (allAppsBtn) {
+      let cur = allAppsBtn.parentElement;
+      while (cur && cur !== dashRoot) {
+        if (appsGrid && cur.contains(appsGrid)) break;
+        if (cur.querySelector('select, input[type="text"], input[type="search"]')) {
+          row1 = cur;
+          break;
+        }
+        cur = cur.parentElement;
+      }
+      if (!row1 && allAppsBtn.parentElement && allAppsBtn.parentElement !== dashRoot) {
+        row1 = allAppsBtn.parentElement;
+      }
+    }
+
+    /* Row 2: INSTALLED & CLOUD LINKED APPS / DATA DIR / 경로 변경 줄 */
+    const nodes = dashRoot.querySelectorAll('div, p, span');
+    let statusNode = null;
+    for (let i = 0; i < nodes.length; i++) {
+      const el = nodes[i];
+      if (row1 && row1.contains(el)) continue;
+      if (appsGrid && appsGrid.contains(el)) continue;
+      if (el.children.length > 6) continue;
+      const txt = el.textContent || '';
+      if (/INSTALLED\s*&\s*CLOUD|UPDATE:\s*(AUTOMATIC|MANUAL)|AUTO\s*BACKUP/i.test(txt)) {
+        statusNode = el;
+        break;
+      }
+    }
+    if (statusNode) {
+      let cur = statusNode;
+      while (cur && cur !== dashRoot) {
+        if ((row1 && cur.contains(row1)) || (appsGrid && cur.contains(appsGrid))) break;
+        if (/DATA\s*DIR|경로\s*변경/i.test(cur.textContent || '')) {
+          row2 = cur;
+          break;
+        }
+        cur = cur.parentElement;
+      }
+      if (!row2 && statusNode.parentElement && statusNode.parentElement !== dashRoot) {
+        row2 = statusNode.parentElement;
+      }
+    }
+
+    return { row1, row2 };
+  }
+
+  function tagCardInternals(card) {
+    if (!card || card.nodeType !== 1) return;
+    if (card.getAttribute('data-z-v88') !== 'app-card') {
+      card.setAttribute('data-z-v88', 'app-card');
+    }
+
+    /* 아이콘 박스 식별 (svg를 포함한 32~60px 정사각형 컨테이너) */
+    if (!card.querySelector('[data-z-v88="card-icon"]')) {
+      const svgs = card.querySelectorAll('svg');
+      for (let i = 0; i < svgs.length; i++) {
+        const box = svgs[i].parentElement;
+        if (!box || box === card || box.tagName === 'BUTTON') continue;
+        if ((box.textContent || '').trim() !== '') continue;
+        const r = box.getBoundingClientRect();
+        if (r.width >= 26 && r.width <= 64 && Math.abs(r.width - r.height) <= 8) {
+          box.setAttribute('data-z-v88', 'card-icon');
+          break;
+        }
+      }
+    }
+
+    /* 설명 문구(p) 식별 */
+    if (!card.querySelector('[data-z-v88="card-desc"]')) {
+      const ps = Array.from(card.querySelectorAll('p'));
+      let bestP = null;
+      let bestLen = 0;
+      for (let i = 0; i < ps.length; i++) {
+        const len = (ps[i].textContent || '').trim().length;
+        if (len >= 12 && len > bestLen) {
+          bestLen = len;
+          bestP = ps[i];
+        }
+      }
+      if (bestP) bestP.setAttribute('data-z-v88', 'card-desc');
+    }
+
+    /* 하단 버튼 푸터 행 식별 */
+    if (!card.querySelector('[data-z-v88="card-footer"]')) {
+      const kids = Array.from(card.children).filter((c) => c.nodeType === 1);
+      for (let i = kids.length - 1; i >= 0; i--) {
+        if (kids[i].querySelector('button')) {
+          kids[i].setAttribute('data-z-v88', 'card-footer');
+          break;
+        }
+      }
+    }
+  }
+
+  function hasVerticalOverflow(dashRoot) {
+    if (!dashRoot) return false;
+    if (dashRoot.scrollHeight > dashRoot.clientHeight + 2) return true;
+    const parent = dashRoot.parentElement;
+    if (parent && parent !== document.body && parent.scrollHeight > parent.clientHeight + 2) {
+      const pcs = window.getComputedStyle(parent);
+      if (pcs.overflowY === 'auto' || pcs.overflowY === 'scroll') return true;
+    }
+    const docEl = document.scrollingElement || document.documentElement;
+    if (docEl && docEl.scrollHeight > window.innerHeight + 2) return true;
+    return false;
+  }
+
+  function applyDashboardCompact(resetDensity) {
+    const dashRoot = findDashboardRoot();
+    if (!dashRoot) return;
+
+    if (dashRoot.getAttribute('data-z-v88') !== 'dashboard-root') {
+      dashRoot.setAttribute('data-z-v88', 'dashboard-root');
+    }
+
+    const appsGrid = findAppsGrid(dashRoot);
+    const { row1, row2 } = findToolbarRows(dashRoot, appsGrid);
+
+    if (row1 && row1.getAttribute('data-z-v88') !== 'toolbar-row1') {
+      row1.setAttribute('data-z-v88', 'toolbar-row1');
+    }
+    if (row2 && row2.getAttribute('data-z-v88') !== 'toolbar-row2') {
+      row2.setAttribute('data-z-v88', 'toolbar-row2');
+    }
+
+    if (row1 && row2) {
+      if (row1.parentElement === row2.parentElement && row1.parentElement && row1.parentElement !== dashRoot) {
+        const p = row1.parentElement;
+        if (!appsGrid || !p.contains(appsGrid)) {
+          if (p.getAttribute('data-z-v88') !== 'toolbar-wrap') p.setAttribute('data-z-v88', 'toolbar-wrap');
+          if (p.parentElement && p.parentElement !== dashRoot && p.parentElement.getAttribute('data-z-v88') !== 'dashboard-inner') {
+            p.parentElement.setAttribute('data-z-v88', 'dashboard-inner');
+          }
+        } else {
+          if (p.getAttribute('data-z-v88') !== 'dashboard-inner') p.setAttribute('data-z-v88', 'dashboard-inner');
+        }
+      }
+    }
+
+    let isGridMode = false;
+    if (appsGrid) {
+      if (appsGrid.getAttribute('data-z-v88') !== 'apps-grid') {
+        appsGrid.setAttribute('data-z-v88', 'apps-grid');
+      }
+      const gcs = window.getComputedStyle(appsGrid);
+      isGridMode = gcs.display === 'grid' || (/\bgrid\b/.test(String(appsGrid.className || '')) && gcs.display !== 'flex');
+      const modeStr = isGridMode ? '1' : '0';
+      if (appsGrid.getAttribute('data-z-v88-grid-mode') !== modeStr) {
+        appsGrid.setAttribute('data-z-v88-grid-mode', modeStr);
+      }
+
+      const cards = Array.from(appsGrid.children).filter((c) => c.nodeType === 1 && !c.matches('script, style'));
+      const force4Str = (isGridMode && cards.length >= 7) ? '1' : '0';
+      if (appsGrid.getAttribute('data-z-v88-force4') !== force4Str) {
+        appsGrid.setAttribute('data-z-v88-force4', force4Str);
+      }
+
+      if (isGridMode) {
+        cards.forEach(tagCardInternals);
+      }
+    }
+
+    /* 대시보드가 현재 화면에 보이는 상태이고 그리드 모드일 때 세로 스크롤 여부 자동 점검 */
+    const visible = !dashRoot.classList.contains('hidden') && dashRoot.offsetHeight > 0;
+    if (!visible || !isGridMode) return;
+
+    if (resetDensity) {
+      dashRoot.setAttribute('data-z-v88-density', 'compact');
+    } else if (!dashRoot.getAttribute('data-z-v88-density')) {
+      dashRoot.setAttribute('data-z-v88-density', 'compact');
+    }
+
+    requestAnimationFrame(() => {
+      if (!dashRoot || dashRoot.classList.contains('hidden') || dashRoot.offsetHeight === 0) return;
+      const cur = dashRoot.getAttribute('data-z-v88-density') || 'compact';
+      if (hasVerticalOverflow(dashRoot)) {
+        if (cur === 'compact') {
+          dashRoot.setAttribute('data-z-v88-density', 'tight');
+          requestAnimationFrame(() => {
+            if (hasVerticalOverflow(dashRoot)) {
+              dashRoot.setAttribute('data-z-v88-density', 'ultra');
+            }
+          });
+        } else if (cur === 'tight') {
+          dashRoot.setAttribute('data-z-v88-density', 'ultra');
+        }
+      }
+    });
+  }
+
+  function runAll(resetDensity) {
+    if (isApplying) return;
+    isApplying = true;
+    try {
+      reorderHeaderRightIcons();
+      applyDashboardCompact(!!resetDensity);
+    } finally {
+      if (domObserver) domObserver.takeRecords();
+      isApplying = false;
+    }
+  }
+
+  function scheduleRun(resetDensity) {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => {
+      rafId = 0;
+      runAll(resetDensity);
+    });
+  }
+
+  function initV88() {
+    runAll(true);
+    setTimeout(() => runAll(true), 180);
+    setTimeout(() => runAll(true), 550);
+
+    window.addEventListener('resize', () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => runAll(true), 120);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('header button, [data-z-v88="toolbar-row1"] button')) {
+        setTimeout(() => runAll(true), 70);
+      }
+    }, true);
+
+    if (typeof MutationObserver !== 'undefined') {
+      domObserver = new MutationObserver((mutations) => {
+        if (isApplying) return;
+        for (let i = 0; i < mutations.length; i++) {
+          if (mutations[i].type === 'childList' && (mutations[i].addedNodes.length > 0 || mutations[i].removedNodes.length > 0)) {
+            scheduleRun(false);
+            return;
+          }
+        }
+      });
+      domObserver.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV88);
+  else initV88();
 })();
 </script>
 </body>
