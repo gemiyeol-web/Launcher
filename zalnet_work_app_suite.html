@@ -9704,4 +9704,33 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
     }, true);
 
     const headerEl = findHeaderEl();
-    if (headerEl && typeof MutationObserver !== 'u
+    if (headerEl && typeof MutationObserver !== 'undefined') {
+      headerObserver = new MutationObserver((mutations) => {
+        if (isUpdating) return;
+        for (let i = 0; i < mutations.length; i++) {
+          const m = mutations[i];
+          if (m.type === 'childList' && (m.addedNodes.length > 0 || m.removedNodes.length > 0)) {
+            scheduleApply();
+            return;
+          }
+          if (m.type === 'attributes') {
+            scheduleApply();
+            return;
+          }
+        }
+      });
+      headerObserver.observe(headerEl, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'aria-selected']
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV84);
+  else initV84();
+})();
+</script>
+</body>
+</html>
