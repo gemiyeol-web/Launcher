@@ -288,6 +288,97 @@
 .z-recovery-details[open] .z-recovery-chevron { transform: rotate(180deg); display: inline-block; }
 .z-dup-path-btn-hidden { display: none !important; }
 </style>
+
+<style id="zalnet-series-v80-header-tabs-css">
+/* ZALNET V8.0 — 상단 앱 탭 수직 정렬 통일 + 스크롤바 숨김 + 매출 분석기 기준 가로 폭 압축 */
+html body [data-z-v80="header-row"] {
+  align-items: center !important;
+}
+
+html body [data-z-v80="tabs-bar"] {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 5px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  align-self: center !important;
+  min-width: 0 !important;
+  height: var(--z-v80-btn-h, 34px) !important;
+}
+html body [data-z-v80="tabs-bar"]::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* 넘침 상태 시각화 (라이트·다크모드 공통 알파 페이드) */
+html body [data-z-v80="tabs-bar"][data-z-v80-fade="right"] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+}
+html body [data-z-v80="tabs-bar"][data-z-v80-fade="left"] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 18px);
+  mask-image: linear-gradient(to right, transparent 0%, #000 18px);
+}
+html body [data-z-v80="tabs-bar"][data-z-v80-fade="both"] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
+}
+html body [data-z-v80="tabs-bar"][data-z-v80-fade="none"] {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* 개별 앱 탭: 우측 버튼과 높이 1:1 통일 + 불필요한 가로 여백 제거 */
+html body [data-z-v80="tabs-bar"] [data-z-v80="tab"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: var(--z-v80-btn-h, 34px) !important;
+  padding: 0 7px 0 9px !important;
+  gap: 5px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  box-sizing: border-box !important;
+  vertical-align: middle !important;
+}
+
+html body [data-z-v80="tabs-bar"] [data-z-v80="tab-dot"] {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+
+/* 앱 이름 텍스트: '매출 분석기' 기준 딱 맞게, 그보다 길면 ... 말줄임 */
+html body [data-z-v80="tabs-bar"] [data-z-v80="tab-label"] {
+  display: inline-block !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  max-width: var(--z-v80-label-max, 68px) !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html body [data-z-v80="tabs-bar"] [data-z-v80="tab-close"] {
+  flex: 0 0 auto !important;
+  margin-left: 2px !important;
+  margin-right: 0 !important;
+}
+</style>
 </head>
 <body class="bg-canvas text-ink font-sans h-screen flex flex-col overflow-hidden select-none">
 
@@ -3450,6 +3541,18 @@
         const targetWin = event.source;
         const safeName = String(msg.fileName || `export_${Date.now()}.bin`).replace(/[\\/:*?"<>|]/g, '_');
         try {
+          if (!(await canUseNativeWrite())) {
+            if (targetWin) {
+              targetWin.postMessage({
+                type: 'ZALNET_BRIDGE_PICK_SAVE_RESULT',
+                requestId: msg.requestId,
+                ok: false,
+                cancelled: false,
+                error: 'NATIVE_WRITE_UNAVAILABLE'
+              }, '*');
+            }
+            return;
+          }
           const resolved = await resolveNativeSaveTargetPath(safeName);
           if (targetWin) {
             targetWin.postMessage({
@@ -3524,6 +3627,36 @@
       return map[ext] ? [map[ext]] : [];
     }
 
+    /* ZALNET_V78_NATIVE_WRITE_GUARD_START */
+    let __zalnetNativeWriteOk = null;
+    let __zalnetNativeWriteProbe = null;
+    async function canUseNativeWrite() {
+      if (__zalnetNativeWriteOk !== null) return __zalnetNativeWriteOk;
+      if (__zalnetNativeWriteProbe) return __zalnetNativeWriteProbe;
+      __zalnetNativeWriteProbe = (async () => {
+        if (!isTauriEnv()) { __zalnetNativeWriteOk = false; return false; }
+        const tauri = getTauri();
+        if (!tauri || !tauri.core || typeof tauri.core.invoke !== 'function') {
+          __zalnetNativeWriteOk = false;
+          return false;
+        }
+        try {
+          await tauri.core.invoke('fs_write_bytes', { path: '', base64: '' });
+          __zalnetNativeWriteOk = true;
+        } catch (err) {
+          const msg = String((err && (err.message || err)) || '');
+          if (/not found|unknown command|not allowed|forbidden|denied|invalid args|missing required|invalid type|deserialize/i.test(msg)) {
+            console.warn('[ZALNET V7.8] fs_write_bytes 미지원/권한없음 -> WebView2 단일 저장 창으로 직행:', msg);
+            __zalnetNativeWriteOk = false;
+          } else {
+            __zalnetNativeWriteOk = true;
+          }
+        }
+        return __zalnetNativeWriteOk;
+      })();
+      return __zalnetNativeWriteProbe;
+    }
+    /* ZALNET_V78_NATIVE_WRITE_GUARD_END */
     async function writeNativeBase64File(targetPath, base64) {
       const tauri = getTauri();
       try {
@@ -3541,7 +3674,7 @@
           }
           return;
         }
-        throw invokeErr;
+        __zalnetNativeWriteOk = false; throw invokeErr;
       }
     }
 
@@ -3576,7 +3709,7 @@
       const mimeType = data.mimeType || 'application/octet-stream';
       if (!base64) return;
 
-      if (isTauriEnv()) {
+      if (isTauriEnv() && (await canUseNativeWrite())) {
         try {
           const resolved = await resolveNativeSaveTargetPath(fileName);
           if (resolved.cancelled) {
@@ -3592,7 +3725,7 @@
           }
           return;
         } catch (err) {
-          console.warn('[ZALNET] 네이티브 파일 저장 폴백:', err);
+          __zalnetNativeWriteOk = false; console.warn('[ZALNET] 네이티브 파일 저장 폴백:', err);
         }
       }
 
@@ -8905,6 +9038,295 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
     tidyBackupModalDuplicates();
   }
   window.addEventListener('load', tidyBackupModalDuplicates);
+})();
+</script>
+
+
+
+<script id="zalnet-series-v80-header-tabs-js">
+(function() {
+  const REF_LABEL = '매출 분석기';
+  const APP_TAB_HINT_RE = /쿠팡|보이러|매출|광고|발주|문의|마진|N배송|대시보드/;
+  const RIGHT_BTN_RE = /새로고침|전체\s*닫기|설정|폴더|전체화면/;
+  let isUpdating = false;
+  let rafId = 0;
+  let headerObserver = null;
+  let measuredLabelPx = 0;
+
+  function findHeaderEl() {
+    const h = document.querySelector('header');
+    if (h) return h;
+    const btns = document.querySelectorAll('button');
+    for (let i = 0; i < btns.length; i++) {
+      if (/전체\s*닫기|새로고침/.test(btns[i].textContent || '')) {
+        let p = btns[i].parentElement;
+        for (let d = 0; d < 5 && p && p !== document.body; d++) {
+          if ((p.textContent || '').indexOf('ZALNET') !== -1) return p;
+          p = p.parentElement;
+        }
+      }
+    }
+    return null;
+  }
+
+  function looksLikeTabItem(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.matches('script, style, input, select')) return false;
+    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!txt || txt.length > 40) return false;
+    if (RIGHT_BTN_RE.test(txt) || /현재\s*앱\s*닫기|절전|다크|라이트/.test(txt)) return false;
+    const hasClose = !!(el.querySelector('button, span, a, svg') && (/[×✕✖]/.test(txt) || el.querySelector('[onclick*="close" i], [data-close], [class*="close" i], [title*="닫기"]')));
+    return hasClose || APP_TAB_HINT_RE.test(txt);
+  }
+
+  function findTabsBar(headerEl) {
+    if (!headerEl) return null;
+
+    /* 1순위: 명시적 ID/클래스 탐색 */
+    const direct = headerEl.querySelector(
+      '#open-tabs, #tabs-container, #tab-bar, #app-tabs, #header-tabs, #running-tabs, #active-tabs, .open-tabs, .tabs-container, .tab-bar, [id*="tab-list" i], [id*="tabs" i]'
+    );
+    if (direct && !direct.matches('button, a, span, input')) {
+      return direct;
+    }
+
+    /* 2순위: 헤더 내부 가로 스크롤 컨테이너 또는 앱 탭 자식들을 보유한 컨테이너 탐색 */
+    const candidates = headerEl.querySelectorAll('div, nav, ul');
+    let best = null;
+    let bestScore = 0;
+    for (let i = 0; i < candidates.length; i++) {
+      const el = candidates[i];
+      if ((el.textContent || '').indexOf('WORK APP SUITE') !== -1) continue;
+      if (RIGHT_BTN_RE.test(el.textContent || '')) continue;
+
+      const cs = window.getComputedStyle(el);
+      const cls = String(el.className || '');
+      const isScrollX = cs.overflowX === 'auto' || cs.overflowX === 'scroll' || /overflow-x-auto|overflow-x-scroll/.test(cls);
+      const kids = Array.from(el.children).filter((ch) => ch.nodeType === 1 && !ch.matches('script, style'));
+      const tabHits = kids.filter(looksLikeTabItem).length;
+
+      let score = 0;
+      if (tabHits > 0) score += tabHits * 10;
+      if (isScrollX) score += 6;
+      if (/tab/i.test(el.id + ' ' + cls)) score += 4;
+      if (score > bestScore) {
+        bestScore = score;
+        best = el;
+      }
+    }
+    return bestScore >= 6 ? best : null;
+  }
+
+  function syncButtonHeight(headerEl, tabsBar) {
+    if (!headerEl) return;
+    const btns = headerEl.querySelectorAll('button');
+    for (let i = 0; i < btns.length; i++) {
+      const b = btns[i];
+      if (tabsBar && tabsBar.contains(b)) continue;
+      if (!RIGHT_BTN_RE.test(b.textContent || '')) continue;
+      const h = Math.round(b.getBoundingClientRect().height);
+      if (h >= 24 && h <= 46) {
+        document.documentElement.style.setProperty('--z-v80-btn-h', h + 'px');
+        return;
+      }
+    }
+  }
+
+  function measureRefLabelWidth(sampleLabelEl) {
+    if (!sampleLabelEl) return;
+    try {
+      const cs = window.getComputedStyle(sampleLabelEl);
+      const fontSpec = cs.font && cs.font.trim()
+        ? cs.font
+        : `${cs.fontWeight || '600'} ${cs.fontSize || '13px'} ${cs.fontFamily || 'sans-serif'}`;
+      const canvas = measureRefLabelWidth._c || (measureRefLabelWidth._c = document.createElement('canvas'));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.font = fontSpec;
+      const w = Math.ceil(ctx.measureText(REF_LABEL).width) + 3;
+      const clamped = Math.max(54, Math.min(96, w));
+      if (clamped !== measuredLabelPx) {
+        measuredLabelPx = clamped;
+        document.documentElement.style.setProperty('--z-v80-label-max', clamped + 'px');
+      }
+    } catch (_) {}
+  }
+
+  function updateFadeMask(tabsBar) {
+    if (!tabsBar) return;
+    const maxScroll = tabsBar.scrollWidth - tabsBar.clientWidth;
+    let mode = 'none';
+    if (maxScroll > 2) {
+      const atLeft = tabsBar.scrollLeft <= 2;
+      const atRight = tabsBar.scrollLeft >= maxScroll - 2;
+      if (!atLeft && !atRight) mode = 'both';
+      else if (!atLeft) mode = 'left';
+      else if (!atRight) mode = 'right';
+    }
+    if (tabsBar.getAttribute('data-z-v80-fade') !== mode) {
+      tabsBar.setAttribute('data-z-v80-fade', mode);
+    }
+  }
+
+  function bindTabsBarEvents(tabsBar) {
+    if (!tabsBar || tabsBar.dataset.zV80Bound === '1') return;
+    tabsBar.dataset.zV80Bound = '1';
+
+    tabsBar.addEventListener('wheel', function(e) {
+      if (tabsBar.scrollWidth <= tabsBar.clientWidth + 1) return;
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (delta !== 0) {
+        e.preventDefault();
+        tabsBar.scrollLeft += delta;
+        updateFadeMask(tabsBar);
+      }
+    }, { passive: false });
+
+    tabsBar.addEventListener('scroll', function() {
+      updateFadeMask(tabsBar);
+    }, { passive: true });
+  }
+
+  function tagSingleTab(tab) {
+    if (!tab || tab.nodeType !== 1 || tab.matches('script, style')) return null;
+    if (tab.getAttribute('data-z-v80') !== 'tab') {
+      tab.setAttribute('data-z-v80', 'tab');
+    }
+
+    const kids = Array.from(tab.children).filter((ch) => ch.nodeType === 1);
+    let closeEl = null;
+    let dotEl = null;
+    let labelEl = tab.querySelector(':scope > [data-z-v80="tab-label"]');
+
+    /* 닫기(×) 버튼 식별 */
+    for (let i = kids.length - 1; i >= 0; i--) {
+      const k = kids[i];
+      const t = (k.textContent || '').trim();
+      const meta = (k.className || '') + ' ' + (k.getAttribute('onclick') || '') + ' ' + (k.getAttribute('title') || '');
+      if (/^[×✕✖xX]$/.test(t) || /close|닫기/i.test(meta)) {
+        closeEl = k;
+        break;
+      }
+    }
+    if (closeEl && closeEl.getAttribute('data-z-v80') !== 'tab-close') {
+      closeEl.setAttribute('data-z-v80', 'tab-close');
+    }
+
+    /* 색상 상태 점 식별 */
+    for (let i = 0; i < kids.length; i++) {
+      const k = kids[i];
+      if (k === closeEl || k === labelEl) continue;
+      if ((k.textContent || '').trim() === '' && k.getBoundingClientRect().width <= 16) {
+        dotEl = k;
+        break;
+      }
+    }
+    if (dotEl && dotEl.getAttribute('data-z-v80') !== 'tab-dot') {
+      dotEl.setAttribute('data-z-v80', 'tab-dot');
+    }
+
+    /* 앱 이름 라벨 식별 (기존 span 우선, 직접 텍스트 노드면 안전 래핑) */
+    if (!labelEl) {
+      for (let i = 0; i < kids.length; i++) {
+        const k = kids[i];
+        if (k === closeEl || k === dotEl) continue;
+        const t = (k.textContent || '').replace(/[×✕✖]/g, '').trim();
+        if (t.length > 0) {
+          labelEl = k;
+          break;
+        }
+      }
+    }
+    if (!labelEl) {
+      const textNodes = Array.from(tab.childNodes).filter((n) => n.nodeType === 3 && (n.nodeValue || '').trim().length > 0);
+      if (textNodes.length > 0) {
+        labelEl = document.createElement('span');
+        labelEl.textContent = textNodes.map((n) => n.nodeValue).join(' ').replace(/\s+/g, ' ').trim();
+        tab.insertBefore(labelEl, textNodes[0]);
+        textNodes.forEach((n) => n.parentNode && n.parentNode.removeChild(n));
+      }
+    }
+
+    if (labelEl) {
+      if (labelEl.getAttribute('data-z-v80') !== 'tab-label') {
+        labelEl.setAttribute('data-z-v80', 'tab-label');
+      }
+      const fullName = (labelEl.textContent || '').replace(/\s+/g, ' ').trim();
+      if (fullName && !tab.getAttribute('title')) {
+        tab.setAttribute('title', fullName);
+      }
+    }
+    return labelEl;
+  }
+
+  function applyTabLayout() {
+    if (isUpdating) return;
+    isUpdating = true;
+    try {
+      const headerEl = findHeaderEl();
+      if (!headerEl) return;
+
+      const tabsBar = findTabsBar(headerEl);
+      if (!tabsBar) return;
+
+      if (tabsBar.getAttribute('data-z-v80') !== 'tabs-bar') {
+        tabsBar.setAttribute('data-z-v80', 'tabs-bar');
+      }
+      if (tabsBar.parentElement && tabsBar.parentElement !== document.body && tabsBar.parentElement.getAttribute('data-z-v80') !== 'header-row') {
+        tabsBar.parentElement.setAttribute('data-z-v80', 'header-row');
+      }
+
+      syncButtonHeight(headerEl, tabsBar);
+      bindTabsBarEvents(tabsBar);
+
+      let firstLabel = null;
+      const children = Array.from(tabsBar.children);
+      for (let i = 0; i < children.length; i++) {
+        const lbl = tagSingleTab(children[i]);
+        if (!firstLabel && lbl) firstLabel = lbl;
+      }
+
+      if (firstLabel) {
+        measureRefLabelWidth(firstLabel);
+      }
+      updateFadeMask(tabsBar);
+    } finally {
+      if (headerObserver) headerObserver.takeRecords();
+      isUpdating = false;
+    }
+  }
+
+  function scheduleApply() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => {
+      rafId = 0;
+      applyTabLayout();
+    });
+  }
+
+  function initV80() {
+    applyTabLayout();
+    setTimeout(applyTabLayout, 180);
+    setTimeout(applyTabLayout, 600);
+    window.addEventListener('resize', scheduleApply);
+
+    const headerEl = findHeaderEl();
+    if (headerEl && typeof MutationObserver !== 'undefined') {
+      headerObserver = new MutationObserver((mutations) => {
+        if (isUpdating) return;
+        for (let i = 0; i < mutations.length; i++) {
+          if (mutations[i].addedNodes.length > 0 || mutations[i].removedNodes.length > 0) {
+            scheduleApply();
+            return;
+          }
+        }
+      });
+      headerObserver.observe(headerEl, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV80);
+  else initV80();
 })();
 </script>
 </body>
