@@ -9618,11 +9618,30 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
       syncButtonHeight(headerEl, tabsBar);
       bindTabsBarEvents(tabsBar);
 
+      const PLACEHOLDER_RE = /실행\s*중|실행된|열린\s*앱|프로그램|없습니다|없음|앱을\s*선택|대시보드에서/;
+      function isRealAppTab(el) {
+        if (!el || el.nodeType !== 1 || el.matches('script, style, input, select')) return false;
+        const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!txt || PLACEHOLDER_RE.test(txt)) return false;
+        const hasClose = !!(
+          /[×✕✖]/.test(txt) ||
+          el.querySelector('[onclick*="close" i], [data-close], [class*="close" i], [title*="닫기"]')
+        );
+        const hasAppId = !!(el.getAttribute('data-app-id') || el.getAttribute('data-app') || (el.id && /tab/i.test(el.id)));
+        return hasClose || hasAppId || APP_TAB_HINT_RE.test(txt);
+      }
+
       const activeFrameAppId = detectActiveFrameAppId();
       let firstLabel = null;
       const children = Array.from(tabsBar.children);
       for (let i = 0; i < children.length; i++) {
-        const lbl = tagSingleTab(children[i], activeFrameAppId);
+        const ch = children[i];
+        if (!isRealAppTab(ch)) {
+          ch.removeAttribute('data-z-v84');
+          ch.removeAttribute('data-z-v84-active');
+          continue;
+        }
+        const lbl = tagSingleTab(ch, activeFrameAppId);
         if (!firstLabel && lbl) firstLabel = lbl;
       }
 
