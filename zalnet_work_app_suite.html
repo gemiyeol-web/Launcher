@@ -290,6 +290,9 @@
 </style>
 
 <style id="zalnet-series-v84-header-tabs-css">
+html body [data-z-v84-hide-refresh="1"] {
+  display: none !important;
+}
 /* ZALNET V8.4 — 상단 앱 탭 전체 소프트 틴트(파스텔 구분) + 활성 풀컬러 & 정렬/폭 압축 */
 html body [data-z-v84="header-row"] {
   align-items: center !important;
@@ -9172,6 +9175,9 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
     order: '#14b8a6',
     cs: '#f59e0b',
     qa: '#f59e0b',
+    qna: '#f59e0b',
+    csqa: '#f59e0b',
+    beurer_qa: '#f59e0b',
     inquiry: '#f59e0b',
     margin: '#10b981',
     ndelivery: '#f43f5e',
@@ -9179,12 +9185,12 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
   };
 
   const FALLBACK_BY_NAME = [
+    { re: /문의|CS|Q&A|QnA/i, id: 'cs', color: '#f59e0b' },
     { re: /쿠팡/, id: 'coupang', color: '#0ea5e9' },
     { re: /보이러/, id: 'beurer', color: '#f97316' },
     { re: /매출/, id: 'report', color: '#6366f1' },
     { re: /광고/, id: 'ad', color: '#8b5cf6' },
     { re: /발주/, id: 'balju', color: '#14b8a6' },
-    { re: /문의|CS|Q&A/i, id: 'cs', color: '#f59e0b' },
     { re: /마진/, id: 'margin', color: '#10b981' },
     { re: /N배송|네이버|허브/i, id: 'ndelivery', color: '#f43f5e' }
   ];
@@ -9283,12 +9289,29 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
     return bestScore >= 6 ? best : null;
   }
 
-  function syncButtonHeight(headerEl, tabsBar) {
+  function hideHeaderRefreshButton(headerEl, tabsBar) {
     if (!headerEl) return;
     const btns = headerEl.querySelectorAll('button');
     for (let i = 0; i < btns.length; i++) {
       const b = btns[i];
       if (tabsBar && tabsBar.contains(b)) continue;
+      const clean = (b.textContent || '').replace(/[↻↺⟳🔄\s]+/g, '').trim();
+      if (clean === '새로고침') {
+        if (b.getAttribute('data-z-v84-hide-refresh') !== '1') {
+          b.setAttribute('data-z-v84-hide-refresh', '1');
+        }
+      }
+    }
+  }
+
+  function syncButtonHeight(headerEl, tabsBar) {
+    if (!headerEl) return;
+    hideHeaderRefreshButton(headerEl, tabsBar);
+    const btns = headerEl.querySelectorAll('button');
+    for (let i = 0; i < btns.length; i++) {
+      const b = btns[i];
+      if (tabsBar && tabsBar.contains(b)) continue;
+      if (b.getAttribute('data-z-v84-hide-refresh') === '1') continue;
       if (!RIGHT_BTN_RE.test(b.textContent || '')) continue;
       const h = Math.round(b.getBoundingClientRect().height);
       if (h >= 24 && h <= 46) {
@@ -9410,7 +9433,7 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
         const p = getThemePayloadForApp(appId);
         if (p && typeof p === 'object') {
           const cand = p.accent || p.accentColor || p.color || p.primaryColor || p.hex || (p.palette && p.palette.accent);
-          if (cand && parseColorToRgb(cand)) return rgbToHex(parseColorToRgb(cand));
+          const parsedCand = parseColorToRgb(cand); if (isSaturatedColor(parsedCand)) return rgbToHex(parsedCand);
         }
       }
     } catch (_) {}
@@ -9681,33 +9704,4 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
     }, true);
 
     const headerEl = findHeaderEl();
-    if (headerEl && typeof MutationObserver !== 'undefined') {
-      headerObserver = new MutationObserver((mutations) => {
-        if (isUpdating) return;
-        for (let i = 0; i < mutations.length; i++) {
-          const m = mutations[i];
-          if (m.type === 'childList' && (m.addedNodes.length > 0 || m.removedNodes.length > 0)) {
-            scheduleApply();
-            return;
-          }
-          if (m.type === 'attributes') {
-            scheduleApply();
-            return;
-          }
-        }
-      });
-      headerObserver.observe(headerEl, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['class', 'aria-selected']
-      });
-    }
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV84);
-  else initV84();
-})();
-</script>
-</body>
-</html>
+    if (headerEl && typeof MutationObserver !== 'u
