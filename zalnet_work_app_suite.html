@@ -261,7 +261,7 @@
       width: 100%;
       height: 100%;
       border: none;
-      background: #ffffff;
+      background: var(--bg-canvas);
       visibility: hidden;
       opacity: 0;
       pointer-events: none;
@@ -280,6 +280,14 @@
     ::-webkit-scrollbar-thumb { background: var(--border-line); border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
   </style>
+
+<style id="zalnet-settings-clean-css">
+/* ZALNET 런처 설정 탭 & 백업 팝업 정리 스타일 */
+.z-recovery-details > summary { list-style: none; }
+.z-recovery-details > summary::-webkit-details-marker { display: none; }
+.z-recovery-details[open] .z-recovery-chevron { transform: rotate(180deg); display: inline-block; }
+.z-dup-path-btn-hidden { display: none !important; }
+</style>
 </head>
 <body class="bg-canvas text-ink font-sans h-screen flex flex-col overflow-hidden select-none">
 
@@ -317,6 +325,10 @@
       <button type="button" id="btn-close-all-apps" onclick="closeAllRunningApps()" title="실행 중인 모든 프로그램 일괄 닫기" class="hidden h-[30px] px-2.5 bg-surface border border-red-400/50 text-red-600 text-xs font-medium hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors items-center gap-1 rounded">
         <span>✕</span>
         <span>전체 닫기 (<span id="header-running-count">0</span>)</span>
+      </button>
+      <button type="button" id="btn-quick-theme" onclick="toggleQuickLauncherTheme()" title="라이트/다크 테마 빠른 전환 (실행 중인 모든 앱 동시 반영)" class="h-[30px] px-2.5 bg-surface border border-line text-ink text-xs hover:bg-subtle transition-colors flex items-center gap-1 rounded">
+        <span id="quick-theme-icon">🌙</span>
+        <span id="quick-theme-label" class="hidden sm:inline">다크</span>
       </button>
       <button type="button" id="btn-nav-settings" onclick="showSettingsView()" title="런처 환경설정 (저장폴더·백업·다운로드폴더·프로그램 추가·트레이·자동실행)" class="h-[30px] px-2.5 bg-surface border border-line text-ink text-xs hover:bg-subtle transition-colors flex items-center gap-1.5 rounded">
         <span>⚙️</span>
@@ -470,28 +482,46 @@
               <p class="text-[11px] text-inksec leading-relaxed">
                 모든 프로그램의 작업 데이터와 자동 백업 스냅샷이 저장되는 폴더입니다. 기존 폴더를 찾거나 백업 파일을 불러올 수 있습니다.
               </p>
-              <div class="flex flex-wrap gap-2 pt-0.5">
-                <button type="button" onclick="changeDataFolder()" class="btn-settings">
-                  <span>📁</span>
-                  <span>폴더 선택</span>
-                </button>
-                <button type="button" onclick="findExistingDataFolders()" class="btn-settings-solid">
-                  <span>🔍</span>
-                  <span>기존 폴더 찾기</span>
-                </button>
-                <button type="button" onclick="openBackupModal()" class="btn-settings">
-                  <span>💾</span>
-                  <span>백업 관리</span>
-                </button>
-                <button type="button" onclick="resetDataFolder()" class="btn-settings">
-                  <span>↺</span>
-                  <span>기본경로 복원</span>
-                </button>
-                <button type="button" onclick="openDataFolder()" class="btn-settings">
-                  <span>↗</span>
-                  <span>저장 폴더 열기</span>
-                </button>
+                            <!-- ZALNET_SETTINGS_CARD1_CLEAN_START -->
+              <div id="zalnet-card1-clean-actions" class="flex flex-col gap-2.5 pt-0.5">
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="openBackupModal()" class="btn-settings-solid">
+                    <span>💾</span>
+                    <span>백업 · 복원 관리</span>
+                  </button>
+                  <button type="button" onclick="changeDataFolder()" class="btn-settings">
+                    <span>📁</span>
+                    <span>데이터 폴더 변경</span>
+                  </button>
+                  <button type="button" onclick="openDataFolder()" class="btn-settings">
+                    <span>↗</span>
+                    <span>폴더 열기</span>
+                  </button>
+                </div>
+                <details class="z-recovery-details bg-subtle border border-line rounded">
+                  <summary class="px-3 py-2 text-[11px] font-medium text-inksec hover:text-ink cursor-pointer select-none flex items-center justify-between">
+                    <span>경로 복구 · 기본경로 되돌리기</span>
+                    <span class="z-recovery-chevron text-[10px] opacity-70">▾</span>
+                  </summary>
+                  <div class="px-3 pb-3 pt-2 border-t border-line flex flex-col gap-2">
+                    <div class="flex flex-wrap gap-2">
+                      <button type="button" onclick="findExistingDataFolders()" class="btn-settings">
+                        <span>🔍</span>
+                        <span>기존 폴더 찾기</span>
+                      </button>
+                      <button type="button" onclick="resetDataFolder()" class="btn-settings">
+                        <span>↺</span>
+                        <span>기본경로 복원</span>
+                      </button>
+                    </div>
+                    <p class="text-[10.5px] text-inksec leading-relaxed opacity-85">
+                      • <b>기존 폴더 찾기</b>: PC 이동·재설치 후 기존 데이터 폴더를 다시 연결할 때 사용<br>
+                      • <b>기본경로 복원</b>: 사용자 지정 경로를 해제하고 앱 기본 저장 위치로 복귀
+                    </p>
+                  </div>
+                </details>
               </div>
+              <!-- ZALNET_SETTINGS_CARD1_CLEAN_END -->
             </div>
 
             <!-- 카드 1.5: STORAGE & CACHE CLEANER -->
@@ -530,10 +560,17 @@
               <p class="text-[11px] text-inksec leading-relaxed">
                 업무 프로그램에서 내보내는 엑셀·PPT 보고서와 JSON 백업 파일이 저장되는 기본 경로입니다.
               </p>
+              <label class="flex items-start gap-2.5 text-[12.5px] text-ink cursor-pointer pt-2 border-t border-linelight">
+                <input type="checkbox" id="setting-prompt-save-path" onchange="updateLauncherSetting('promptSavePath', this.checked)" class="w-4 h-4 mt-0.5 accent-ink" />
+                <div>
+                  <div class="font-medium">저장 시 매번 저장 경로 선택 창 띄우기 (다른 이름으로 저장)</div>
+                  <div class="text-[11px] text-inksec mt-0.5">체크 시 엑셀·PPT·JSON 백업 저장마다 경로 지정 창이 열리며 실제 저장 완료 후에만 알림이 표시됩니다. 해제 시 위 폴더에 즉시 자동 저장됩니다.</div>
+                </div>
+              </label>
               <div class="flex flex-wrap gap-2 pt-0.5">
                 <button type="button" onclick="changeDownloadFolder()" class="btn-settings">
                   <span>📁</span>
-                  <span>폴더 선택</span>
+                  <span>다운로드 폴더 변경</span>
                 </button>
                 <button type="button" onclick="resetDownloadFolder()" class="btn-settings">
                   <span>↺</span>
@@ -659,7 +696,7 @@
                   LIGHT
                 </button>
               </div>
-              <p class="text-[11px] text-inksec">런처 프레임의 색상 테마를 설정합니다. (개별 업무 프로그램 화면은 원본 색상이 유지됩니다.)</p>
+              <p class="text-[11px] text-inksec">런처와 실행 중인 앱의 색상 테마를 동기화합니다. (개별 앱 상단에서 앱별로 라이트/다크를 독립 설정할 수도 있습니다.)</p>
             </div>
 
             <!-- 카드 7: SANDBOX / TEST MODE -->
@@ -1134,6 +1171,7 @@
       sharedExcelTargetMappings: {},
       sharedExcelExcludeKeywords: [],
       fastCacheLaunch: true,
+      promptSavePath: true,
       restoreLastTabs: false,
       autoSleepInactive: false,
       autoSleepMinutes: 30,
@@ -2064,6 +2102,7 @@
               ? parsed.sharedExcelTargetMappings
               : {},
             fastCacheLaunch: parsed.fastCacheLaunch !== false,
+            promptSavePath: parsed.promptSavePath !== false,
             restoreLastTabs: !!parsed.restoreLastTabs,
             autoSleepInactive: !!parsed.autoSleepInactive,
             autoSleepMinutes: Number(parsed.autoSleepMinutes) || 30,
@@ -2111,9 +2150,58 @@
         }
       });
 
+      updateQuickThemeButtonUI(isDark);
+      broadcastThemeToRunningApps(isDark ? 'dark' : 'light');
+
       if (appsList.length > 0) {
         renderDashboard();
       }
+    }
+
+    function updateQuickThemeButtonUI(isDark) {
+      const btn = document.getElementById('btn-quick-theme');
+      const iconEl = document.getElementById('quick-theme-icon');
+      const labelEl = document.getElementById('quick-theme-label');
+      if (iconEl) iconEl.innerText = isDark ? '☀' : '🌙';
+      if (labelEl) labelEl.innerText = isDark ? '라이트' : '다크';
+      if (btn) btn.title = isDark ? '라이트 모드로 전환 (실행 중인 모든 앱 동시 반영)' : '다크 모드로 전환 (실행 중인 모든 앱 동시 반영)';
+    }
+
+    async function toggleQuickLauncherTheme() {
+      const nextTheme = isDarkThemeActive() ? 'light' : 'dark';
+      await updateLauncherSetting('theme', nextTheme);
+    }
+
+    function getResolvedLauncherTheme() {
+      return isDarkThemeActive() ? 'dark' : 'light';
+    }
+
+    function getThemePayloadForApp(appId, resolvedTheme) {
+      const app = appsList.find(a => a.id === appId);
+      const pal = getAppPalette(app);
+      const theme = resolvedTheme || getResolvedLauncherTheme();
+      return {
+        type: 'ZALNET_THEME_SYNC',
+        appId: appId || '',
+        theme,
+        launcherSetting: launcherSettings.theme || 'light',
+        accent: pal.swatch,
+        accentRgb: pal.rgb,
+        accentTextLight: pal.lightText,
+        accentTextDark: pal.darkText,
+        iconBg: pal.iconBg
+      };
+    }
+
+    function broadcastThemeToRunningApps(resolvedTheme) {
+      const theme = resolvedTheme || getResolvedLauncherTheme();
+      document.querySelectorAll('.app-frame').forEach((frame) => {
+        if (!frame || !frame.contentWindow) return;
+        const appId = String(frame.id || '').replace(/^frame-/, '');
+        try {
+          frame.contentWindow.postMessage(getThemePayloadForApp(appId, theme), '*');
+        } catch (_) {}
+      });
     }
 
     if (window.matchMedia) {
@@ -2150,6 +2238,8 @@
         showToast(value ? '스마트 업데이트(캐시 선실행 + 변경 시만 갱신)를 켰습니다.' : '스마트 업데이트 선실행을 껐습니다.');
       } else if (key === 'restoreLastTabs') {
         showToast(value ? '다음 실행부터 마지막 열린 탭을 자동 복원합니다.' : '마지막 열린 탭 자동 복원을 해제했습니다.');
+      } else if (key === 'promptSavePath') {
+        showToast(value ? '저장 시 매번 경로 선택 창을 띄웁니다.' : '지정된 다운로드 폴더에 즉시 자동 저장합니다.');
       } else if (key === 'autoSleepInactive') {
         showToast(value ? '30분 미사용 비활성 탭 자동 절전이 켜졌습니다.' : '비활성 탭 자동 절전이 해제되었습니다.');
       } else if (key === 'sandboxMode') {
@@ -2906,6 +2996,7 @@
                 ? parsed.settings.sharedExcelExcludeKeywords
                 : (launcherSettings.sharedExcelExcludeKeywords || []),
               fastCacheLaunch: parsed.settings.fastCacheLaunch !== false,
+              promptSavePath: parsed.settings.promptSavePath !== false,
               restoreLastTabs: !!parsed.settings.restoreLastTabs,
               autoSleepInactive: !!parsed.settings.autoSleepInactive
             };
@@ -3343,12 +3434,64 @@
             }
           } catch (_) {}
         }
+      } else if (msg.type === 'ZALNET_THEME_REQUEST' && msg.appId) {
+        const frame = document.getElementById(`frame-${msg.appId}`);
+        const targetWin = event.source || (frame && frame.contentWindow);
+        if (targetWin) {
+          try { targetWin.postMessage(getThemePayloadForApp(msg.appId), '*'); } catch (_) {}
+        }
       } else if (msg.type === 'ZALNET_OPEN_EXTERNAL' && msg.url) {
         await openExternalUrl(msg.url);
       } else if (msg.type === 'ZALNET_SHORTCUT') {
         handleLauncherShortcut(msg.key, msg.ctrlOrMeta);
       } else if (msg.type === 'ZALNET_DOWNLOAD_FILE') {
         await handleChildDownloadMessage(msg);
+      } else if (msg.type === 'ZALNET_BRIDGE_PICK_SAVE' && msg.requestId) {
+        const targetWin = event.source;
+        const safeName = String(msg.fileName || `export_${Date.now()}.bin`).replace(/[\\/:*?"<>|]/g, '_');
+        try {
+          const resolved = await resolveNativeSaveTargetPath(safeName);
+          if (targetWin) {
+            targetWin.postMessage({
+              type: 'ZALNET_BRIDGE_PICK_SAVE_RESULT',
+              requestId: msg.requestId,
+              ok: !resolved.cancelled,
+              cancelled: !!resolved.cancelled,
+              path: resolved.path || '',
+              picked: !!resolved.picked
+            }, '*');
+          }
+        } catch (e) {
+          if (targetWin) {
+            targetWin.postMessage({
+              type: 'ZALNET_BRIDGE_PICK_SAVE_RESULT',
+              requestId: msg.requestId,
+              ok: false,
+              error: e && e.message ? e.message : String(e)
+            }, '*');
+          }
+        }
+      } else if (msg.type === 'ZALNET_BRIDGE_WRITE_FILE' && msg.requestId) {
+        const targetWin = event.source;
+        try {
+          await writeNativeBase64File(msg.path, msg.base64 || '');
+          if (targetWin) {
+            targetWin.postMessage({
+              type: 'ZALNET_BRIDGE_WRITE_FILE_RESULT',
+              requestId: msg.requestId,
+              ok: true
+            }, '*');
+          }
+        } catch (e) {
+          if (targetWin) {
+            targetWin.postMessage({
+              type: 'ZALNET_BRIDGE_WRITE_FILE_RESULT',
+              requestId: msg.requestId,
+              ok: false,
+              error: e && e.message ? e.message : String(e)
+            }, '*');
+          }
+        }
       } else if (msg.type === 'ZALNET_EXCEL_FILE_CAPTURED' && msg.appId) {
         await handleCapturedExcelFile(msg);
       } else if (msg.type === 'ZALNET_ARMED_INJECT_SUCCESS' && msg.appId && msg.slotId) {
@@ -3363,24 +3506,94 @@
       }
     });
 
+    function buildSaveDialogFilters(fileName) {
+      const clean = String(fileName || '');
+      const dotIdx = clean.lastIndexOf('.');
+      const ext = dotIdx > 0 ? clean.slice(dotIdx + 1).toLowerCase() : '';
+      const map = {
+        xlsx: { name: 'Excel 통합 문서', extensions: ['xlsx'] },
+        xls:  { name: 'Excel 97-2003', extensions: ['xls'] },
+        csv:  { name: 'CSV 파일', extensions: ['csv'] },
+        json: { name: 'JSON 백업 파일', extensions: ['json'] },
+        html: { name: 'HTML 문서', extensions: ['html', 'htm'] },
+        htm:  { name: 'HTML 문서', extensions: ['htm', 'html'] },
+        pptx: { name: 'PowerPoint 프레젠테이션', extensions: ['pptx'] },
+        pdf:  { name: 'PDF 문서', extensions: ['pdf'] },
+        txt:  { name: '텍스트 파일', extensions: ['txt'] }
+      };
+      return map[ext] ? [map[ext]] : [];
+    }
+
+    async function writeNativeBase64File(targetPath, base64) {
+      const tauri = getTauri();
+      try {
+        await tauri.core.invoke('fs_write_bytes', { path: targetPath, base64 });
+        return;
+      } catch (invokeErr) {
+        if (tauri && tauri.fs && (typeof tauri.fs.writeFile === 'function' || typeof tauri.fs.writeBinaryFile === 'function')) {
+          const binary = atob(base64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          if (typeof tauri.fs.writeFile === 'function') {
+            await tauri.fs.writeFile(targetPath, bytes);
+          } else {
+            await tauri.fs.writeBinaryFile(targetPath, bytes);
+          }
+          return;
+        }
+        throw invokeErr;
+      }
+    }
+
+    async function resolveNativeSaveTargetPath(fileName) {
+      const tauri = getTauri();
+      const dlDir = await getDownloadDir();
+      const sep = dlDir.includes('\\') ? '\\' : '/';
+      const defaultPath = `${dlDir.replace(/[\\/]+$/, '')}${sep}${fileName}`;
+
+      if (launcherSettings.promptSavePath !== false && tauri && tauri.dialog && typeof tauri.dialog.save === 'function') {
+        try {
+          const filters = buildSaveDialogFilters(fileName);
+          const selected = await tauri.dialog.save({
+            defaultPath,
+            filters: filters.length > 0 ? filters : undefined
+          });
+          if (!selected) {
+            return { cancelled: true, path: '' };
+          }
+          return { cancelled: false, path: String(selected), picked: true };
+        } catch (dialogErr) {
+          console.warn('[ZALNET] dialog.save 폴백(기본 다운로드 폴더 저장):', dialogErr);
+          return { cancelled: false, path: defaultPath, picked: false, dialogFallback: true };
+        }
+      }
+      return { cancelled: false, path: defaultPath, picked: false };
+    }
+
     async function handleChildDownloadMessage(data) {
       const fileName = String(data.fileName || `export_${Date.now()}.bin`).replace(/[\\/:*?"<>|]/g, '_');
       const base64 = data.base64;
       const mimeType = data.mimeType || 'application/octet-stream';
       if (!base64) return;
 
-      try {
-        const tauri = getTauri();
-        if (tauri && tauri.core && typeof tauri.core.invoke === 'function') {
-          const dlDir = await getDownloadDir();
-          const sep = dlDir.includes('\\') ? '\\' : '/';
-          const targetPath = `${dlDir.replace(/[\\/]+$/, '')}${sep}${fileName}`;
-          await tauri.core.invoke('fs_write_bytes', { path: targetPath, base64 });
-          showToast(`다운로드 폴더에 저장 완료: ${fileName}`);
+      if (isTauriEnv()) {
+        try {
+          const resolved = await resolveNativeSaveTargetPath(fileName);
+          if (resolved.cancelled) {
+            showToast('파일 저장을 취소했습니다.');
+            return;
+          }
+          await writeNativeBase64File(resolved.path, base64);
+          const savedName = resolved.path.split(/[\\/]/).pop() || fileName;
+          if (resolved.dialogFallback) {
+            showToast(`저장 창 권한 미설정으로 다운로드 폴더에 저장됨: ${savedName}`);
+          } else {
+            showToast(resolved.picked ? `선택한 경로에 저장 완료: ${savedName}` : `다운로드 폴더에 저장 완료: ${savedName}`);
+          }
           return;
+        } catch (err) {
+          console.warn('[ZALNET] 네이티브 파일 저장 폴백:', err);
         }
-      } catch (err) {
-        console.warn('[ZALNET] fs_write_bytes 폴백:', err);
       }
 
       try {
@@ -3406,10 +3619,12 @@
     /* 자식 HTML에 안전한 독립 LocalStorage + IndexedDB + 공용 엑셀 브릿지 주입 */
     function injectLauncherBridgeIntoHtml(rawHtml, appId, initialStorage, initialIdbData, forceRestoreIdb = false, isSandbox = false) {
       const safeStoreJson = JSON.stringify(initialStorage || {}).replace(/<\/script>/gi, '<\\/script>');
+      const safeThemeJson = JSON.stringify(getThemePayloadForApp(appId)).replace(/<\/script>/gi, '<\\/script>');
       const initialDbNames = Object.keys(initialIdbData || {});
       const needHydrateIdb = initialDbNames.length > 0 || !!forceRestoreIdb;
       const bridgeScript = `
 <script>
+window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
 (function() {
   const APP_ID = ${JSON.stringify(appId)};
   const memStore = ${safeStoreJson};
@@ -4180,7 +4395,15 @@
         const mimeType = header.split(';')[0] || 'application/octet-stream';
         const isBase64 = header.includes(';base64');
         const rawPart = href.slice(commaIdx + 1);
-        const base64 = isBase64 ? rawPart : btoa(unescape(encodeURIComponent(decodeURIComponent(rawPart))));
+        let base64 = '';
+        if (isBase64) {
+          base64 = rawPart;
+        } else {
+          const decodedText = decodeURIComponent(rawPart);
+          base64 = (typeof TextEncoder !== 'undefined')
+            ? bytesToBase64Chunked(new TextEncoder().encode(decodedText))
+            : btoa(unescape(encodeURIComponent(decodedText)));
+        }
         window.parent.postMessage({
           type: 'ZALNET_DOWNLOAD_FILE',
           appId: APP_ID,
@@ -4230,17 +4453,50 @@
     return origWindowOpen ? origWindowOpen.apply(this, arguments) : null;
   };
 
+  function hasVisibleChildOverlay() {
+    try {
+      const sels = [
+        '#custom-modal', '#quick-nav-overlay', '#floatingHoverPopup',
+        '#confirmModal', '#versionNotesModal', '#logisticsInfoModal',
+        '.modal-backdrop', '.zalnet-logo-modal-backdrop',
+        '[role="dialog"]', '[aria-modal="true"]', '.fixed.inset-0'
+      ];
+      for (let i = 0; i < sels.length; i++) {
+        const list = document.querySelectorAll(sels[i]);
+        for (let j = 0; j < list.length; j++) {
+          const el = list[j];
+          if (!el || el.classList.contains('hidden')) continue;
+          const cs = window.getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0' || cs.pointerEvents === 'none') continue;
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) return true;
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
+
   window.addEventListener('keydown', function(e) {
     const ctrlOrMeta = e.ctrlKey || e.metaKey;
-    if (e.key === 'F11' || e.key === 'Escape' || (ctrlOrMeta && e.key >= '0' && e.key <= '9')) {
-      if (e.key === 'F11' || (ctrlOrMeta && e.key >= '0' && e.key <= '9')) {
-        e.preventDefault();
-      }
+    if (e.key === 'F11' || (ctrlOrMeta && e.key >= '0' && e.key <= '9')) {
+      e.preventDefault();
       window.parent.postMessage({
         type: 'ZALNET_SHORTCUT',
         key: e.key,
         ctrlOrMeta: ctrlOrMeta
       }, '*');
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (e.defaultPrevented || hasVisibleChildOverlay()) return;
+      setTimeout(function() {
+        if (e.defaultPrevented) return;
+        window.parent.postMessage({
+          type: 'ZALNET_SHORTCUT',
+          key: 'Escape',
+          ctrlOrMeta: false
+        }, '*');
+      }, 0);
     }
   }, true);
 
@@ -5588,6 +5844,9 @@
       const sleepCb = document.getElementById('setting-auto-sleep');
       if (sleepCb) sleepCb.checked = !!launcherSettings.autoSleepInactive;
 
+      const promptSaveCb = document.getElementById('setting-prompt-save-path');
+      if (promptSaveCb) promptSaveCb.checked = launcherSettings.promptSavePath !== false;
+
       const exclInput = document.getElementById('setting-shared-excel-excludes');
       if (exclInput) exclInput.value = (launcherSettings.sharedExcelExcludeKeywords || []).join(', ');
 
@@ -5790,6 +6049,11 @@
           frame.className = 'app-frame';
           frame.src = blobUrl;
           frame.onload = () => {
+            try {
+              if (frame.contentWindow) {
+                frame.contentWindow.postMessage(getThemePayloadForApp(appId), '*');
+              }
+            } catch (_) {}
             if (activeViewId === appId) {
               refreshSharedExcelBanner();
             }
@@ -6433,6 +6697,7 @@
           app.name = name;
           app.category = category;
           app.accentColor = accentColor;
+          setTimeout(() => { if (typeof broadcastThemeToRunningApps === 'function') broadcastThemeToRunningApps(); }, 50);
           app.subtitle = subtitle;
           app.desc = desc;
           app.versionManual = versionManual;
@@ -7045,11 +7310,14 @@
 
       if (isTauriEnv()) {
         try {
-          const tauri = getTauri();
-          const dlDir = await getDownloadDir();
-          const targetPath = await tauri.path.join(dlDir, fileName);
-          await nativeWriteText(targetPath, serialized);
-          showToast(`다운로드 폴더에 백업 JSON 저장 완료: ${fileName}`);
+          const resolved = await resolveNativeSaveTargetPath(fileName);
+          if (resolved.cancelled) {
+            showToast('백업 JSON 저장을 취소했습니다.');
+            return;
+          }
+          await nativeWriteText(resolved.path, serialized);
+          const savedName = resolved.path.split(/[\\/]/).pop() || fileName;
+          showToast(resolved.picked ? `선택한 경로에 백업 JSON 저장 완료: ${savedName}` : `다운로드 폴더에 백업 JSON 저장 완료: ${savedName}`);
           return;
         } catch (e) {
           console.warn('[ZALNET] 네이티브 백업 내보내기 폴백:', e);
@@ -8597,5 +8865,47 @@
       bootZalnetSuite();
     }
   </script>
+
+<script id="zalnet-settings-clean-js">
+(function() {
+  function tidyBackupModalDuplicates() {
+    const createBtn = document.querySelector('button[onclick*="createFullBackup"]');
+    if (!createBtn) return;
+
+    /* 백업 관리 모달 컨테이너 탐색 */
+    const modalRoot = createBtn.closest('[id*="modal" i], [role="dialog"], .fixed');
+    if (!modalRoot) return;
+
+    const dupSelectors = [
+      'button[onclick*="changeDataFolder"]',
+      'button[onclick*="findExistingDataFolders"]',
+      'button[onclick*="resetDataFolder"]'
+    ];
+    const touchedParents = new Set();
+
+    modalRoot.querySelectorAll(dupSelectors.join(',')).forEach((btn) => {
+      btn.classList.add('z-dup-path-btn-hidden');
+      if (btn.parentElement) touchedParents.add(btn.parentElement);
+    });
+
+    /* 중복 버튼만 들어있던 빈 래퍼 줄이 생기면 함께 숨김 */
+    touchedParents.forEach((parent) => {
+      const visibleLeft = Array.from(parent.children).filter(
+        (el) => !el.classList.contains('z-dup-path-btn-hidden') && el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE'
+      );
+      if (visibleLeft.length === 0) {
+        parent.classList.add('z-dup-path-btn-hidden');
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', tidyBackupModalDuplicates);
+  } else {
+    tidyBackupModalDuplicates();
+  }
+  window.addEventListener('load', tidyBackupModalDuplicates);
+})();
+</script>
 </body>
 </html>
