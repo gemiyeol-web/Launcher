@@ -1368,6 +1368,86 @@ html body [data-z-v88="dashboard-root"][data-z-v88-density="ultra"] [data-z-v88=
   font-size: 11px !important;
 }
 </style>
+
+
+
+
+
+
+
+
+
+<style id="zalnet-launcher-tab-polish-css">
+/* ==========================================================================
+   ZALNET 앱런처 V2 — 상단 실행중인 앱 탭 상하 +20% 확대 & 다크모드 고대비
+   ========================================================================== */
+:root {
+  --z-ltab-h: 36px;
+  --z-ltab-bar-h: 44px;
+}
+
+/* 1) 상단 실행중인 앱 탭 바 높이 확장 (잘림 방지) */
+html body [data-z-ltab-bar="1"][data-z-ltab-bar="1"] {
+  min-height: var(--z-ltab-bar-h, 44px) !important;
+  height: auto !important;
+  align-items: center !important;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+  overflow-y: visible !important;
+  box-sizing: border-box !important;
+}
+
+/* 2) 개별 실행중인 앱 탭 (+20% 상하 확대) */
+html body [data-z-ltab-item="1"][data-z-ltab-item="1"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: var(--z-ltab-h, 36px) !important;
+  min-height: var(--z-ltab-h, 36px) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 12px !important;
+  padding-right: 10px !important;
+  gap: 7px !important;
+  font-size: 13px !important;
+  line-height: 1.2 !important;
+  border-radius: 9px !important;
+  box-sizing: border-box !important;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+}
+
+/* 3) 다크모드 고대비 보정 (클래스 + 배경 휘도 감지 data-z-ltab-dark="1" 연동) */
+html body [data-z-ltab-item="1"][data-z-ltab-dark="1"][data-z-ltab-active="0"] {
+  background: #1e293b !important;
+  background-color: #1e293b !important;
+  border: 1px solid rgba(148, 163, 184, 0.42) !important;
+  color: #e2e8f0 !important;
+  opacity: 1 !important;
+}
+html body [data-z-ltab-item="1"][data-z-ltab-dark="1"][data-z-ltab-active="0"]:hover {
+  background: #334155 !important;
+  background-color: #334155 !important;
+  border-color: rgba(226, 232, 240, 0.58) !important;
+  color: #ffffff !important;
+}
+html body [data-z-ltab-item="1"][data-z-ltab-dark="1"][data-z-ltab-active="0"] * {
+  color: #e2e8f0 !important;
+  opacity: 1 !important;
+}
+
+html body [data-z-ltab-item="1"][data-z-ltab-dark="1"][data-z-ltab-active="1"] {
+  background: #2563eb !important;
+  background-color: #2563eb !important;
+  border: 1px solid #60a5fa !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.40) !important;
+  opacity: 1 !important;
+}
+html body [data-z-ltab-item="1"][data-z-ltab-dark="1"][data-z-ltab-active="1"] * {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+</style>
 </head>
 <body class="bg-canvas text-ink font-sans h-screen flex flex-col overflow-hidden select-none">
 
@@ -11764,6 +11844,195 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV88);
   else initV88();
+})();
+</script>
+
+
+
+
+
+
+
+
+
+<script id="zalnet-launcher-tab-polish-js">
+(function() {
+  const EXTRA_TAB_SELECTORS = ["#quick-tabs","#tab-all","#tab-running","#setting-restore-tabs","#zalnet-series-v85-header-tabs-js"];
+  let isApplying = false;
+
+  function parseRgba(str) {
+    if (!str) return null;
+    const m = String(str).match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (!m) return null;
+    const a = m[4] === undefined ? 1 : parseFloat(m[4]);
+    return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a: a };
+  }
+
+  function isElementBgDark(el) {
+    let cur = el;
+    while (cur && cur.nodeType === 1) {
+      const bg = parseRgba(window.getComputedStyle(cur).backgroundColor);
+      if (bg && bg.a > 0.25) {
+        const lum = (0.299 * bg.r + 0.587 * bg.g + 0.114 * bg.b) / 255;
+        return lum < 0.46;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+
+  function isDarkMode(bar) {
+    const de = document.documentElement;
+    const bd = document.body;
+    const clsAll = ((de.className || '') + ' ' + (bd ? bd.className || '' : '')).toLowerCase();
+    if (/\b(?:dark|dark-mode|theme-dark|zalnet-dark|mode-dark)\b/.test(clsAll)) return true;
+    const attrTheme = String(de.getAttribute('data-theme') || (bd && bd.getAttribute('data-theme')) || '').toLowerCase();
+    if (attrTheme === 'dark') return true;
+    if (bar && isElementBgDark(bar)) return true;
+    return isElementBgDark(bd || de);
+  }
+
+  function isActiveTab(el) {
+    if (!el) return false;
+    const cl = el.classList;
+    if (cl.contains('active') || cl.contains('is-active') || cl.contains('tab-active') || cl.contains('selected') ||
+        el.getAttribute('aria-selected') === 'true' || el.getAttribute('data-active') === 'true') {
+      return true;
+    }
+    const cls = String(el.className || '');
+    return /(?:^|\s)(?:bg-white|bg-blue-600|bg-indigo-600|bg-sky-600|border-b-2|shadow-sm|ring-1)(?:\s|$)/.test(cls) &&
+           !/(?:^|\s)(?:bg-transparent|opacity-60|opacity-70)(?:\s|$)/.test(cls);
+  }
+
+  function isTabCandidateItem(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.matches('script, style, hr, br')) return false;
+    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!txt || txt.length > 48) return false;
+    return el.matches('button, div, a, li, [role="tab"]');
+  }
+
+  function findTabBar() {
+    const baseSelectors = [
+      '#tabBar', '#tabsBar', '#openTabs', '#openTabsBar', '#appTabs', '#runningTabs',
+      '#launcherTabs', '#activeTabs', '#openedTabs', '.tab-bar', '.tabs-bar', '.open-tabs', '.app-tabs'
+    ].concat(EXTRA_TAB_SELECTORS);
+
+    for (let i = 0; i < baseSelectors.length; i++) {
+      let el = null;
+      try { el = document.querySelector(baseSelectors[i]); } catch (e) {}
+      if (!el || el.closest('.modal, .modal-overlay, .modal-backdrop')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.top <= 180 && r.width >= 80) return el;
+    }
+
+    /* 상단 영역(Y <= 160px)에서 닫기 버튼(✕/×)이 포함된 앱 탭 컨테이너 자동 탐색 */
+    const cands = document.querySelectorAll('header div, nav, div, ul');
+    for (let i = 0; i < cands.length; i++) {
+      const el = cands[i];
+      if (el.closest('.modal, .modal-overlay, .modal-backdrop, aside')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.top > 160 || r.height < 18 || r.height > 96 || r.width < 100) continue;
+      const kids = Array.from(el.children).filter(isTabCandidateItem);
+      if (kids.length === 0) continue;
+      const looksLikeAppTab = kids.some(function(k) {
+        const t = (k.textContent || '').trim();
+        return /[✕×]/.test(t) && /(?:발주|매출|보이러|쿠팡|마진|광고|문의|문서|허브|분석|관리|홈|대시보드)/.test(t);
+      });
+      if (looksLikeAppTab) return el;
+    }
+    return null;
+  }
+
+  function applyLauncherTabs() {
+    if (isApplying) return;
+    isApplying = true;
+    try {
+      const bar = findTabBar();
+      if (!bar) return;
+
+      bar.setAttribute('data-z-ltab-bar', '1');
+      if (bar.parentElement && bar.parentElement !== document.body) {
+        const pr = bar.parentElement.getBoundingClientRect();
+        if (pr.height > 0 && pr.height < 46) {
+          bar.parentElement.style.setProperty('min-height', 'var(--z-ltab-bar-h, 44px)', 'important');
+          bar.parentElement.style.setProperty('height', 'auto', 'important');
+        }
+      }
+
+      const items = Array.from(bar.children).filter(isTabCandidateItem);
+
+      /* 원본 높이를 최초 1회만 기록해 정확히 +20% 계산 (중복 확대 방지) */
+      if (items.length > 0 && !document.documentElement.dataset.zLtabScaled) {
+        const rawH = Math.round(items[0].getBoundingClientRect().height);
+        if (rawH >= 20 && rawH <= 44) {
+          const targetH = Math.max(36, Math.min(48, Math.round(rawH * 1.2)));
+          const barH = targetH + 8;
+          document.documentElement.style.setProperty('--z-ltab-h', targetH + 'px');
+          document.documentElement.style.setProperty('--z-ltab-bar-h', barH + 'px');
+          document.documentElement.dataset.zLtabScaled = String(targetH);
+        }
+      }
+
+      const dark = isDarkMode(bar);
+      for (let i = 0; i < items.length; i++) {
+        const tab = items[i];
+        const act = isActiveTab(tab);
+        tab.setAttribute('data-z-ltab-item', '1');
+        tab.setAttribute('data-z-ltab-dark', dark ? '1' : '0');
+        tab.setAttribute('data-z-ltab-active', act ? '1' : '0');
+
+        if (dark) {
+          const fg = act ? '#ffffff' : '#e2e8f0';
+          tab.style.setProperty('color', fg, 'important');
+          tab.querySelectorAll('span, svg, i, button').forEach(function(ch) {
+            ch.style.setProperty('color', fg, 'important');
+            ch.style.setProperty('opacity', '1', 'important');
+          });
+        } else {
+          tab.style.removeProperty('color');
+          tab.querySelectorAll('span, svg, i, button').forEach(function(ch) {
+            ch.style.removeProperty('color');
+            ch.style.removeProperty('opacity');
+          });
+        }
+      }
+    } finally {
+      isApplying = false;
+    }
+  }
+
+  function init() {
+    applyLauncherTabs();
+    setTimeout(applyLauncherTabs, 120);
+    setTimeout(applyLauncherTabs, 450);
+    setTimeout(applyLauncherTabs, 1000);
+
+    document.addEventListener('click', function() {
+      setTimeout(applyLauncherTabs, 40);
+    }, true);
+
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function() {
+        if (!isApplying) setTimeout(applyLauncherTabs, 30);
+      }).observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'data-active', 'aria-selected', 'data-theme']
+      });
+
+      new MutationObserver(function() {
+        setTimeout(applyLauncherTabs, 30);
+      }).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'data-theme', 'style']
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
 </script>
 </body>
