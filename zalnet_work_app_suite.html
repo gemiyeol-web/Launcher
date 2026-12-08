@@ -4698,62 +4698,46 @@ html body [data-z-ltab-item="1"][data-z-ltab-dark="1"][data-z-ltab-active="1"] *
 
     /* ZALNET_V78_NATIVE_WRITE_GUARD_START */
     let __zalnetNativeWriteOk = null;
-    let __zalnetNativeWriteProbe = null;
     async function canUseNativeWrite() {
       if (__zalnetNativeWriteOk !== null) return __zalnetNativeWriteOk;
-      if (__zalnetNativeWriteProbe) return __zalnetNativeWriteProbe;
-      __zalnetNativeWriteProbe = (async () => {
-        if (!isTauriEnv()) { __zalnetNativeWriteOk = false; return false; }
-        const tauri = getTauri();
-        if (!tauri || !tauri.core || typeof tauri.core.invoke !== 'function') {
-          __zalnetNativeWriteOk = false;
-          return false;
-        }
-        try {
-          await tauri.core.invoke('fs_write_bytes', { path: '', base64: '' });
-          __zalnetNativeWriteOk = true;
-        } catch (err) {
-          const msg = String((err && (err.message || err)) || '');
-          if (/not found|unknown command|not allowed|forbidden|denied|invalid args|missing required|invalid type|deserialize/i.test(msg)) {
-            console.warn('[ZALNET V7.8] fs_write_bytes 미지원/권한없음 -> WebView2 단일 저장 창으로 직행:', msg);
-            __zalnetNativeWriteOk = false;
-          } else {
-            __zalnetNativeWriteOk = true;
-          }
-        }
-        return __zalnetNativeWriteOk;
-      })();
-      return __zalnetNativeWriteProbe;
+      if (!isTauriEnv()) { __zalnetNativeWriteOk = false; return false; }
+      const tauri = getTauri();
+      __zalnetNativeWriteOk = Boolean(tauri && tauri.core && typeof tauri.core.invoke === "function");
+      return __zalnetNativeWriteOk;
     }
     /* ZALNET_V78_NATIVE_WRITE_GUARD_END */
-    async function writeNativeBase64File(targetPath, base64) {
+    async function writeNativeBase64File(targetPath, base64, opts = {}) {
       const tauri = getTauri();
+      const usePrompt = Boolean(opts && opts.prompt === true);
+      const payload = usePrompt
+        ? { filename: (opts && opts.fileName) || targetPath, base64, prompt: true }
+        : { path: targetPath, base64, prompt: false };
       try {
-        await tauri.core.invoke('fs_write_bytes', { path: targetPath, base64 });
-        return;
+        return await tauri.core.invoke("fs_write_bytes", payload);
       } catch (invokeErr) {
-        if (tauri && tauri.fs && (typeof tauri.fs.writeFile === 'function' || typeof tauri.fs.writeBinaryFile === 'function')) {
+        if (String(invokeErr).includes("CANCELLED")) throw invokeErr;
+        if (tauri && tauri.fs && (typeof tauri.fs.writeFile === "function" || typeof tauri.fs.writeBinaryFile === "function")) {
           const binary = atob(base64);
           const bytes = new Uint8Array(binary.length);
           for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-          if (typeof tauri.fs.writeFile === 'function') {
+          if (typeof tauri.fs.writeFile === "function") {
             await tauri.fs.writeFile(targetPath, bytes);
           } else {
             await tauri.fs.writeBinaryFile(targetPath, bytes);
           }
-          return;
+          return targetPath;
         }
-        __zalnetNativeWriteOk = false; throw invokeErr;
+        throw invokeErr;
       }
     }
 
     async function resolveNativeSaveTargetPath(fileName) {
       const tauri = getTauri();
       const dlDir = await getDownloadDir();
-      const sep = dlDir.includes('\\') ? '\\' : '/';
-      const defaultPath = `${dlDir.replace(/[\\/]+$/, '')}${sep}${fileName}`;
+      const sep = dlDir.includes("\\") ? "\\" : "/";
+      const defaultPath = `${dlDir.replace(/[\\/]+$/, "")}${sep}${fileName}`;
 
-      if (launcherSettings.promptSavePath !== false && tauri && tauri.dialog && typeof tauri.dialog.save === 'function') {
+      if (launcherSettings.promptSavePath !== false && tauri && tauri.dialog && typeof tauri.dialog.save === "function") {
         try {
           const filters = buildSaveDialogFilters(fileName);
           const selected = await tauri.dialog.save({
@@ -4761,40 +4745,46 @@ html body [data-z-ltab-item="1"][data-z-ltab-dark="1"][data-z-ltab-active="1"] *
             filters: filters.length > 0 ? filters : undefined
           });
           if (!selected) {
-            return { cancelled: true, path: '' };
+            return { cancelled: true, path: "" };
           }
           return { cancelled: false, path: String(selected), picked: true };
         } catch (dialogErr) {
-          console.warn('[ZALNET] dialog.save 폴백(기본 다운로드 폴더 저장):', dialogErr);
+          console.warn("[ZALNET] dialog.save 폴백 -> Rust 단일 저장 창 사용:", dialogErr);
           return { cancelled: false, path: defaultPath, picked: false, dialogFallback: true };
         }
       }
-      return { cancelled: false, path: defaultPath, picked: false };
+      const needRustPrompt = launcherSettings.promptSavePath !== false;
+      return { cancelled: false, path: defaultPath, picked: false, dialogFallback: needRustPrompt };
     }
 
     async function handleChildDownloadMessage(data) {
-      const fileName = String(data.fileName || `export_${Date.now()}.bin`).replace(/[\\/:*?"<>|]/g, '_');
+      const fileName = String(data.fileName || `export_${Date.now()}.bin`).replace(/[\\/:*?"<>|]/g, "_");
       const base64 = data.base64;
-      const mimeType = data.mimeType || 'application/octet-stream';
+      const mimeType = data.mimeType || "application/octet-stream";
       if (!base64) return;
 
       if (isTauriEnv() && (await canUseNativeWrite())) {
         try {
           const resolved = await resolveNativeSaveTargetPath(fileName);
           if (resolved.cancelled) {
-            showToast('파일 저장을 취소했습니다.');
+            showToast("파일 저장을 취소했습니다.");
             return;
           }
-          await writeNativeBase64File(resolved.path, base64);
-          const savedName = resolved.path.split(/[\\/]/).pop() || fileName;
-          if (resolved.dialogFallback) {
-            showToast(`저장 창 권한 미설정으로 다운로드 폴더에 저장됨: ${savedName}`);
-          } else {
-            showToast(resolved.picked ? `선택한 경로에 저장 완료: ${savedName}` : `다운로드 폴더에 저장 완료: ${savedName}`);
-          }
+          const needRustDialog = Boolean(resolved.dialogFallback && launcherSettings.promptSavePath !== false);
+          const savedRes = await writeNativeBase64File(resolved.path, base64, {
+            prompt: needRustDialog,
+            fileName
+          });
+          const finalPath = String(savedRes || resolved.path || fileName);
+          const savedName = finalPath.split(/[\\/]/).pop() || fileName;
+          showToast((resolved.picked || needRustDialog) ? `선택한 경로에 저장 완료: ${savedName}` : `다운로드 폴더에 저장 완료: ${savedName}`);
           return;
         } catch (err) {
-          __zalnetNativeWriteOk = false; console.warn('[ZALNET] 네이티브 파일 저장 폴백:', err);
+          if (String(err).includes("CANCELLED")) {
+            showToast("파일 저장을 취소했습니다.");
+            return;
+          }
+          console.warn("[ZALNET] 네이티브 파일 저장 폴백:", err);
         }
       }
 
@@ -4805,16 +4795,17 @@ html body [data-z-ltab-item="1"][data-z-ltab-dark="1"][data-z-ltab-active="1"] *
         for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
         const blob = new Blob([bytes], { type: mimeType });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
+        const a = document.createElement("a");
         a.href = url;
         a.download = fileName;
+        a.dataset.zalnetSkipIntercept = "1";
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 2000);
         showToast(`파일 다운로드 시작: ${fileName}`);
       } catch (fallbackErr) {
-        showToast(`파일 저장 실패: ${fallbackErr.message}`, 'error');
+        showToast(`파일 저장 실패: ${fallbackErr.message}`, "error");
       }
     }
 
@@ -5580,6 +5571,7 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
 
   function tryInterceptAnchorDownload(anchor) {
     if (!anchor || anchor.tagName !== 'A') return false;
+    if (anchor.__zalnetDlHandled) return true;
     const hasDownload = anchor.hasAttribute('download');
     const href = anchor.getAttribute('href') || anchor.href || '';
     if (!hasDownload && !href.startsWith('blob:') && !href.startsWith('data:')) return false;
@@ -5588,6 +5580,8 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
     if (href.startsWith('blob:')) {
       const blob = blobRegistry.get(href);
       if (blob && relayBlobToParent(blob, fileName)) {
+        anchor.__zalnetDlHandled = true;
+        setTimeout(function() { try { delete anchor.__zalnetDlHandled; } catch (_) {} }, 1500);
         return true;
       }
     } else if (href.startsWith('data:')) {
