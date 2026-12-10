@@ -669,6 +669,154 @@ html.theme-dark body #top-header #quick-tabs > [data-z-v72-qtab="1"].z-v76-tab-a
 }
 /* /ZALNETDESK-V7.6.1-WATERCOLOR-INK-SIGNATURE-AND-SETTINGS-CSS */
 </style>
+
+
+<!-- ZALNET_UI_POLISH_V1_START -->
+<style id="zalnet-ui-polish-v1-css">
+/* 1. 빈 목록 안내 박스(조건에 일치하는 프로그램이 없습니다.) 리퀴드 글래스 적용 */
+html:not(.theme-dark) body #dashboard-view #apps-grid:not([data-z-v4-mode="list"]):not([data-z-v75-list-mode="1"]) > div:not(.z-v4-sec-head):not(.z-v4-sec-label):not([data-z-v57-sec-row="1"]):not([data-z-v57-sec-lbl="1"]):not(.z-list-thead):not(:has(.z-v4-sec-label)) {
+  grid-column: 1 / -1 !important;
+  border-radius: 20px !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.40) 0%, rgba(255,255,255,0.14) 44%, rgba(255,255,255,0.08) 72%, rgba(255,255,255,0.24) 100%) !important;
+  backdrop-filter: blur(12px) saturate(110%) brightness(1.03) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(110%) brightness(1.03) !important;
+  border: 1px solid rgba(255,255,255,0.46) !important;
+  box-shadow: 0 10px 28px rgba(15,23,42,0.09), 0 2px 5px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.78), inset 1px 0 0 rgba(255,255,255,0.34), inset 0 -1.5px 3px rgba(15,23,42,0.05) !important;
+  color: #3f3f46 !important;
+  font-weight: 600 !important;
+}
+html.theme-dark body #dashboard-view #apps-grid:not([data-z-v4-mode="list"]):not([data-z-v75-list-mode="1"]) > div:not(.z-v4-sec-head):not(.z-v4-sec-label):not([data-z-v57-sec-row="1"]):not([data-z-v57-sec-lbl="1"]):not(.z-list-thead):not(:has(.z-v4-sec-label)) {
+  grid-column: 1 / -1 !important;
+  border-radius: 20px !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(150deg, rgba(255,255,255,0.08) 0%, rgba(15,23,42,0.24) 52%, rgba(255,255,255,0.04) 100%) !important;
+  backdrop-filter: blur(10px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(145%) !important;
+  border: 1px solid rgba(255,255,255,0.12) !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.32), inset 0 0.75px 0 rgba(255,255,255,0.14) !important;
+  color: #cbd5e1 !important;
+  font-weight: 600 !important;
+}
+
+/* 2. 하단 툴팁(#z-v63-footer-tip) 및 토스트(#toast-box) 화면 경계 안전 폭 제한 */
+#z-v63-footer-tip {
+  max-width: calc(100vw - 24px) !important;
+  box-sizing: border-box !important;
+}
+html body #toast-box:not(.hidden) {
+  max-width: min(440px, calc(100vw - 32px)) !important;
+  word-break: keep-all !important;
+  overflow-wrap: anywhere !important;
+}
+
+/* 3. 상단 헤더 모든 구분선을 오른쪽 기준(1px x 16px, var(--z-hdr-div))으로 통일 */
+html body #top-header .z-v87-divider,
+html body #top-header .w-px,
+html body #top-header .bg-line,
+html body #top-header [class*="divider"],
+html body #top-header [data-z-v75-hdiv="1"],
+html body #top-header [data-z-ui-hdiv="1"] {
+  display: inline-block !important;
+  width: 1px !important;
+  min-width: 1px !important;
+  max-width: 1px !important;
+  height: 16px !important;
+  min-height: 16px !important;
+  max-height: 16px !important;
+  padding: 0 !important;
+  margin: 0 3px !important;
+  align-self: center !important;
+  flex-shrink: 0 !important;
+  background: var(--z-hdr-div, rgba(24,24,27,0.18)) !important;
+  background-color: var(--z-hdr-div, rgba(24,24,27,0.18)) !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 99px !important;
+  opacity: 1 !important;
+}
+</style>
+<script id="zalnet-ui-polish-v1-js">
+(function () {
+  if (window.__ZALNET_UI_POLISH_V1__) return;
+  window.__ZALNET_UI_POLISH_V1__ = true;
+
+  /* 하단 툴팁(#z-v63-footer-tip)이 화면 좌우 밖으로 잘리지 않도록 좌표 보정 */
+  function clampFooterTip() {
+    var tip = document.getElementById("z-v63-footer-tip");
+    if (!tip || !tip.classList.contains("open")) return;
+    var w = tip.offsetWidth;
+    if (!w) return;
+    var pad = 12;
+    var curLeft = parseFloat(tip.style.left);
+    if (isNaN(curLeft)) {
+      var r = tip.getBoundingClientRect();
+      curLeft = r.left + r.width / 2;
+    }
+    var minLeft = w / 2 + pad;
+    var maxLeft = window.innerWidth - w / 2 - pad;
+    var clamped = Math.max(minLeft, Math.min(maxLeft, curLeft));
+    if (Math.abs(clamped - curLeft) > 0.5) {
+      tip.style.left = clamped + "px";
+    }
+  }
+
+  function scheduleClampTip() {
+    Promise.resolve().then(clampFooterTip);
+    setTimeout(clampFooterTip, 16);
+  }
+
+  document.addEventListener("mouseover", function (e) {
+    if (e.target && e.target.closest && e.target.closest("#zalnet-utility-footer")) {
+      scheduleClampTip();
+    }
+  }, true);
+  document.addEventListener("focusin", function (e) {
+    if (e.target && e.target.closest && e.target.closest("#zalnet-utility-footer")) {
+      scheduleClampTip();
+    }
+  }, true);
+
+  /* 상단 헤더 내부에 동적으로 생성된 하얀 세로 구분선까지 자동 탐지해 동일 스타일 부여 */
+  function syncHeaderDividers() {
+    var header = document.getElementById("top-header");
+    if (!header) return;
+    var nodes = header.querySelectorAll("div, span");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.getAttribute("data-z-ui-hdiv") === "1") continue;
+      if (el.children.length > 0) continue;
+      if (el.textContent && el.textContent.trim().length > 0) continue;
+      if (el.closest("button") || el.closest("#quick-tabs")) continue;
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && r.width <= 4 && r.height >= 10 && r.height <= 34) {
+        el.setAttribute("data-z-ui-hdiv", "1");
+      }
+    }
+  }
+
+  function bootSync() {
+    syncHeaderDividers();
+    setTimeout(syncHeaderDividers, 200);
+    setTimeout(syncHeaderDividers, 800);
+    setTimeout(syncHeaderDividers, 1800);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootSync, { once: true });
+  } else {
+    bootSync();
+  }
+
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && (e.target.closest("#top-header") || e.target.closest("#apps-grid"))) {
+      setTimeout(syncHeaderDividers, 80);
+    }
+  }, true);
+})();
+</script>
+<!-- ZALNET_UI_POLISH_V1_END -->
 </head>
 <body class="bg-canvas text-ink font-sans h-screen flex flex-col overflow-hidden select-none">
 
