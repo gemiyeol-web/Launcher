@@ -1,8 +1,101 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<!-- ZALNET_BOOT_MASK_START -->
+<style id="zalnet-boot-mask-css">
+html.z-booting body > * {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+html:not(.z-booting) body > * {
+  transition: opacity 0.16s ease-out;
+}
+</style>
+<script id="zalnet-boot-mask-js">
+(function () {
+  var root = document.documentElement;
+  root.classList.add("z-booting");
+  var revealed = false;
+  var reveal = function () {
+    if (revealed) return;
+    revealed = true;
+    root.classList.remove("z-booting");
+  };
+  var started = Date.now();
+  var checkReady = function () {
+    if (revealed) return;
+    var hdr = document.getElementById("top-header");
+    var grid = document.getElementById("apps-grid");
+    var twReady = hdr && window.getComputedStyle(hdr).display === "flex";
+    var cardsReady = grid && grid.children.length > 0;
+    if (twReady && cardsReady) {
+      setTimeout(reveal, 60);
+      return;
+    }
+    if (Date.now() - started > 1800) {
+      reveal();
+      return;
+    }
+    setTimeout(checkReady, 35);
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", checkReady, { once: true });
+  } else {
+    checkReady();
+  }
+  setTimeout(reveal, 2000);
+})();
+</script>
+<!-- ZALNET_BOOT_MASK_END -->
+
+<!-- ZALNET_LEGACY_CLOSE_GUARD_START -->
+<style id="zalnet-legacy-close-guard-css">
+/* 캡슐 UI가 존재할 때 원본 레거시 닫기/새로고침 버튼 노출 원천 차단 */
+html body #top-header:has(#z-v87-close-capsule) #btn-close-current-app,
+html body #top-header:has(#z-v87-close-capsule) #btn-close-all-apps,
+html body #top-header:has(#z-v87-close-capsule) #btn-reload-current-app {
+  display: none !important;
+}
+/* 확인 모달(#confirm-modal)이 JS 속성 부착 전 열려도 레거시 각진 박스 깜빡임 방지 */
+html:not(.theme-dark) body #confirm-modal:not(.hidden) {
+  background-color: rgba(15, 23, 42, 0.14) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+html.theme-dark body #confirm-modal:not(.hidden) {
+  background-color: rgba(4, 8, 16, 0.48) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+html:not(.theme-dark) body #confirm-modal:not(.hidden) > div {
+  border-radius: 20px !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.56) 50%, rgba(255,255,255,0.70) 100%) !important;
+  backdrop-filter: blur(18px) saturate(115%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(115%) !important;
+  border: 1px solid rgba(255,255,255,0.72) !important;
+  box-shadow: 0 24px 60px rgba(15,23,42,0.18), inset 0 1px 0 rgba(255,255,255,0.92) !important;
+  color: #18181b !important;
+}
+html.theme-dark body #confirm-modal:not(.hidden) > div {
+  border-radius: 20px !important;
+  background-color: rgba(14, 20, 34, 0.84) !important;
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.10) 0%, rgba(15,23,42,0.52) 55%, rgba(255,255,255,0.05) 100%) !important;
+  backdrop-filter: blur(18px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+  border: 1px solid rgba(255,255,255,0.16) !important;
+  box-shadow: 0 26px 64px rgba(0,0,0,0.58), inset 0 0.75px 0 rgba(255,255,255,0.14) !important;
+  color: #f8fafc !important;
+}
+html body #confirm-modal:not(.hidden) > div > div {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+}
+</style>
+<!-- ZALNET_LEGACY_CLOSE_GUARD_END -->
 <!-- ZALNET_CPU_OPT_START -->
-<script id="zalnet-cpu-optimizer-v2">
+<script id="zalnet-cpu-optimizer-v21">
 (function () {
   if (window.__ZALNET_CPU_OPT_INSTALLED__) return;
   window.__ZALNET_CPU_OPT_INSTALLED__ = true;
@@ -12,21 +105,52 @@
     intervals: [],
     rafCalls: 0,
     throttledObservers: 0,
-    circuitBroken: 0
+    circuitBroken: 0,
+    structuralWakes: 0
   });
 
-  /* 실제 사용자/앱 이벤트 시각 추적 (mousemove 제외: 단순 마우스 스침으로 루프 재가동 방지) */
   let lastActivityAt = Date.now();
   const wakeCallbacks = [];
   const markActivity = () => {
     lastActivityAt = Date.now();
     for (let i = 0; i < wakeCallbacks.length; i++) wakeCallbacks[i]();
   };
-  ["pointerdown", "click", "keydown", "input", "change", "drop", "resize", "hashchange", "message"].forEach((ev) => {
+  ["pointerdown", "click", "keydown", "input", "change", "drop", "resize", "hashchange", "message", "focus", "visibilitychange"].forEach((ev) => {
     window.addEventListener(ev, markActivity, { passive: true, capture: true });
   });
 
-  /* 1. MutationObserver v2: <head>/<style> 피드백 차단 + Tailwind 필터 + 유휴 서킷 브레이커 */
+  /* 닫기/모달/대시보드 전환처럼 실제 화면 구조가 바뀌는 핵심 컨테이너 목록 */
+  const TRANSITION_IDS = new Set([
+    "dashboard-view", "settings-view", "confirm-modal", "backup-modal",
+    "edit-modal", "links-modal", "utility-dock-modal", "excel-target-modal",
+    "workspaces-container", "quick-tabs", "apps-grid", "top-header",
+    "z-v87-close-capsule", "btn-close-current-app", "btn-close-all-apps"
+  ]);
+
+  function isRealTransitionRecord(r) {
+    const t = r.target;
+    if (!t || t.nodeType !== 1) return false;
+    const id = t.id || "";
+    if (r.type === "attributes" && r.attributeName === "class") {
+      if (TRANSITION_IDS.has(id)) return true;
+      if (t.classList && (t.classList.contains("app-frame") || t.classList.contains("app-card"))) return true;
+    }
+    if (r.type === "childList" && (r.addedNodes.length > 0 || r.removedNodes.length > 0)) {
+      if (TRANSITION_IDS.has(id) || t === document.body) {
+        for (let i = 0; i < r.addedNodes.length; i++) {
+          const n = r.addedNodes[i];
+          if (n.nodeType === 1 && !/^(STYLE|SCRIPT|LINK)$/.test(n.nodeName)) return true;
+        }
+        for (let i = 0; i < r.removedNodes.length; i++) {
+          const n = r.removedNodes[i];
+          if (n.nodeType === 1 && !/^(STYLE|SCRIPT|LINK)$/.test(n.nodeName)) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /* 1. MutationObserver v2.1: 화면 전환/닫기 즉시 통과 + 속성 무한 핑퐁만 차단 */
   const NativeMO = window.MutationObserver;
   if (typeof NativeMO === "function") {
     window.MutationObserver = function ZalnetGuardedMO(callback) {
@@ -46,6 +170,8 @@
       let timer = null;
       let idleRuns = 0;
       let currentDelay = isTailwind ? 80 : 24;
+      let structWinStart = Date.now();
+      let structRuns = 0;
       let nativeObs = null;
 
       wakeCallbacks.push(() => {
@@ -64,55 +190,81 @@
         return false;
       };
 
-      const flush = () => {
+      const flush = (forceImmediate) => {
         timer = null;
         if (!pending.length) return;
         const batch = pending;
         pending = [];
 
-        const idleMs = Date.now() - lastActivityAt;
-        if (idleMs > 900) {
-          idleRuns++;
-          /* 사용자 조작 없이 4회 이상 연속 발동 시 교차 핑퐁으로 간주하고 일시 정지 */
-          if (idleRuns > 4) {
-            meta.circuitBroken++;
-            diag.circuitBroken++;
-            return;
+        if (!forceImmediate) {
+          const idleMs = Date.now() - lastActivityAt;
+          if (idleMs > 900) {
+            idleRuns++;
+            if (idleRuns > 4) {
+              meta.circuitBroken++;
+              diag.circuitBroken++;
+              return;
+            }
+            currentDelay = Math.min(800, currentDelay * 2);
+            meta.throttled++;
+            diag.throttledObservers++;
+          } else {
+            idleRuns = 0;
           }
-          currentDelay = Math.min(800, currentDelay * 2);
-          meta.throttled++;
-          diag.throttledObservers++;
-        } else {
-          idleRuns = 0;
         }
 
         meta.calls++;
         try {
           callback.call(nativeObs, batch, nativeObs);
         } catch (err) {
-          console.warn("[ZALNET CPU OPT v2] Observer error:", err);
+          console.warn("[ZALNET CPU OPT v2.1] Observer error:", err);
         } finally {
           try { nativeObs.takeRecords(); } catch (_) {}
+          if (forceImmediate) currentDelay = isTailwind ? 80 : 24;
         }
       };
 
       nativeObs = new NativeMO(function (records) {
+        let added = 0;
+        let hasTransition = false;
+        for (let i = 0; i < records.length && pending.length < 250; i++) {
+          const r = records[i];
+          if (!isNoiseRecord(r)) {
+            pending.push(r);
+            added++;
+            if (!isTailwind && isRealTransitionRecord(r)) hasTransition = true;
+          }
+        }
+        if (!added) return;
+
+        /* 닫기/모달/대시보드 전환 감지 시 유휴 차단 해제 및 즉시 반영 (초당 6회 상한으로 루프 방어) */
+        if (hasTransition) {
+          const now = Date.now();
+          if (now - structWinStart > 1500) {
+            structWinStart = now;
+            structRuns = 0;
+          }
+          if (structRuns < 6) {
+            structRuns++;
+            idleRuns = 0;
+            lastActivityAt = now;
+            diag.structuralWakes++;
+            if (timer) { clearTimeout(timer); timer = null; }
+            timer = setTimeout(() => flush(true), 0);
+            return;
+          }
+        }
+
         if (idleRuns > 4 && (Date.now() - lastActivityAt) > 900) {
+          pending = [];
           meta.circuitBroken++;
           diag.circuitBroken++;
           return;
         }
-        let added = 0;
-        for (let i = 0; i < records.length && pending.length < 250; i++) {
-          if (!isNoiseRecord(records[i])) {
-            pending.push(records[i]);
-            added++;
-          }
-        }
-        if (!added) return;
+
         if (!timer) {
-          const delay = document.hidden ? 1500 : currentDelay;
-          timer = setTimeout(flush, delay);
+          const delay = document.hidden ? 1500 : (performance.now() < 2000 ? 0 : currentDelay);
+          timer = setTimeout(() => flush(false), delay);
         }
       });
 
@@ -205,6 +357,7 @@
 })();
 </script>
 <!-- ZALNET_CPU_OPT_END -->
+
 
 
   <meta charset="UTF-8" />
