@@ -201,6 +201,115 @@ html.theme-dark body #settings-view#settings-view :is(h1, h2, h3, h4, strong, b,
 }
 /* /ZALNETDESK-V7.5.2-SETTINGS-EXACT-POPUP-LIQUID-GLASS-CSS */
 </style>
+<style id="zalnetdesk-v76-fx-dnd-css">
+/* ZALNETDESK-V7.6.1-WATERCOLOR-INK-SIGNATURE-AND-SETTINGS-CSS */
+html:not(.theme-dark) body #z-v66-wallpaper#z-v66-wallpaper {
+  z-index: -2 !important;
+}
+#z-v76-ink-canvas {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  display: block !important;
+  opacity: 1 !important;
+  transition: opacity 0.25s ease !important;
+}
+html.z-v76-ink-off #z-v76-ink-canvas {
+  display: none !important;
+  opacity: 0 !important;
+}
+html:not(.theme-dark) #z-v76-ink-canvas {
+  mix-blend-mode: multiply !important;
+}
+html.theme-dark #z-v76-ink-canvas {
+  mix-blend-mode: screen !important;
+}
+body > canvas:not(#z-v76-ink-canvas) {
+  z-index: 1 !important;
+  pointer-events: none !important;
+}
+
+#z-v761-ink-setting-row {
+  margin-top: 12px !important;
+  padding-top: 11px !important;
+  border-top: 1px solid rgba(15,23,42,0.09) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+html.theme-dark #z-v761-ink-setting-row {
+  border-top-color: rgba(255,255,255,0.12) !important;
+}
+#z-v761-ink-setting-row label {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  cursor: pointer !important;
+  font-weight: 700 !important;
+  font-size: 11.5px !important;
+  user-select: none !important;
+}
+#z-v761-ink-setting-row input[type="checkbox"] {
+  width: 14px !important;
+  height: 14px !important;
+  margin: 0 !important;
+  cursor: pointer !important;
+  accent-color: #27272a !important;
+}
+html.theme-dark #z-v761-ink-setting-row input[type="checkbox"] {
+  accent-color: #e2e8f0 !important;
+}
+#z-v761-ink-setting-row .z-v761-ink-desc {
+  font-size: 10.5px !important;
+  line-height: 1.45 !important;
+  opacity: 0.78 !important;
+  padding-left: 22px !important;
+}
+
+html body #dashboard-view #apps-grid:not([data-z-v4-mode="list"]):not([data-z-v75-list-mode="1"]) > article.app-card[draggable="true"] {
+  cursor: grab !important;
+}
+html body #dashboard-view #apps-grid:not([data-z-v4-mode="list"]):not([data-z-v75-list-mode="1"]) > article.app-card.z-v76-dragging {
+  cursor: grabbing !important;
+  opacity: 0.42 !important;
+  transform: scale(0.97) !important;
+  box-shadow: 0 18px 42px rgba(15,23,42,0.18) !important;
+}
+html body #dashboard-view #apps-grid > article.app-card.z-v76-drop-over {
+  outline: 2px solid rgba(24,24,27,0.34) !important;
+  outline-offset: 2px !important;
+}
+html.theme-dark body #dashboard-view #apps-grid > article.app-card.z-v76-drop-over {
+  outline: 2px solid rgba(255,255,255,0.44) !important;
+}
+
+html body #top-header #quick-tabs > [data-z-v72-qtab="1"][draggable="true"] {
+  cursor: grab !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+html body #top-header #quick-tabs > [data-z-v72-qtab="1"].z-v76-dragging {
+  cursor: grabbing !important;
+  opacity: 0.45 !important;
+  transform: scale(0.95) !important;
+}
+html body #top-header #quick-tabs > [data-z-v72-qtab="1"].z-v76-tab-before {
+  box-shadow: -3px 0 0 rgba(24,24,27,0.55), var(--z-lg-sh) !important;
+}
+html body #top-header #quick-tabs > [data-z-v72-qtab="1"].z-v76-tab-after {
+  box-shadow: 3px 0 0 rgba(24,24,27,0.55), var(--z-lg-sh) !important;
+}
+html.theme-dark body #top-header #quick-tabs > [data-z-v72-qtab="1"].z-v76-tab-before {
+  box-shadow: -3px 0 0 rgba(255,255,255,0.68), var(--z-lg-sh) !important;
+}
+html.theme-dark body #top-header #quick-tabs > [data-z-v72-qtab="1"].z-v76-tab-after {
+  box-shadow: 3px 0 0 rgba(255,255,255,0.68), var(--z-lg-sh) !important;
+}
+/* /ZALNETDESK-V7.6.1-WATERCOLOR-INK-SIGNATURE-AND-SETTINGS-CSS */
+</style>
 </head>
 <body class="bg-canvas text-ink font-sans h-screen flex flex-col overflow-hidden select-none">
 
@@ -13633,6 +13742,542 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
     scanFrames();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+<script id="zalnetdesk-v76-fx-dnd-js">
+(function(){
+  const CARD_ORDER_KEY = "zalnet_v76_card_order_v1";
+  const TAB_ORDER_KEY  = "zalnet_v76_tab_order_v1";
+  const INK_ON_KEY     = "zalnet_v76_ink_enabled_v1";
+
+  const loadList = k => {
+    try { const s = localStorage.getItem(k); if (s) { const a = JSON.parse(s); if (Array.isArray(a)) return a; } } catch (_) {}
+    try { const s = sessionStorage.getItem(k); if (s) { const a = JSON.parse(s); if (Array.isArray(a)) return a; } } catch (_) {}
+    return [];
+  };
+  const saveList = (k, arr) => {
+    try { sessionStorage.setItem(k, JSON.stringify(arr)); } catch (_) {}
+    try { localStorage.setItem(k, JSON.stringify(arr)); } catch (_) {}
+  };
+
+  let inkEnabled = true;
+  try {
+    const v = localStorage.getItem(INK_ON_KEY) ?? sessionStorage.getItem(INK_ON_KEY);
+    if (v === "0" || v === "false") inkEnabled = false;
+  } catch (_) {}
+
+  const APP_SIG_COLORS = [
+    [/beurer|보이러/i,   [249, 115, 22]],
+    [/coupang|쿠팡/i,    [14, 165, 233]],
+    [/ad\s*desk|광고/i,  [139, 92, 246]],
+    [/sales|매출/i,      [79, 70, 229]],
+    [/care|문의|cs/i,    [245, 158, 11]],
+    [/order|발주/i,      [13, 148, 136]],
+    [/margin|마진/i,     [16, 185, 129]],
+    [/doc|문서/i,        [225, 29, 72]]
+  ];
+
+  function parseColorToRgb(str) {
+    if (!str) return null;
+    const s = String(str).trim();
+    const hex = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (hex) {
+      let h = hex[1];
+      if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+      return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+    }
+    const rgb = s.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+    if (rgb) return [+rgb[1], +rgb[2], +rgb[3]];
+    return null;
+  }
+
+  function isChromatic(rgb) {
+    if (!rgb) return false;
+    return (Math.max(rgb[0], rgb[1], rgb[2]) - Math.min(rgb[0], rgb[1], rgb[2])) >= 28;
+  }
+
+  function getCardSignatureRgb(card) {
+    if (!card) return null;
+    if (card.__zV761Rgb) return card.__zV761Rgb;
+    let rgb = null;
+    try {
+      const rawAccent = card.style.getPropertyValue("--card-accent") || getComputedStyle(card).getPropertyValue("--card-accent");
+      const parsed = parseColorToRgb(rawAccent);
+      if (isChromatic(parsed)) rgb = parsed;
+    } catch (_) {}
+    if (!rgb) {
+      const txt = (card.textContent || "").slice(0, 120);
+      for (const [re, col] of APP_SIG_COLORS) { if (re.test(txt)) { rgb = col; break; } }
+    }
+    if (!rgb) {
+      const icon = card.querySelector('[data-z-v61-app-icon="1"]');
+      if (icon) {
+        const bg = getComputedStyle(icon).backgroundColor || "";
+        const p = parseColorToRgb(bg);
+        if (isChromatic(p)) rgb = p;
+      }
+    }
+    if (rgb) card.__zV761Rgb = rgb;
+    return rgb;
+  }
+
+  let inkController = null;
+
+  /* 1. 또렷한 수채화 번짐 + 카드 시그니처 컬러 연동 */
+  function initWatercolorInk() {
+    if (window.__zV761InkInit) return;
+    window.__zV761InkInit = true;
+
+    let cv = document.getElementById("z-v76-ink-canvas");
+    if (!cv) {
+      cv = document.createElement("canvas");
+      cv.id = "z-v76-ink-canvas";
+      cv.setAttribute("aria-hidden", "true");
+      const wp = document.getElementById("z-v66-wallpaper");
+      if (wp && wp.parentNode) wp.parentNode.insertBefore(cv, wp.nextSibling);
+      else document.body.insertBefore(cv, document.body.firstChild);
+    }
+    const ctx = cv.getContext("2d", { alpha: true });
+    if (!ctx) return;
+
+    let W = 0, H = 0, dpr = 1;
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = Math.max(1, Math.floor(W * dpr));
+      cv.height = Math.max(1, Math.floor(H * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize, { passive: true });
+
+    const BG_LIGHT_PALETTE = [
+      [108, 122, 152],
+      [130, 120, 158],
+      [96, 134, 148],
+      [138, 126, 142]
+    ];
+    const BG_DARK_PALETTE = [
+      [56, 189, 248],
+      [129, 140, 248],
+      [45, 212, 191],
+      [167, 139, 250]
+    ];
+
+    const blooms = [];
+    let rafId = 0, lastX = null, lastY = null, colorIdx = 0, lastSpawn = 0;
+
+    const clearAll = () => {
+      blooms.length = 0;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      ctx.clearRect(0, 0, W, H);
+      lastX = null; lastY = null;
+    };
+
+    const setEnabled = on => {
+      inkEnabled = !!on;
+      document.documentElement.classList.toggle("z-v76-ink-off", !inkEnabled);
+      try { sessionStorage.setItem(INK_ON_KEY, inkEnabled ? "1" : "0"); } catch (_) {}
+      try { localStorage.setItem(INK_ON_KEY, inkEnabled ? "1" : "0"); } catch (_) {}
+      if (!inkEnabled) clearAll();
+      const cb = document.getElementById("z-v761-ink-toggle");
+      if (cb && cb.checked !== inkEnabled) cb.checked = inkEnabled;
+    };
+    inkController = { setEnabled, isEnabled: () => inkEnabled, clearAll };
+    document.documentElement.classList.toggle("z-v76-ink-off", !inkEnabled);
+
+    const isDashboardVisible = () => {
+      if (!inkEnabled) return false;
+      const dv = document.getElementById("dashboard-view");
+      if (!dv || dv.classList.contains("hidden")) return false;
+      if (document.documentElement.classList.contains("z-v69-settings-open")) return false;
+      return true;
+    };
+
+    const makeLobeOffsets = lobes => {
+      const arr = [];
+      for (let k = 0; k < lobes; k++) arr.push(0.84 + Math.random() * 0.30);
+      return arr;
+    };
+
+    const drawOrganicWash = b => {
+      const pts = b.offsets.length;
+      const step = (Math.PI * 2) / pts;
+      const coords = [];
+      for (let k = 0; k < pts; k++) {
+        const ang = b.rot + k * step;
+        const rad = b.r * b.offsets[k];
+        coords.push([b.x + Math.cos(ang) * rad, b.y + Math.sin(ang) * rad]);
+      }
+      ctx.beginPath();
+      const last = coords[pts - 1], first = coords[0];
+      ctx.moveTo((last[0] + first[0]) * 0.5, (last[1] + first[1]) * 0.5);
+      for (let k = 0; k < pts; k++) {
+        const cur = coords[k], nxt = coords[(k + 1) % pts];
+        ctx.quadraticCurveTo(cur[0], cur[1], (cur[0] + nxt[0]) * 0.5, (cur[1] + nxt[1]) * 0.5);
+      }
+      ctx.closePath();
+
+      const c = b.rgb[0] + "," + b.rgb[1] + "," + b.rgb[2];
+      const g = ctx.createRadialGradient(b.x, b.y, b.r * 0.08, b.x, b.y, b.r * 1.12);
+      g.addColorStop(0.00, "rgba(" + c + "," + (b.alpha * 0.48).toFixed(4) + ")");
+      g.addColorStop(0.54, "rgba(" + c + "," + (b.alpha * 0.64).toFixed(4) + ")");
+      g.addColorStop(0.80, "rgba(" + c + "," + (b.alpha * 0.96).toFixed(4) + ")");
+      g.addColorStop(0.94, "rgba(" + c + "," + (b.alpha * 0.34).toFixed(4) + ")");
+      g.addColorStop(1.00, "rgba(" + c + ",0)");
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(" + c + "," + (b.alpha * 0.42).toFixed(4) + ")";
+      ctx.lineWidth = b.sat ? 1.1 : 1.5;
+      ctx.stroke();
+    };
+
+    const spawnBloom = (x, y, vx, vy, cardRgb, burst) => {
+      const dark = document.documentElement.classList.contains("theme-dark");
+      const hasSig = !!cardRgb;
+      const base = hasSig ? cardRgb : (dark ? BG_DARK_PALETTE : BG_LIGHT_PALETTE)[(colorIdx++) % 4];
+      const mainCount = burst ? 3 : 1;
+
+      for (let i = 0; i < mainCount; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spread = burst ? (6 + Math.random() * 14) : (Math.random() * 4);
+        const speed = burst ? (0.35 + Math.random() * 0.65) : (0.10 + Math.random() * 0.22);
+        blooms.push({
+          x: x + Math.cos(ang) * spread,
+          y: y + Math.sin(ang) * spread,
+          vx: vx * 0.10 + Math.cos(ang) * speed,
+          vy: vy * 0.10 + Math.sin(ang) * speed,
+          r: burst ? (14 + Math.random() * 10) : (10 + Math.random() * 8),
+          maxR: burst ? (74 + Math.random() * 38) : (hasSig ? (52 + Math.random() * 30) : (44 + Math.random() * 24)),
+          grow: burst ? 1.25 : 0.85,
+          alpha: hasSig ? (dark ? (burst ? 0.42 : 0.34) : (burst ? 0.36 : 0.29)) : (dark ? (burst ? 0.28 : 0.20) : (burst ? 0.22 : 0.16)),
+          decay: burst ? 0.0062 : (0.0065 + Math.random() * 0.0025),
+          rgb: base,
+          rot: Math.random() * Math.PI * 2,
+          rotSpd: (Math.random() - 0.5) * 0.012,
+          offsets: makeLobeOffsets(8),
+          sat: false
+        });
+      }
+
+      if (burst || Math.random() < 0.55) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = burst ? (24 + Math.random() * 22) : (12 + Math.random() * 16);
+        blooms.push({
+          x: x + Math.cos(ang) * dist,
+          y: y + Math.sin(ang) * dist,
+          vx: vx * 0.12 + Math.cos(ang) * 0.35,
+          vy: vy * 0.12 + Math.sin(ang) * 0.35,
+          r: 4 + Math.random() * 4,
+          maxR: 15 + Math.random() * 14,
+          grow: 0.55,
+          alpha: hasSig ? 0.32 : 0.18,
+          decay: 0.0085,
+          rgb: base,
+          rot: Math.random() * Math.PI * 2,
+          rotSpd: 0.01,
+          offsets: makeLobeOffsets(6),
+          sat: true
+        });
+      }
+
+      if (blooms.length > 72) blooms.splice(0, blooms.length - 72);
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+
+    const tick = () => {
+      rafId = 0;
+      ctx.clearRect(0, 0, W, H);
+      if (!inkEnabled || !blooms.length) { blooms.length = 0; return; }
+      for (let i = blooms.length - 1; i >= 0; i--) {
+        const b = blooms[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vx *= 0.94;
+        b.vy *= 0.94;
+        b.rot += b.rotSpd;
+        b.r += (b.maxR - b.r) * 0.065 + b.grow * 0.18;
+        b.alpha -= b.decay;
+        if (b.alpha <= 0.004) { blooms.splice(i, 1); continue; }
+        drawOrganicWash(b);
+      }
+      if (blooms.length) rafId = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener("pointermove", e => {
+      if (!isDashboardVisible()) { lastX = null; lastY = null; return; }
+      const x = e.clientX, y = e.clientY;
+      const now = performance.now();
+      const card = e.target && e.target.closest ? e.target.closest("#apps-grid article.app-card, #apps-grid .z-v4-list-row") : null;
+      const cardRgb = getCardSignatureRgb(card);
+
+      if (lastX === null) { lastX = x; lastY = y; spawnBloom(x, y, 0, 0, cardRgb, false); lastSpawn = now; return; }
+      const dx = x - lastX, dy = y - lastY, dist = Math.hypot(dx, dy);
+      if (dist >= 18 || (dist >= 6 && now - lastSpawn > 36)) {
+        const steps = Math.min(3, Math.max(1, Math.floor(dist / 32)));
+        for (let s = 1; s <= steps; s++) {
+          const t = s / steps;
+          spawnBloom(lastX + dx * t, lastY + dy * t, dx / steps, dy / steps, cardRgb, false);
+        }
+        lastX = x; lastY = y; lastSpawn = now;
+      }
+    }, { passive: true });
+
+    window.addEventListener("pointerdown", e => {
+      if (!isDashboardVisible()) return;
+      if (e.target && e.target.closest && e.target.closest("button, input, select, a")) return;
+      const card = e.target && e.target.closest ? e.target.closest("#apps-grid article.app-card, #apps-grid .z-v4-list-row") : null;
+      spawnBloom(e.clientX, e.clientY, 0, 0, getCardSignatureRgb(card), true);
+    }, { passive: true });
+  }
+
+  /* 2. 설정창 APPEARANCE 영역에 ON/OFF 체크박스 추가 */
+  function injectInkSettingToggle() {
+    const sv = document.getElementById("settings-view");
+    if (!sv || sv.classList.contains("hidden")) return;
+    let row = document.getElementById("z-v761-ink-setting-row");
+    if (row && sv.contains(row)) {
+      const cb = document.getElementById("z-v761-ink-toggle");
+      if (cb) cb.checked = inkEnabled;
+      return;
+    }
+
+    let targetBox = null;
+    const allEls = Array.from(sv.querySelectorAll("div, section"));
+    const appLabel = allEls.find(el => el.children.length === 0 && /^APPEARANCE$/i.test((el.textContent || "").trim()));
+    if (appLabel && appLabel.parentElement) {
+      targetBox = appLabel.parentElement;
+    } else {
+      targetBox = allEls.find(el => /APPEARANCE/i.test(el.textContent || "") && /MATCH\s*SYSTEM/i.test(el.textContent || "") && (el.textContent || "").length < 360) || null;
+    }
+    if (!targetBox) {
+      targetBox = sv.querySelector('[data-z-v752-subcard="1"]') || sv.querySelector('[data-z-v752-scroll="1"]') || sv;
+    }
+
+    row = document.createElement("div");
+    row.id = "z-v761-ink-setting-row";
+    row.innerHTML =
+      '<label for="z-v761-ink-toggle">' +
+        '<input type="checkbox" id="z-v761-ink-toggle" ' + (inkEnabled ? "checked" : "") + ' />' +
+        '<span>마우스 추적 물감 번짐 효과</span>' +
+      '</label>' +
+      '<div class="z-v761-ink-desc">대시보드 배경 및 앱 카드 위에서 마우스를 따라 카드 시그니처 컬러 물감이 번집니다.</div>';
+    targetBox.appendChild(row);
+
+    const cb = document.getElementById("z-v761-ink-toggle");
+    cb.addEventListener("change", () => {
+      if (inkController) inkController.setEnabled(cb.checked);
+    });
+  }
+
+  /* 3. 카드뷰 · 상단 앱탭 드래그 순서 변경 */
+  let lastDownTarget = null;
+  document.addEventListener("pointerdown", e => { lastDownTarget = e.target; }, true);
+
+  function getCardKey(card) {
+    if (!card) return "";
+    const d = card.dataset && (card.dataset.appId || card.dataset.id || card.dataset.app);
+    if (d) return String(d).trim();
+    const titleEl = card.querySelector('[data-z-v61-app-title="1"], h2, h3');
+    if (titleEl) { const tx = (titleEl.textContent || "").replace(/\s+/g, "").trim(); if (tx) return tx; }
+    const m = (card.textContent || "").match(/\b([A-Za-z][A-Za-z0-9]{1,20}Desk)\b/i);
+    return m ? m[1] : "";
+  }
+
+  function getTabKey(tab) {
+    if (!tab) return "";
+    const d = tab.dataset && (tab.dataset.appId || tab.dataset.id || tab.dataset.app);
+    if (d) return String(d).trim();
+    const clone = tab.cloneNode(true);
+    clone.querySelectorAll('[data-z-v65-tab-close="1"], button[title*="닫"], button[aria-label*="닫"]').forEach(x => x.remove());
+    return (clone.textContent || "").replace(/[×✕]/g, "").replace(/\s+/g, "").trim();
+  }
+
+  function isDefaultSortSelected() {
+    const dv = document.getElementById("dashboard-view");
+    if (!dv) return true;
+    const sel = dv.querySelector('[data-z-v56-toolbar="1"] select');
+    if (!sel) return true;
+    const txt = (sel.options[sel.selectedIndex] && sel.options[sel.selectedIndex].textContent) || sel.value || "";
+    return /기본|default|custom|사용자/i.test(txt);
+  }
+
+  function applySavedCardOrder() {
+    const gr = document.getElementById("apps-grid");
+    if (!gr || gr.getAttribute("data-z-v4-mode") === "list" || gr.getAttribute("data-z-v75-list-mode") === "1") return;
+    if (!isDefaultSortSelected()) return;
+    const saved = loadList(CARD_ORDER_KEY);
+    if (!saved.length) return;
+
+    const children = Array.from(gr.children);
+    let i = 0;
+    while (i < children.length) {
+      if (children[i].tagName !== "ARTICLE" || !children[i].classList.contains("app-card")) { i++; continue; }
+      const run = [];
+      let j = i;
+      while (j < children.length && children[j].tagName === "ARTICLE" && children[j].classList.contains("app-card")) {
+        run.push(children[j]); j++;
+      }
+      if (run.length > 1) {
+        const anchor = children[j] || null;
+        const sorted = run.slice().sort((a, b) => {
+          const ia = saved.indexOf(getCardKey(a)), ib = saved.indexOf(getCardKey(b));
+          return (ia < 0 ? 9999 : ia) - (ib < 0 ? 9999 : ib);
+        });
+        let changed = false;
+        for (let k = 0; k < sorted.length; k++) { if (sorted[k] !== run[k]) { changed = true; break; } }
+        if (changed) sorted.forEach(card => gr.insertBefore(card, anchor));
+      }
+      i = j;
+    }
+  }
+
+  function syncAppsListOrder(order) {
+    try {
+      if (typeof appsList !== "undefined" && Array.isArray(appsList) && order.length) {
+        appsList.sort((a, b) => {
+          const ka = String(a.id || a.name || "").replace(/\s+/g, "");
+          const kb = String(b.id || b.name || "").replace(/\s+/g, "");
+          const ia = order.findIndex(x => x === ka || x === a.id || x === a.name);
+          const ib = order.findIndex(x => x === kb || x === b.id || x === b.name);
+          return (ia < 0 ? 9999 : ia) - (ib < 0 ? 9999 : ib);
+        });
+      }
+    } catch (_) {}
+  }
+
+  let dragCard = null;
+  function bindCardDrag() {
+    const gr = document.getElementById("apps-grid");
+    if (!gr || gr.getAttribute("data-z-v4-mode") === "list" || gr.getAttribute("data-z-v75-list-mode") === "1") return;
+    Array.from(gr.querySelectorAll(":scope > article.app-card")).forEach(card => {
+      card.setAttribute("draggable", "true");
+      if (card.dataset.zV76Cd === "1") return;
+      card.dataset.zV76Cd = "1";
+
+      card.addEventListener("dragstart", e => {
+        if (lastDownTarget && lastDownTarget.closest && lastDownTarget.closest("button, a, input, select")) { e.preventDefault(); return; }
+        dragCard = card;
+        card.classList.add("z-v76-dragging");
+        try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", getCardKey(card)); } catch (_) {}
+      });
+      card.addEventListener("dragover", e => {
+        if (!dragCard || dragCard === card) return;
+        e.preventDefault();
+        try { e.dataTransfer.dropEffect = "move"; } catch (_) {}
+        const r = card.getBoundingClientRect();
+        const before = (e.clientX < r.left + r.width / 2);
+        if (before) { if (card.previousElementSibling !== dragCard) gr.insertBefore(dragCard, card); }
+        else { if (card.nextElementSibling !== dragCard) gr.insertBefore(dragCard, card.nextSibling); }
+      });
+      card.addEventListener("dragend", () => {
+        if (!dragCard) return;
+        dragCard.classList.remove("z-v76-dragging");
+        gr.querySelectorAll(".z-v76-drop-over").forEach(x => x.classList.remove("z-v76-drop-over"));
+        const newOrder = Array.from(gr.querySelectorAll(":scope > article.app-card")).map(getCardKey).filter(Boolean);
+        const prev = loadList(CARD_ORDER_KEY);
+        const merged = [...newOrder, ...prev.filter(k => !newOrder.includes(k))];
+        saveList(CARD_ORDER_KEY, merged);
+        syncAppsListOrder(merged);
+        dragCard = null;
+      });
+    });
+  }
+
+  let dragTab = null;
+  function applySavedTabOrder() {
+    const qt = document.getElementById("quick-tabs");
+    if (!qt || dragTab) return;
+    const saved = loadList(TAB_ORDER_KEY);
+    if (!saved.length) return;
+    const tabs = Array.from(qt.querySelectorAll(':scope > [data-z-v72-qtab="1"]'));
+    if (tabs.length < 2) return;
+    const sorted = tabs.slice().sort((a, b) => {
+      const ia = saved.indexOf(getTabKey(a)), ib = saved.indexOf(getTabKey(b));
+      return (ia < 0 ? 9999 : ia) - (ib < 0 ? 9999 : ib);
+    });
+    let changed = false;
+    for (let i = 0; i < sorted.length; i++) { if (sorted[i] !== tabs[i]) { changed = true; break; } }
+    if (changed) sorted.forEach(t => qt.appendChild(t));
+  }
+
+  function bindTabDrag() {
+    const qt = document.getElementById("quick-tabs");
+    if (!qt) return;
+    Array.from(qt.querySelectorAll(':scope > [data-z-v72-qtab="1"]')).forEach(tab => {
+      tab.setAttribute("draggable", "true");
+      if (tab.dataset.zV76Td === "1") return;
+      tab.dataset.zV76Td = "1";
+
+      tab.addEventListener("dragstart", e => {
+        if (lastDownTarget && lastDownTarget.closest && lastDownTarget.closest('[data-z-v65-tab-close="1"]')) { e.preventDefault(); return; }
+        dragTab = tab;
+        tab.classList.add("z-v76-dragging");
+        try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", getTabKey(tab)); } catch (_) {}
+      });
+      tab.addEventListener("dragover", e => {
+        if (!dragTab || dragTab === tab) return;
+        e.preventDefault();
+        try { e.dataTransfer.dropEffect = "move"; } catch (_) {}
+        const r = tab.getBoundingClientRect();
+        const before = (e.clientX < r.left + r.width / 2);
+        tab.classList.toggle("z-v76-tab-before", before);
+        tab.classList.toggle("z-v76-tab-after", !before);
+        if (before) { if (tab.previousElementSibling !== dragTab) qt.insertBefore(dragTab, tab); }
+        else { if (tab.nextElementSibling !== dragTab) qt.insertBefore(dragTab, tab.nextSibling); }
+      });
+      tab.addEventListener("dragleave", () => { tab.classList.remove("z-v76-tab-before", "z-v76-tab-after"); });
+      tab.addEventListener("dragend", () => {
+        if (!dragTab) return;
+        dragTab.classList.remove("z-v76-dragging");
+        qt.querySelectorAll(".z-v76-tab-before,.z-v76-tab-after").forEach(x => x.classList.remove("z-v76-tab-before", "z-v76-tab-after"));
+        const order = Array.from(qt.querySelectorAll(':scope > [data-z-v72-qtab="1"]')).map(getTabKey).filter(Boolean);
+        saveList(TAB_ORDER_KEY, order);
+        dragTab = null;
+      });
+    });
+  }
+
+  function refreshDnd() {
+    applySavedCardOrder();
+    bindCardDrag();
+    applySavedTabOrder();
+    bindTabDrag();
+  }
+
+  function boot() {
+    initWatercolorInk();
+    refreshDnd();
+    injectInkSettingToggle();
+    setTimeout(() => { refreshDnd(); injectInkSettingToggle(); }, 250);
+    setTimeout(refreshDnd, 900);
+
+    ["renderDashboard", "renderAppCardsDOM", "setFilter", "renderQuickTabs", "openOrSwitchApp"].forEach(fn => {
+      const o = window[fn];
+      if (typeof o === "function" && !o.__zV761W) {
+        const w = function() {
+          const r = o.apply(this, arguments);
+          setTimeout(refreshDnd, 60);
+          return r;
+        };
+        w.__zV761W = true;
+        window[fn] = w;
+      }
+    });
+
+    if (typeof MutationObserver !== "undefined") {
+      const gr = document.getElementById("apps-grid");
+      if (gr) new MutationObserver(() => { if (!dragCard) setTimeout(() => { applySavedCardOrder(); bindCardDrag(); }, 50); }).observe(gr, { childList: true });
+      const qt = document.getElementById("quick-tabs");
+      if (qt) new MutationObserver(() => { if (!dragTab) setTimeout(() => { applySavedTabOrder(); bindTabDrag(); }, 50); }).observe(qt, { childList: true });
+      const sv = document.getElementById("settings-view");
+      if (sv) new MutationObserver(() => setTimeout(injectInkSettingToggle, 40)).observe(sv, { attributes: true, attributeFilter: ["class", "style"] });
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 })();
 </script>
 </body>
