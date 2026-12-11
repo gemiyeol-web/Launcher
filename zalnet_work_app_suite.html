@@ -778,207 +778,6 @@ html body #confirm-modal:not(.hidden) > div > div { background: transparent !imp
 </script>
 <!-- ZALNET_CLEAN_UI_END -->
 
-<!-- ZALNET_GITHUB_FOOTER_FIX_START -->
-<style id="zalnet-github-footer-fix-css">
-#zalnet-utility-footer .z-foot-act-link {
-  display: inline;
-  padding: 1px 3px;
-  margin: 0;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease;
-}
-#zalnet-utility-footer .z-foot-act-link:hover {
-  color: var(--artblue, #2563eb);
-  background: rgba(37, 99, 235, 0.10);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-</style>
-<script id="zalnet-github-footer-fix-js">
-(function () {
-  if (window.__ZALNET_GH_FOOTER_FIX_V1__) return;
-  window.__ZALNET_GH_FOOTER_FIX_V1__ = true;
-
-  /* 1. 외부 URL / GitHub 링크 안전 열기 (Tauri -> Shell -> window.open -> <a> 폴백) */
-  function normalizeWebUrl(rawUrl) {
-    var u = String(rawUrl || "").trim();
-    if (!u) return "";
-    if (!/^https?:\/\//i.test(u)) u = "https://" + u;
-    var rawM = u.match(/^https?:\/\/raw\.githubusercontent\.com\/([^\/]+)\/([^\/]+)\/([^\/]+)\/(.+)$/i);
-    if (rawM) {
-      return "https://github.com/" + rawM[1] + "/" + rawM[2] + "/blob/" + rawM[3] + "/" + rawM[4];
-    }
-    return u;
-  }
-
-  async function safeOpenExternalUrl(rawUrl) {
-    var url = normalizeWebUrl(rawUrl);
-    if (!url) {
-      if (typeof window.showToast === "function") window.showToast("열 수 있는 주소가 없습니다.", "error");
-      return;
-    }
-    try {
-      var tauri = typeof window.getTauri === "function" ? window.getTauri() : window.__TAURI__;
-      if (tauri) {
-        var inv = (tauri.core && tauri.core.invoke) || tauri.invoke;
-        if (typeof inv === "function") {
-          try {
-            await inv("open_external_url", { url: url });
-            return;
-          } catch (_) {}
-        }
-        if (tauri.shell && typeof tauri.shell.open === "function") {
-          try {
-            await tauri.shell.open(url);
-            return;
-          } catch (_) {}
-        }
-      }
-    } catch (_) {}
-
-    var win = null;
-    try { win = window.open(url, "_blank", "noopener,noreferrer"); } catch (_) {}
-    if (!win) {
-      var a = document.createElement("a");
-      a.href = url;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () { a.remove(); }, 100);
-    }
-  }
-
-  /* 2. 앱 목록/링크에서 런처 GitHub 저장소 주소 자동 추출 */
-  function getLauncherGitHubInfo() {
-    var candidates = [];
-    if (typeof launcherSettings !== "undefined" && Array.isArray(launcherSettings.quickLinks)) {
-      launcherSettings.quickLinks.forEach(function (lk) {
-        if (lk && lk.url && /github\.com/i.test(lk.url)) candidates.push(lk.url);
-      });
-    }
-    if (typeof appsList !== "undefined" && Array.isArray(appsList)) {
-      appsList.forEach(function (a) {
-        if (a && a.url) candidates.push(a.url);
-      });
-    }
-    for (var i = 0; i < candidates.length; i++) {
-      var m = String(candidates[i]).match(/(?:github\.com|raw\.githubusercontent\.com)\/([^\/]+)\/([^\/?#]+)/i);
-      if (m) {
-        var owner = m[1];
-        var repo = m[2].replace(/\.git$/i, "");
-        return {
-          owner: owner,
-          repo: repo,
-          webUrl: "https://github.com/" + owner + "/" + repo,
-          rawUrl: "https://raw.githubusercontent.com/" + owner + "/" + repo + "/main/zalnet_work_app_suite.html"
-        };
-      }
-    }
-    return { owner: "", repo: "", webUrl: "https://github.com", rawUrl: "" };
-  }
-
-  /* 3. 앱 + 런처 동시 업데이트 확인 */
-  async function runLauncherAndAppsUpdate() {
-    if (typeof window.showToast === "function") {
-      window.showToast("런처 및 모든 앱의 최신 업데이트를 확인하는 중...");
-    }
-    try {
-      if (typeof window.syncAllMetadataFromGitHub === "function") {
-        await window.syncAllMetadataFromGitHub(true);
-      }
-    } catch (_) {}
-
-    var info = getLauncherGitHubInfo();
-    if (!info.rawUrl) return;
-    try {
-      var res = await fetch(info.rawUrl + "?t=" + Date.now(), { cache: "no-store" });
-      if (!res.ok) return;
-      var text = await res.text();
-      var verM = text.match(/LAUNCHER_VERSION\s*=\s*["']([^"']+)["']/);
-      var remoteVer = verM ? verM[1] : "";
-      var localVer = typeof LAUNCHER_VERSION !== "undefined" ? String(LAUNCHER_VERSION) : "";
-      if (remoteVer && localVer && remoteVer !== localVer) {
-        if (typeof window.showToast === "function") {
-          window.showToast("런처 새 버전 감지 (" + localVer + " -> " + remoteVer + "). GitHub에서 최신 버전을 받아주세요.");
-        }
-      } else {
-        if (typeof window.showToast === "function") {
-          window.showToast("런처(" + (localVer || "최신") + ") 및 모든 앱이 최신 상태입니다.");
-        }
-      }
-    } catch (_) {}
-  }
-
-  /* 4. 하단바 텍스트(CHECKED ... / USING ZALNETDESK AND GITHUB)를 클릭 버튼으로 변환 */
-  function enhanceFooterLinks() {
-    var footer = document.getElementById("zalnet-utility-footer");
-    if (!footer) return;
-    var targets = footer.querySelectorAll("#z-v56-footer-meta, #footer-status-text, span, div");
-    for (var i = 0; i < targets.length; i++) {
-      var el = targets[i];
-      if (el.children.length > 0 && !el.querySelector(".z-foot-act-link")) continue;
-      if (el.querySelector(".z-foot-act-link")) continue;
-      var txt = el.textContent || "";
-      if (!/CHECKED\s+.+?(?:NOW|AGO)|USING\s+ZALNETDESK\s+AND\s+GITHUB/i.test(txt)) continue;
-
-      var htmlStr = txt
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-        .replace(/(CHECKED\s+[^|·]+?(?:NOW|AGO))/i, '<button type="button" class="z-foot-act-link" data-z-foot-act="update-all" title="클릭하여 런처 및 앱 업데이트 확인">$1</button>')
-        .replace(/(USING\s+ZALNETDESK\s+AND\s+GITHUB)/i, '<button type="button" class="z-foot-act-link" data-z-foot-act="open-launcher-gh" title="클릭하여 런처 GitHub 저장소 열기">$1</button>');
-
-      if (htmlStr !== txt) {
-        el.innerHTML = htmlStr;
-      }
-    }
-  }
-
-  function installHooks() {
-    window.openExternalUrl = safeOpenExternalUrl;
-    window.openAppGitHub = function (appId) {
-      var app = (typeof appsList !== "undefined" && Array.isArray(appsList))
-        ? appsList.find(function (a) { return a.id === appId; })
-        : null;
-      var url = app && app.url ? app.url : getLauncherGitHubInfo().webUrl;
-      return safeOpenExternalUrl(url);
-    };
-  }
-
-  document.addEventListener("click", function (e) {
-    var actBtn = e.target && e.target.closest && e.target.closest("#zalnet-utility-footer .z-foot-act-link");
-    if (actBtn) {
-      e.preventDefault();
-      e.stopPropagation();
-      var act = actBtn.getAttribute("data-z-foot-act");
-      if (act === "update-all") runLauncherAndAppsUpdate();
-      else if (act === "open-launcher-gh") safeOpenExternalUrl(getLauncherGitHubInfo().webUrl);
-      return;
-    }
-  }, true);
-
-  function boot() {
-    installHooks();
-    enhanceFooterLinks();
-    setTimeout(function () { installHooks(); enhanceFooterLinks(); }, 600);
-    setTimeout(enhanceFooterLinks, 1800);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot, { once: true });
-  } else {
-    boot();
-  }
-  window.addEventListener("load", boot);
-})();
-</script>
-<!-- ZALNET_GITHUB_FOOTER_FIX_END -->
 
 
 <!-- ZALNET_TAHOE_GLASS_START -->
@@ -1163,6 +962,480 @@ html.theme-dark body #dashboard-view #btn-update-all:not(.hidden) {
 })();
 </script>
 <!-- ZALNET_TAHOE_GLASS_END -->
+
+<!-- ZALNET_GITHUB_FOOTER_FIX_START -->
+<style id="zalnet-github-footer-fix-css">
+.z-foot-act-link {
+  display: inline;
+  padding: 1px 4px;
+  margin: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.z-foot-act-link:hover {
+  color: var(--artblue, #2563eb);
+  background: rgba(37, 99, 235, 0.10);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+</style>
+<script id="zalnet-github-footer-fix-js">
+(function () {
+  if (window.__ZALNET_GH_FOOTER_FIX_V2__) return;
+  window.__ZALNET_GH_FOOTER_FIX_V2__ = true;
+
+  var LAUNCHER_GH_WEB = "https://github.com/gemiyeol-web/Launcher/blob/main/zalnet_work_app_suite.html";
+  var LAUNCHER_GH_RAW = "https://raw.githubusercontent.com/gemiyeol-web/Launcher/main/zalnet_work_app_suite.html";
+
+  var APP_GH_WEB_MAP = {
+    beurer:  "https://github.com/gemiyeol-web/beurer/blob/main/beurerdesk.html",
+    coupang: "https://github.com/gemiyeol-web/coupang/blob/main/coupangdesk.html",
+    report:  "https://github.com/gemiyeol-web/report/blob/main/salesdesk.html",
+    folder:  "https://github.com/gemiyeol-web/folder/blob/main/docdesk.html",
+    qna:     "https://github.com/gemiyeol-web/qna/blob/main/caredesk.html",
+    balju:   "https://github.com/gemiyeol-web/balju/blob/main/orderdesk.html",
+    margin:  "https://github.com/gemiyeol-web/margin/blob/main/margindesk.html",
+    ad:      "https://github.com/gemiyeol-web/ad/blob/main/addesk.html"
+  };
+
+  function normalizeWebUrl(rawUrl) {
+    var u = String(rawUrl || "").trim();
+    if (!u) return "";
+    if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+    var rawM = u.match(/^https?:\/\/raw\.githubusercontent\.com\/([^\/]+)\/([^\/]+)\/([^\/]+)\/(.+)$/i);
+    if (rawM) {
+      return "https://github.com/" + rawM[1] + "/" + rawM[2] + "/blob/" + rawM[3] + "/" + rawM[4];
+    }
+    return u;
+  }
+
+  function resolveAppGitHubUrl(appId) {
+    var key = String(appId || "").trim().toLowerCase();
+    if (APP_GH_WEB_MAP[key]) return APP_GH_WEB_MAP[key];
+
+    var app = (typeof appsList !== "undefined" && Array.isArray(appsList))
+      ? appsList.find(function (a) { return String(a.id || "").toLowerCase() === key; })
+      : null;
+
+    var raw = app && (app.rawUrl || app.githubUrl || app.url);
+    if (raw) {
+      var repoM = String(raw).match(/(?:github\.com|raw\.githubusercontent\.com)\/gemiyeol-web\/([^\/?#]+)/i);
+      if (repoM && APP_GH_WEB_MAP[repoM[1].toLowerCase()]) {
+        return APP_GH_WEB_MAP[repoM[1].toLowerCase()];
+      }
+      return normalizeWebUrl(raw);
+    }
+    return LAUNCHER_GH_WEB;
+  }
+
+  async function safeOpenExternalUrl(rawUrl) {
+    var url = normalizeWebUrl(rawUrl);
+    if (!url) {
+      if (typeof window.showToast === "function") window.showToast("열 수 있는 주소가 없습니다.", "error");
+      return;
+    }
+    try {
+      var tauri = typeof window.getTauri === "function" ? window.getTauri() : window.__TAURI__;
+      if (tauri) {
+        var inv = (tauri.core && tauri.core.invoke) || tauri.invoke;
+        if (typeof inv === "function") {
+          try { await inv("open_external_url", { url: url }); return; } catch (_) {}
+        }
+        if (tauri.shell && typeof tauri.shell.open === "function") {
+          try { await tauri.shell.open(url); return; } catch (_) {}
+        }
+      }
+    } catch (_) {}
+
+    var win = null;
+    try { win = window.open(url, "_blank", "noopener,noreferrer"); } catch (_) {}
+    if (!win) {
+      var a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { a.remove(); }, 120);
+    }
+  }
+
+  async function runLauncherAndAppsUpdate() {
+    if (typeof window.showToast === "function") {
+      window.showToast("런처 및 모든 앱의 최신 업데이트를 확인하는 중...");
+    }
+    try {
+      if (typeof window.syncAllMetadataFromGitHub === "function") {
+        await window.syncAllMetadataFromGitHub(true);
+      }
+    } catch (_) {}
+    try {
+      var res = await fetch(LAUNCHER_GH_RAW + "?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      var text = await res.text();
+      var verM = text.match(/LAUNCHER_VERSION\s*=\s*["']([^"']+)["']/);
+      var remoteVer = verM ? verM[1] : "";
+      var localVer = typeof LAUNCHER_VERSION !== "undefined" ? String(LAUNCHER_VERSION) : "";
+      if (remoteVer && localVer && remoteVer !== localVer) {
+        if (typeof window.showToast === "function") {
+          window.showToast("런처 새 버전 감지 (" + localVer + " -> " + remoteVer + ") · gemiyeol-web/Launcher");
+        }
+      } else if (typeof window.showToast === "function") {
+        window.showToast("런처(" + (localVer || "최신") + ") 및 모든 앱이 최신 상태입니다.");
+      }
+    } catch (_) {}
+    setTimeout(enhanceFooterLinks, 120);
+  }
+
+  function enhanceFooterLinks() {
+    var nodes = document.querySelectorAll("#z-v56-footer-meta, #footer-status-text, #zalnet-utility-footer span, #zalnet-utility-footer div, #dashboard-view footer span, #dashboard-view footer div");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.querySelector && el.querySelector(".z-foot-act-link")) continue;
+      if (el.children && el.children.length > 0 && el.id !== "z-v56-footer-meta") continue;
+      var txt = el.textContent || "";
+      if (!/CHECKED\s+.+?(?:NOW|AGO)|USING\s+ZALNETDESK\s+AND\s+GITHUB/i.test(txt)) continue;
+
+      var escaped = txt.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      var htmlStr = escaped
+        .replace(/(CHECKED\s+[^|·]+?(?:NOW|AGO))/i, '<button type="button" class="z-foot-act-link" data-z-foot-act="update-all" title="클릭하여 런처 및 앱 업데이트 확인">$1</button>')
+        .replace(/(USING\s+ZALNETDESK\s+AND\s+GITHUB)/i, '<button type="button" class="z-foot-act-link" data-z-foot-act="open-launcher-gh" title="클릭하여 런처 GitHub 파일 열기">$1</button>');
+
+      if (htmlStr !== escaped) {
+        el.innerHTML = htmlStr;
+      }
+    }
+  }
+
+  function installHooks() {
+    window.getLauncherGitHubRepoUrl = function () { return LAUNCHER_GH_WEB; };
+    window.getLauncherGitHubRawUrl  = function () { return LAUNCHER_GH_RAW; };
+    window.openExternalUrl = safeOpenExternalUrl;
+    window.openAppGitHub = function (appId) {
+      return safeOpenExternalUrl(resolveAppGitHubUrl(appId));
+    };
+  }
+
+  document.addEventListener("click", function (e) {
+    var actBtn = e.target && e.target.closest && e.target.closest(".z-foot-act-link");
+    if (actBtn) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var act = actBtn.getAttribute("data-z-foot-act");
+      if (act === "update-all") runLauncherAndAppsUpdate();
+      else if (act === "open-launcher-gh") safeOpenExternalUrl(LAUNCHER_GH_WEB);
+      return;
+    }
+    var metaEl = e.target && e.target.closest && e.target.closest("#z-v56-footer-meta");
+    if (metaEl && !metaEl.querySelector(".z-foot-act-link")) {
+      enhanceFooterLinks();
+    }
+  }, true);
+
+  function boot() {
+    installHooks();
+    enhanceFooterLinks();
+    setTimeout(function () { installHooks(); enhanceFooterLinks(); }, 500);
+    setTimeout(function () { installHooks(); enhanceFooterLinks(); }, 1800);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot, { once: true });
+  } else {
+    boot();
+  }
+  window.addEventListener("load", boot);
+})();
+</script>
+<!-- ZALNET_GITHUB_FOOTER_FIX_END -->
+
+<!-- ZALNET_SHARED_EXCEL_FIX_START -->
+<style id="zalnet-shared-excel-fix-css">
+/* 1. 앱 상단 공용 엑셀 적용 배너를 iframe(#workspaces-container z:22) 위로 부상 */
+html body #shared-excel-banner#shared-excel-banner:not(.hidden) {
+  position: fixed !important;
+  top: calc(var(--z-hdr-h, 54px) + 10px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: min(940px, calc(100vw - 28px)) !important;
+  z-index: 90 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 9px 14px !important;
+  border-radius: 16px !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  box-sizing: border-box !important;
+}
+html:not(.theme-dark) body #shared-excel-banner#shared-excel-banner:not(.hidden) {
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.86) 0%, rgba(239, 246, 255, 0.78) 100%) !important;
+  border: 1px solid rgba(59, 130, 246, 0.36) !important;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  color: #0f172a !important;
+}
+html.theme-dark body #shared-excel-banner#shared-excel-banner:not(.hidden) {
+  background: linear-gradient(158deg, rgba(20, 30, 52, 0.90) 0%, rgba(14, 22, 38, 0.86) 100%) !important;
+  border: 1px solid rgba(96, 165, 250, 0.36) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.50), inset 0 0.75px 0 rgba(255, 255, 255, 0.16) !important;
+  color: #f8fafc !important;
+}
+html body #shared-excel-banner button {
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+}
+html body #shared-excel-banner #btn-shared-excel-apply {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%) !important;
+  border: 1px solid rgba(147, 197, 253, 0.55) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28) !important;
+}
+
+/* 2. 수동 슬롯 지정 플로팅 바(파일명 모호할 때) & 대상 선택 모달 최상단 보장 */
+html body #shared-excel-classify-bar#shared-excel-classify-bar:not(.hidden) {
+  position: fixed !important;
+  bottom: 52px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 960 !important;
+  display: flex !important;
+  border-radius: 18px !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+}
+html:not(.theme-dark) body #shared-excel-classify-bar#shared-excel-classify-bar:not(.hidden) {
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.92), rgba(248, 250, 252, 0.84)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+  color: #0f172a !important;
+}
+html.theme-dark body #shared-excel-classify-bar#shared-excel-classify-bar:not(.hidden) {
+  background: linear-gradient(158deg, rgba(18, 27, 46, 0.92), rgba(11, 17, 30, 0.90)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58), inset 0 0.75px 0 rgba(255, 255, 255, 0.16) !important;
+  color: #f8fafc !important;
+}
+html body #excel-target-modal:not(.hidden) {
+  z-index: 970 !important;
+  display: flex !important;
+}
+</style>
+<script id="zalnet-shared-excel-fix-js">
+(function () {
+  if (window.__ZALNET_SHARED_EXCEL_FIX_V1__) return;
+  window.__ZALNET_SHARED_EXCEL_FIX_V1__ = true;
+
+  /* 1. file:// 비보안 컨텍스트에서도 해시 실패하지 않도록 폴백 제공 */
+  function fallbackHashBytes(bytes) {
+    var h1 = 0xdeadbeef ^ bytes.length;
+    var h2 = 0x41c6ce57 ^ bytes.length;
+    for (var i = 0; i < bytes.length; i++) {
+      var ch = bytes[i];
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return ("00000000" + (h2 >>> 0).toString(16)).slice(-8) +
+           ("00000000" + (h1 >>> 0).toString(16)).slice(-8) +
+           "_" + bytes.length.toString(16);
+  }
+
+  function installExcelFixes() {
+    if (!(window.crypto && window.crypto.subtle)) {
+      if (typeof window.computeBytesHash === "function" && !window.computeBytesHash.__zFb) {
+        window.computeBytesHash = async function (bytes) { return fallbackHashBytes(bytes || new Uint8Array(0)); };
+        window.computeBytesHash.__zFb = true;
+      }
+      if (typeof window.computeBase64Hash === "function" && !window.computeBase64Hash.__zFb) {
+        window.computeBase64Hash = async function (b64) {
+          var s = String(b64 || "");
+          var arr = new Uint8Array(s.length);
+          for (var i = 0; i < s.length; i++) arr[i] = s.charCodeAt(i) & 255;
+          return fallbackHashBytes(arr);
+        };
+        window.computeBase64Hash.__zFb = true;
+      }
+    }
+
+    /* 2. 이력 파일 저장 실패가 원본 등록 전체를 중단시키지 않도록 보호 */
+    if (typeof window.saveSharedExcelHistoryPayload === "function" && !window.saveSharedExcelHistoryPayload.__zSafe) {
+      var origSaveHist = window.saveSharedExcelHistoryPayload;
+      window.saveSharedExcelHistoryPayload = async function () {
+        try { return await origSaveHist.apply(this, arguments); }
+        catch (err) { console.warn("[SharedExcel] history payload skip:", err); }
+      };
+      window.saveSharedExcelHistoryPayload.__zSafe = true;
+    }
+
+    /* 3. 런처 직접 업로드/드롭 시 appId 누락으로 무음 증발하던 버그 수정 */
+    if (typeof window.handleCapturedExcelFile === "function" && !window.handleCapturedExcelFile.__zFix) {
+      var origHandle = window.handleCapturedExcelFile;
+      window.handleCapturedExcelFile = async function (msg) {
+        if (msg && (!msg.appId || msg.appId === "launcher" || msg.sourceAppId === "launcher")) {
+          var allSlots = (typeof SHARED_EXCEL_SLOTS !== "undefined") ? Object.values(SHARED_EXCEL_SLOTS) : [];
+          if (allSlots.length > 0 && typeof window.showExcelClassificationPrompt === "function") {
+            var b64 = msg.base64 || msg.dataBase64 || "";
+            var sha = msg.sha256 || "";
+            if (!sha && b64 && typeof window.computeBase64Hash === "function") {
+              try { sha = await window.computeBase64Hash(b64); } catch (_) { sha = String(Date.now()); }
+            }
+            window.showExcelClassificationPrompt({
+              appId: "",
+              sourceLabel: msg.sourceAppName || "런처 직접 등록",
+              fileName: msg.fileName || msg.name || "excel_upload.xlsx",
+              mimeType: msg.mimeType || "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+              size: msg.size || 0,
+              extraFileCount: msg.extraFileCount || 0,
+              base64: b64,
+              sha256: sha,
+              inputKey: "",
+              inputLabel: "보관할 슬롯을 선택하세요",
+              allowedSlots: allSlots
+            });
+            return;
+          }
+        }
+        return origHandle.apply(this, arguments);
+      };
+      window.handleCapturedExcelFile.__zFix = true;
+    }
+
+    /* 4. 등록 완료 시 설정 UI & 앱 상단 배너 즉시 갱신 */
+    if (typeof window.registerSharedExcelToSlot === "function" && !window.registerSharedExcelToSlot.__zFix) {
+      var origReg = window.registerSharedExcelToSlot;
+      window.registerSharedExcelToSlot = async function () {
+        var res = await origReg.apply(this, arguments);
+        if (typeof window.__ZALNET_WAKE_ENGINE__ === "function") window.__ZALNET_WAKE_ENGINE__();
+        try { if (typeof window.renderSharedExcelSettingsUI === "function") window.renderSharedExcelSettingsUI(); } catch (_) {}
+        try { if (typeof window.refreshSharedExcelBanner === "function") window.refreshSharedExcelBanner(); } catch (_) {}
+        return res;
+      };
+      window.registerSharedExcelToSlot.__zFix = true;
+    }
+
+    /* 5. 앱 전환/설정 열기 시 배너·보관소 상태 자동 동기화 */
+    ["openOrSwitchApp", "showDashboard"].forEach(function (fn) {
+      var orig = window[fn];
+      if (typeof orig === "function" && !orig.__zExcelBannerSync) {
+        window[fn] = function () {
+          var res = orig.apply(this, arguments);
+          var sync = function () {
+            if (typeof window.refreshSharedExcelBanner === "function") window.refreshSharedExcelBanner();
+          };
+          if (res && typeof res.then === "function") res.then(sync, sync);
+          setTimeout(sync, 120);
+          setTimeout(sync, 500);
+          return res;
+        };
+        window[fn].__zExcelBannerSync = true;
+      }
+    });
+
+    ["__zalnetOpenSettingsAsModal", "openSettings", "showSettings"].forEach(function (fn) {
+      var orig = window[fn];
+      if (typeof orig === "function" && !orig.__zExcelSetSync) {
+        window[fn] = function () {
+          var res = orig.apply(this, arguments);
+          setTimeout(function () {
+            if (typeof window.renderSharedExcelSettingsUI === "function") window.renderSharedExcelSettingsUI();
+          }, 50);
+          return res;
+        };
+        window[fn].__zExcelSetSync = true;
+      }
+    });
+
+    /* 6. toWebGitHubUrl도 앱별 정확한 /blob/main/*desk.html 경로로 통일 */
+    var EXACT_REPO_FILE_MAP = {
+      launcher: "https://github.com/gemiyeol-web/Launcher/blob/main/zalnet_work_app_suite.html",
+      beurer:   "https://github.com/gemiyeol-web/beurer/blob/main/beurerdesk.html",
+      coupang:  "https://github.com/gemiyeol-web/coupang/blob/main/coupangdesk.html",
+      report:   "https://github.com/gemiyeol-web/report/blob/main/salesdesk.html",
+      folder:   "https://github.com/gemiyeol-web/folder/blob/main/docdesk.html",
+      qna:      "https://github.com/gemiyeol-web/qna/blob/main/caredesk.html",
+      balju:    "https://github.com/gemiyeol-web/balju/blob/main/orderdesk.html",
+      margin:   "https://github.com/gemiyeol-web/margin/blob/main/margindesk.html",
+      ad:       "https://github.com/gemiyeol-web/ad/blob/main/addesk.html"
+    };
+    if (typeof window.toWebGitHubUrl === "function" && !window.toWebGitHubUrl.__zMapFix) {
+      var origToWeb = window.toWebGitHubUrl;
+      window.toWebGitHubUrl = function (url) {
+        var m = String(url || "").match(/(?:github\.com|raw\.githubusercontent\.com)\/gemiyeol-web\/([^\/?#]+)/i);
+        if (m && EXACT_REPO_FILE_MAP[m[1].toLowerCase()]) {
+          return EXACT_REPO_FILE_MAP[m[1].toLowerCase()];
+        }
+        return origToWeb.apply(this, arguments);
+      };
+      window.toWebGitHubUrl.__zMapFix = true;
+    }
+  }
+
+  /* 설정 내 직접 등록 input의 onchange 누락 시 안전 폴백 */
+  document.addEventListener("change", function (e) {
+    var inp = e.target;
+    if (!inp || !inp.matches || !inp.matches('input[type="file"][data-manual-vault-upload]')) return;
+    if (typeof inp.onchange === "function") return;
+    var slotId = inp.getAttribute("data-manual-vault-upload");
+    if (slotId && typeof window.handleManualVaultUpload === "function") {
+      window.handleManualVaultUpload(slotId, e);
+    }
+  }, true);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", installExcelFixes, { once: true });
+  } else {
+    installExcelFixes();
+  }
+  window.addEventListener("load", function () {
+    installExcelFixes();
+    setTimeout(installExcelFixes, 600);
+  });
+})();
+</script>
+<!-- ZALNET_SHARED_EXCEL_FIX_END -->
+
+<!-- ZALNET_URL_MIGRATE_START -->
+<script id="zalnet-url-migrate-js">
+(function () {
+  var NEW_RAW = {
+    beurer:  "https://raw.githubusercontent.com/gemiyeol-web/beurer/main/beurerdesk.html",
+    coupang: "https://raw.githubusercontent.com/gemiyeol-web/coupang/main/coupangdesk.html",
+    ad:      "https://raw.githubusercontent.com/gemiyeol-web/ad/main/addesk.html",
+    margin:  "https://raw.githubusercontent.com/gemiyeol-web/margin/main/margindesk.html",
+    qna:     "https://raw.githubusercontent.com/gemiyeol-web/qna/main/caredesk.html",
+    balju:   "https://raw.githubusercontent.com/gemiyeol-web/balju/main/orderdesk.html",
+    report:  "https://raw.githubusercontent.com/gemiyeol-web/report/main/salesdesk.html",
+    folder:  "https://raw.githubusercontent.com/gemiyeol-web/folder/main/docdesk.html"
+  };
+  try {
+    var raw = localStorage.getItem("zalnet_launcher_apps_v1");
+    if (raw) {
+      var list = JSON.parse(raw);
+      if (Array.isArray(list)) {
+        var changed = false;
+        list.forEach(function (app) {
+          if (app && NEW_RAW[app.id] && app.rawUrl !== NEW_RAW[app.id]) {
+            app.rawUrl = NEW_RAW[app.id];
+            changed = true;
+          }
+        });
+        if (changed) localStorage.setItem("zalnet_launcher_apps_v1", JSON.stringify(list));
+      }
+    }
+  } catch (_) {}
+})();
+</script>
+<!-- ZALNET_URL_MIGRATE_END -->
 </head>
 <body class="bg-canvas text-ink font-sans h-screen flex flex-col overflow-hidden select-none">
 
@@ -1977,7 +2250,7 @@ html.theme-dark body #dashboard-view #btn-update-all:not(.hidden) {
         versionManual: false,
         lastUpdated: '',
         iconType: 'beurer',
-        rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/beurer/main/%EB%B3%B4%EC%9D%B4%EB%9F%AC%EA%B4%80%EB%A6%AC.html'
+        rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/beurer/main/beurerdesk.html'
       },
       {
         id: 'coupang',
@@ -1990,7 +2263,7 @@ html.theme-dark body #dashboard-view #btn-update-all:not(.hidden) {
         versionManual: false,
         lastUpdated: '',
         iconType: 'coupang',
-        rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/coupang/main/%EC%BF%A0%ED%8C%A1%EA%B4%80%EB%A6%AC.html'
+        rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/coupang/main/coupangdesk.html'
       },
       {
         id: 'ad',
@@ -2003,7 +2276,7 @@ html.theme-dark body #dashboard-view #btn-update-all:not(.hidden) {
         versionManual: false,
         lastUpdated: '',
         iconType: 'ad',
-        rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/ad/main/%EA%B4%91%EA%B3%A0%EA%B4%80%EB%A6%ACv2_6.html'
+        rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/ad/main/addesk.html'
       },
       {
         id: 'margin',
@@ -2016,7 +2289,7 @@ html.theme-dark body #dashboard-view #btn-update-all:not(.hidden) {
         versionManual: false,
         lastUpdated: '',
         iconType: 'margin',
-        rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/margin/main/%EB%A7%88%EC%A7%84%EA%B4%80%EB%A6%AC.html'
+        rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/margin/main/margindesk.html'
       },
       {
         id: 'qna',
@@ -2029,7 +2302,7 @@ html.theme-dark body #dashboard-view #btn-update-all:not(.hidden) {
         versionManual: false,
         lastUpdated: '',
         iconType: 'qna',
-        rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/qna/main/%EB%AC%B8%EC%9D%98%EA%B4%80%EB%A6%ACv2_6.html'
+        rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/qna/main/caredesk.html'
       },
       {
         id: 'balju',
@@ -2042,7 +2315,7 @@ html.theme-dark body #dashboard-view #btn-update-all:not(.hidden) {
         versionManual: false,
         lastUpdated: '',
         iconType: 'balju',
-        rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/balju/main/%EB%B0%9C%EC%A3%BC%EA%B4%80%EB%A6%ACv4_3.html'
+        rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/balju/main/orderdesk.html'
       },
       {
         id: 'report',
@@ -2055,7 +2328,7 @@ html.theme-dark body #dashboard-view #btn-update-all:not(.hidden) {
         versionManual: false,
         lastUpdated: '',
         iconType: 'report',
-        rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/report/main/code_artifact_3.html'
+        rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/report/main/salesdesk.html'
       },
       {
         id: 'folder',
@@ -2069,7 +2342,7 @@ html.theme-dark body #dashboard-view #btn-update-all:not(.hidden) {
         lastUpdated: '',
         iconType: 'folder',
         excludeFromBackup: true,
-        rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/folder/main/zalnet_1.html'
+        rawUrl: 'https://raw.githubusercontent.com/gemiyeol-web/folder/main/docdesk.html'
       }
     ];
 
