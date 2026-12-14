@@ -3777,7 +3777,7 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
     /* =========================================================================
        1. 런처 버전 및 앱별 시그니처 컬러 팔레트
        ========================================================================= */
-    const LAUNCHER_VERSION = 'v4.5.7';
+    const LAUNCHER_VERSION = 'v4.5.8';
 
     const APP_COLOR_PALETTE = {
       coral: {
@@ -4593,6 +4593,36 @@ function checkAppDocument(html){
         await renderDashboard();
         showToast(app.name+' 설치 완료');
       } finally { updatingAppLocks.delete(id); }
+    }
+
+    const firstDownloads = new Map();
+    async function installMissingApps() {
+      if (!isTauriEnv() || !navigator.onLine) return;
+      const queue = appsList.filter(a=>Object.hasOwn(deskGitHubSources,a.id) &&
+        toRawGitHubUrl(a.rawUrl)===toRawGitHubUrl(deskGitHubSources[a.id]));
+      let installed=0,failed=0;
+      async function worker(){
+        while(queue.length){
+          const app=queue.shift(), id=app.id, url=toRawGitHubUrl(app.rawUrl);
+          if(firstDownloads.has(id)) continue;
+          const job=(async()=>{
+            if(await readAppHtmlCache(id) || updatingAppLocks.has(id))return;
+            const api=window.deskGitHubRevisions;
+            const html=await api.download(url,await api.revision(url));
+            if(updatingAppLocks.has(id)||!appsList.includes(app)||toRawGitHubUrl(app.rawUrl)!==url||await readAppHtmlCache(id))return;
+            await writeAppHtmlCache(id,html,false);
+            if(!app.versionManual)app.version=detectVersionFromHtml(html,url)||'LATEST';
+            app.lastUpdated=getTodayDateString();
+            delete app.pendingSourceRefresh;
+            installed++;
+          })().catch(()=>{failed++}).finally(()=>firstDownloads.delete(id));
+          firstDownloads.set(id,job);
+          await job;
+        }
+      }
+      await Promise.all([worker(),worker()]);
+      if(installed){await saveLauncherConfig();if(activeViewId==='dashboard')await renderDashboard();}
+      if(failed)showToast(`기본 앱 ${failed}개를 받지 못했습니다. 해당 앱을 열면 다시 시도합니다.`);
     }
 
     async function loadPackagedApp(app, rawUrl, diskHtml) {
@@ -8878,6 +8908,7 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
             showToast(`[${app.name}] 프로그램을 준비하는 중...`);
           }
           const rawUrl = toRawGitHubUrl(app.rawUrl);
+          if(firstDownloads.has(appId)) await firstDownloads.get(appId);
           const cachedHtml = await loadPackagedApp(app, rawUrl, await readAppHtmlCache(appId));
           let htmlCode = '';
           let usedOfflineFallback = false;
@@ -9090,7 +9121,27 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
       showToast(`실행 중이던 ${count}개 프로그램을 안전하게 닫았습니다.`);
     }
 
+    function moveTabLens(tab) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const old = document.querySelector('#quick-tabs [data-z-v85-active="1"]') || tab;
+      const a = old.getBoundingClientRect(), b = tab.getBoundingClientRect();
+      document.getElementById('desk-tab-drop')?.remove();
+      const lens = document.createElement('div');
+      lens.id = 'desk-tab-drop';
+      lens.style.cssText = `position:fixed;pointer-events:none;z-index:94;top:${b.top}px;left:${b.left}px;width:${b.width}px;height:${b.height}px;border-radius:999px;background:linear-gradient(145deg,#ffffff9c,#ffffff18 48%,#ffffff60);border:1px solid #ffffffd9;box-shadow:inset 0 2px 4px #fff9,inset 0 -3px 6px #ffffff75,0 3px 10px #17448e30;backdrop-filter:saturate(170%);`;
+      document.body.append(lens);
+      const dx=a.left+a.width/2-b.left-b.width/2;
+      const anim=lens.animate([
+        {transform:`translateX(${dx}px) scale(${a.width/b.width},1)`,opacity:.8},
+        {transform:`translateX(${dx*.42}px) scale(1.18,.84)`,opacity:1,offset:.38},
+        {transform:'scale(.95,1.08)',opacity:.9,offset:.72},
+        {transform:'scale(1)',opacity:0}
+      ],{duration:490,easing:'cubic-bezier(.25,.65,.35,1)'});
+      anim.onfinish=()=>lens.remove();
+    }
+
     function renderQuickTabs() {
+      document.documentElement.toggleAttribute('data-multiple-tabs',openTabOrder.length>1);
       const nav = document.getElementById('quick-tabs');
       if (!nav) return;
       nav.innerHTML = '';
@@ -9133,7 +9184,7 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
         btn.innerHTML = isSleeping
           ? `<span class="text-[10px] shrink-0">💤</span><span class="truncate">${escapeHtml(app.name)}</span>`
           : `<span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${pal.swatch}; box-shadow: 0 0 0 1px rgba(255,255,255,0.25);"></span><span class="truncate">${escapeHtml(app.name)}</span>`;
-        btn.onclick = () => openOrSwitchApp(app.id, false);
+        btn.onclick = () => { moveTabLens(wrap); openOrSwitchApp(app.id, false); };
         wrap.appendChild(btn);
 
         const closeX = document.createElement('button');
@@ -11746,6 +11797,8 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
 
         await syncTraySettingToRust(launcherSettings.keepInTray !== false);
         await refreshAutostartStateFromNative();
+        installMissingApps().catch(console.warn);
+        window.addEventListener("online",()=>installMissingApps().catch(console.warn));
         renderQuickTabs();
         await renderDashboard();
 
@@ -16570,9 +16623,17 @@ function closeCommandPalette() {}
     box-shadow: var(--launcher-glass-rim) !important;
   }
   #zalnet-utility-footer::before { content: none !important; }
+  html:not([data-multiple-tabs]) body #z-v87-close-capsule #btn-close-all-apps,
+  html:not([data-multiple-tabs]) body #z-v87-close-capsule [data-z-v87-role="close-all"] {display:none!important}
+  body:has(iframe.app-frame.active) :is(#top-header,#zalnet-utility-footer)::after {
+    content:""!important;position:absolute!important;inset:0!important;
+    width:100%!important;height:100%!important;pointer-events:none!important;
+    z-index:-1!important;background:var(--ribbon) center / 100vw 100dvh fixed!important;
+    opacity:.32!important;display:block!important;transform:none!important;
+  }
   body:has(#workspaces-container > iframe.app-frame.active) :is(#top-header,#zalnet-utility-footer) {
-    background:linear-gradient(170deg,#ffffff61,#f2f7ff33 56%,#ffffff52)!important;
-    backdrop-filter:blur(6px) saturate(135%)!important;
+    background:linear-gradient(170deg,#ffffff36,#f2f7ff12 56%,#ffffff28)!important;
+    backdrop-filter:blur(3.5px) saturate(155%)!important;
     box-shadow:inset 0 1px #ffffffb3,inset 0 -1px #ffffff78,0 2px 10px #172b501a!important;
   }
   html.theme-dark body:has(#workspaces-container > iframe.app-frame.active) :is(#top-header,#zalnet-utility-footer) {
