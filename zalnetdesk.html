@@ -16068,10 +16068,10 @@ function closeCommandPalette() {}
     try { localStorage.setItem(k, JSON.stringify(arr)); } catch (_) {}
   };
 
-  let inkEnabled = true;
+  let inkEnabled = false;
   try {
     const v = localStorage.getItem(INK_ON_KEY) ?? sessionStorage.getItem(INK_ON_KEY);
-    if (v === "0" || v === "false") inkEnabled = false;
+    inkEnabled = v === "1" || v === "true";
   } catch (_) {}
 
   const APP_SIG_COLORS = [
