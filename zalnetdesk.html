@@ -3149,6 +3149,7 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
           <button type="button" id="tab-running" onclick="setFilter('running')" class="h-8 px-3.5 font-mono text-[11px] font-semibold border border-line bg-surface text-inksec hover:text-ink tracking-[0.04em] rounded">
             RUNNING (<span id="running-count">0</span>)
           </button>
+          <button type="button" id="desk-stock-open" title="쿠팡 품목 · 판매량 · 잘넷 / 벤타 재고" onclick="window.__TAURI__.core.invoke('open_stock_pip').catch(()=>showToast('재고 PiP는 Windows 런처 0.1.27 이상에서 사용할 수 있습니다.','error'))">재고 PiP</button>
           <button type="button" id="btn-sync-all" onclick="syncAllMetadataFromGitHub(true)" title="GitHub에서 모든 앱의 최신 버전 및 업데이트 일자 확인" class="w-8 h-8 border border-line bg-surface hover:bg-subtle flex items-center justify-center text-sm transition-transform duration-300 rounded">
             ↻
           </button>
@@ -6091,6 +6092,7 @@ function checkAppDocument(html){
         if (isTauriEnv()) {
           const filePath = await getFilePath(`${appId}_storage.json`);
           await nativeWriteText(filePath, serialized);
+          window.notifyDeskStockSaved?.(appId);
           return;
         }
         await writeWebPersistValue(`storage_${appId}`, data);
@@ -16846,6 +16848,23 @@ function closeCommandPalette() {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
   else mount();
+})();
+</script>
+<style>
+html:root body #dashboard-view #stock-desk{display:none!important}
+html:root body #dashboard-view #desk-stock-open{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto!important;width:auto!important;height:38px!important;padding:0 16px!important;border-radius:22px!important;background:linear-gradient(140deg,#347fff,#214cc4)!important;color:white!important;font:700 13px Pretendard,sans-serif!important;box-shadow:inset 0 1px 2px #ffffff85,0 3px 10px #22479932!important;cursor:pointer;white-space:nowrap}
+</style>
+<script>
+(()=>{
+ let timer,channel;
+ window.notifyDeskStockSaved=id=>{
+   if(id!=='coupang'&&id!=='balju')return;
+   clearTimeout(timer);
+   timer=setTimeout(()=>{
+     channel??=new BroadcastChannel('zd-stock27');
+     channel.postMessage(window.stockPipEvents?'changed':'read');
+   },180);
+ };
 })();
 </script>
 </body>
