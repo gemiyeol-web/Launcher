@@ -3773,7 +3773,7 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
     /* =========================================================================
        1. 런처 버전 및 앱별 시그니처 컬러 팔레트
        ========================================================================= */
-    const LAUNCHER_VERSION = 'v4.5.2';
+    const LAUNCHER_VERSION = 'v4.5.3';
 
     const APP_COLOR_PALETTE = {
       coral: {
@@ -16595,7 +16595,7 @@ function closeCommandPalette() {}
   html.theme-dark #dashboard-scrollbar > span { background: linear-gradient(95deg,#bacff4a6,#557eafb8,#cfe7ffb2); }
 }
 </style>
-<style media="screen" id="ribbon-desktop">@layer prism{html:root{--ribbon:var(--zalnet-desktop-wallpaper, linear-gradient(155deg,#eaf3fc,#c9dff5))}html:root.theme-dark{--ribbon:var(--zalnet-desktop-wallpaper, linear-gradient(155deg,#192d48,#111d30))}}@layer prism {
+<style media="screen" id="ribbon-desktop">@layer prism{html:root{--ribbon:var(--zalnet-desktop-wallpaper, linear-gradient(155deg,#eaf3fc,#c9dff5))}html:root:is([data-zalnet-wallpaper="blue"],:not([data-zalnet-wallpaper])){--ribbon:radial-gradient(ellipse at 15% 0%, #b3d8ff 0%, transparent 55%), linear-gradient(142deg, #8cc5ff 0%, #378bff 54%, #164be4 100%)}html:root.theme-dark{--ribbon:var(--zalnet-desktop-wallpaper, linear-gradient(155deg,#192d48,#111d30))}html:root.theme-dark:is([data-zalnet-wallpaper="blue"],:not([data-zalnet-wallpaper])){--ribbon:radial-gradient(ellipse at 18% 0%, #1857c7 0%, transparent 58%), linear-gradient(144deg, #123575 0%, #102345 59%, #08152f 100%)}}@layer prism {
   html:root {
     --d-bg:linear-gradient(146deg,#ffffffea,#ffffffac 60%,#ffffffd0);
     --d-tool:linear-gradient(155deg,#ffffffe0,#ffffffa0 58%,#ffffffc2);
