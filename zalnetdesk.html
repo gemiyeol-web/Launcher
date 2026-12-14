@@ -3248,6 +3248,7 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
                             <!-- ZALNET_SETTINGS_CARD1_CLEAN_START -->
               <div id="zalnet-card1-clean-actions" class="flex flex-col gap-2.5 pt-0.5">
                 <div class="flex flex-wrap gap-2">
+                  <button type="button" id="install-app-html" class="btn-settings" onclick="chooseDeskHtml()">앱 HTML 설치</button>
                   <button type="button" onclick="openBackupModal()" class="btn-settings-solid">
                     <span>💾</span>
                     <span>백업 · 복원 관리</span>
@@ -3776,7 +3777,7 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
     /* =========================================================================
        1. 런처 버전 및 앱별 시그니처 컬러 팔레트
        ========================================================================= */
-    const LAUNCHER_VERSION = 'v4.5.6';
+    const LAUNCHER_VERSION = 'v4.5.7';
 
     const APP_COLOR_PALETTE = {
       coral: {
@@ -4514,7 +4515,7 @@ function checkAppDocument(html){
       } catch (_) {}
       if (!cache) return true;
       if (sha && (appUpdateAvailable[appId]?.sha === sha ||
-          (window.deskPackagedApps?.[appId]?.baseline === sha && app.packagedSource === window.deskPackagedApps[appId].build) ||
+          
           await revisions.hash(cache) === sha)) return true;
       const html = await revisions.download(rawUrl, sha);
       if (rawUrl !== toRawGitHubUrl(app.rawUrl)) return false;
@@ -4552,6 +4553,46 @@ function checkAppDocument(html){
         updateChecks.set(appId, check);
       }
       return updateChecks.get(appId);
+    }
+
+    function chooseDeskHtml() {
+      const picker = document.createElement('input');
+      picker.type = 'file';
+      picker.accept = '.html,.htm';
+      picker.onchange = () => {
+        if (picker.files[0]) installDeskHtml(picker.files[0]).catch(err => showToast(err.message));
+      };
+      picker.click();
+    }
+
+    async function installDeskHtml(file) {
+      const name = file.name.replace(/ \(\d+\)(?=\.html?$)/i,'').toLowerCase();
+      const matches = appsList.filter(app => {
+        try { return new URL(toRawGitHubUrl(app.rawUrl)).pathname.split('/').pop().toLowerCase() === name; }
+        catch (_) { return false; }
+      });
+      if (matches.length !== 1) throw Error('등록된 앱의 GitHub 원본 파일명으로 선택하세요. 예: beurerdesk.html');
+      const app = matches[0], id = app.id;
+      if (file.size > 32*1024*1024) throw Error('32MB 이하의 HTML 파일을 선택하세요.');
+      const html = checkAppDocument(await file.text());
+      if (!/<html\b/i.test(html) || !/<script\b/i.test(html) || /<meta[^>]+(?:github-request-id|octolytics-host)/i.test(html))
+        throw Error('GitHub 파일 화면에서 Download raw file로 받은 앱 HTML을 선택하세요.');
+      if (!await showConfirm('앱 HTML 설치', app.name+'에 '+file.name+'을 설치합니다. 앱 데이터에 접근할 수 있으므로 신뢰하는 원본만 설치하세요. 기존 업무 데이터는 유지됩니다.')) return;
+      if (document.getElementById('frame-'+id) || updatingAppLocks.has(id))
+        throw Error('해당 앱을 종료하고 업데이트가 끝난 후 다시 시도하세요.');
+      updatingAppLocks.add(id);
+      try {
+        await writeAppHtmlCache(id, html, true);
+        if (await readAppHtmlCache(id) !== html) throw Error('설치 파일을 저장하지 못했습니다.');
+        if (window.deskPackagedApps?.[id]) app.packagedSource = window.deskPackagedApps[id].build;
+        if (!app.versionManual) app.version = detectVersionFromHtml(html,app.rawUrl) || 'LOCAL';
+        app.lastUpdated = getTodayDateString();
+        delete app.pendingSourceRefresh;
+        delete appUpdateAvailable[id];
+        await saveLauncherConfig();
+        await renderDashboard();
+        showToast(app.name+' 설치 완료');
+      } finally { updatingAppLocks.delete(id); }
     }
 
     async function loadPackagedApp(app, rawUrl, diskHtml) {
