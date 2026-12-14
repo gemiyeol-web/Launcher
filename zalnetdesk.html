@@ -86,7 +86,7 @@ const deskGitHubSources = Object.freeze({
 @layer launcherDensity {
   @media (min-width: 1000px) {
     #dashboard-view {
-      zoom: .9;
+      zoom: 1;
       inset-inline: 5% !important;
     }
   }
@@ -3773,7 +3773,7 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
     /* =========================================================================
        1. 런처 버전 및 앱별 시그니처 컬러 팔레트
        ========================================================================= */
-    const LAUNCHER_VERSION = 'v4.5.3';
+    const LAUNCHER_VERSION = 'v4.5.4';
 
     const APP_COLOR_PALETTE = {
       coral: {
@@ -15223,7 +15223,7 @@ function closeCommandPalette() {}
 </script>
 <script id="zalnetdesk-v75-unified-js">
 (function(){
-  const ZK="zalnet_v60_app_zoom_v1", SZK="zalnet_v72_split_zoom_map_v1", SBK="zalnet_v75_safe_bar_dismissed", DZ=0.90, STEP=0.05;
+  const ZK="zalnet_v60_app_zoom_v1", SZK="zalnet_v72_split_zoom_map_v1", SBK="zalnet_v75_safe_bar_dismissed", DZ=1.00, STEP=0.05;
   let hudT=0, hudH=false, lastW=0, busy=false, deb=0;
 
   const ld=k=>{
@@ -15314,7 +15314,7 @@ function closeCommandPalette() {}
     let pz=document.getElementById("z-v73-foot-zoom");
     if(!pz){
       pz=document.createElement("div");pz.id="z-v73-foot-zoom";
-      pz.innerHTML='<button type="button" data-za="m" title="축소 (Ctrl+-)">−</button><button type="button" data-za="r" id="z-v73-fz-pct" title="기본 배율(90%)">90%</button><button type="button" data-za="p" title="확대 (Ctrl++)">+</button>';
+      pz.innerHTML='<button type="button" data-za="m" title="축소 (Ctrl+-)">−</button><button type="button" data-za="r" id="z-v73-fz-pct" title="기본 배율(90%)">100%</button><button type="button" data-za="p" title="확대 (Ctrl++)">+</button>';
       pz.addEventListener("click",e=>{
         const b=e.target&&e.target.closest?e.target.closest("[data-za]"):null;if(!b)return;
         const id=actId();if(!id)return;
@@ -15333,8 +15333,8 @@ function closeCommandPalette() {}
   }
 
   const hideHud=()=>{clearTimeout(hudT);hudT=setTimeout(()=>{if(!hudH){const h=document.getElementById("z-v60-zoom-hud");if(h)h.classList.remove("open");}},1900);};
-  const hud=()=>{let h=document.getElementById("z-v60-zoom-hud");if(h)return h;h=document.createElement("div");h.id="z-v60-zoom-hud";h.innerHTML='<span id="z-v60-zh-name" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span><button type="button" class="z-v60-zh-btn" data-a="m">−</button><span id="z-v60-zh-pct" class="z-v60-zh-pct">90%</span><button type="button" class="z-v60-zh-btn" data-a="p">+</button><button type="button" class="z-v60-zh-btn" data-a="r" id="z-v60-zh-reset">90%</button>';document.body.appendChild(h);h.addEventListener("mouseenter",()=>{hudH=true;clearTimeout(hudT);});h.addEventListener("mouseleave",()=>{hudH=false;hideHud();});h.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest("[data-a]"):null;if(!b||!h.dataset.id)return;const a=b.getAttribute("data-a"),id=h.dataset.id;if(h.dataset.m==="split"){if(a==="m")stSp(id,-STEP);else if(a==="p")stSp(id,STEP);else rstSp(id);}else{if(a==="m")stZ(id,-STEP);else if(a==="p")stZ(id,STEP);else setZ(id,DZ);}});return h;};
-  const shHud=(id,z,m,pl)=>{const h=hud();h.dataset.id=id;h.dataset.m=m||"single";h.querySelector("#z-v60-zh-name").textContent=(pl?"["+pl+"] ":"")+appNm(id);h.querySelector("#z-v60-zh-pct").textContent=Math.round(z*100)+"%";h.querySelector("#z-v60-zh-reset").textContent=m==="split"?"자동":"90%";h.classList.add("open");hideHud();syncFootZoomPill();};
+  const hud=()=>{let h=document.getElementById("z-v60-zoom-hud");if(h)return h;h=document.createElement("div");h.id="z-v60-zoom-hud";h.innerHTML='<span id="z-v60-zh-name" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span><button type="button" class="z-v60-zh-btn" data-a="m">−</button><span id="z-v60-zh-pct" class="z-v60-zh-pct">90%</span><button type="button" class="z-v60-zh-btn" data-a="p">+</button><button type="button" class="z-v60-zh-btn" data-a="r" id="z-v60-zh-reset">100%</button>';document.body.appendChild(h);h.addEventListener("mouseenter",()=>{hudH=true;clearTimeout(hudT);});h.addEventListener("mouseleave",()=>{hudH=false;hideHud();});h.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest("[data-a]"):null;if(!b||!h.dataset.id)return;const a=b.getAttribute("data-a"),id=h.dataset.id;if(h.dataset.m==="split"){if(a==="m")stSp(id,-STEP);else if(a==="p")stSp(id,STEP);else rstSp(id);}else{if(a==="m")stZ(id,-STEP);else if(a==="p")stZ(id,STEP);else setZ(id,DZ);}});return h;};
+  const shHud=(id,z,m,pl)=>{const h=hud();h.dataset.id=id;h.dataset.m=m||"single";h.querySelector("#z-v60-zh-name").textContent=(pl?"["+pl+"] ":"")+appNm(id);h.querySelector("#z-v60-zh-pct").textContent=Math.round(z*100)+"%";h.querySelector("#z-v60-zh-reset").textContent=m==="split"?"자동":"100%";h.classList.add("open");hideHud();syncFootZoomPill();};
   function setZ(id,v){if(!id)return;const z=cl(v,0.50,1.50);memZ[id]=z;sv(ZK,memZ);apZ(document.getElementById("frame-"+id),z);shHud(id,z,"single","");}
   function stZ(id,d){setZ(id,getZ(id)+d);}
   function setSp(id,v){const f=document.getElementById("frame-"+id);if(!f)return;const p=f.getAttribute("data-z-v51-split-pane");if(!p)return;const z=cl(v,0.40,1.30);memSZ[id]=z;sv(SZK,memSZ);apSp(f,z);padChild(f,z);shHud(id,z,"split",p==="left"?"좌":"우");}
@@ -16532,7 +16532,7 @@ function closeCommandPalette() {}
   }
   @media (min-width: 1000px) {
     #dashboard-view:not(.hidden) {
-      --launcher-zoom: .9;
+      --launcher-zoom: 1;
       padding-inline: max(4vw, 35px) !important;
     }
   }
