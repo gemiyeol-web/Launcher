@@ -3027,6 +3027,9 @@ html.theme-dark #z-v66-wallpaper{display:block!important;filter:blur(6px) satura
 }
 @layer prism{
 #workspaces-container{bottom:var(--z-ft-h,34px)!important;height:auto!important;min-height:0!important}
+#workspaces-container:not(.z-v50-split-active):has(>iframe.app-frame.active){
+  top:0!important;bottom:0!important;height:100dvh!important;
+}
 #dashboard-view #apps-grid .app-card .card-layer [data-z-v69-running-badge="1"]{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;background:var(--d-tool)!important}
 #apps-grid .app-card .card-layer .mt-auto span{letter-spacing:0!important}
 @media(max-height:760px) and (min-width:1081px){
@@ -3773,7 +3776,7 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
     /* =========================================================================
        1. 런처 버전 및 앱별 시그니처 컬러 팔레트
        ========================================================================= */
-    const LAUNCHER_VERSION = 'v4.5.5';
+    const LAUNCHER_VERSION = 'v4.5.6';
 
     const APP_COLOR_PALETTE = {
       coral: {
@@ -15264,8 +15267,16 @@ function closeCommandPalette() {}
       const d=f&&f.contentDocument;if(!d||!d.head)return;
       const s=Math.max(0.4,Number(scale)||DZ),pb=Math.ceil(ftH()/s);
       let st=d.getElementById("z-v70-child-pad");
-      if(!st){st=d.createElement("style");st.id="z-v70-child-pad";d.head.appendChild(st);}
-      const txt="html,body{scroll-padding-bottom:"+pb+"px !important;}body{padding-bottom:"+pb+"px !important;box-sizing:border-box !important;}";
+      if(!st){st=d.createElement("style");st.id="z-v70-child-pad";d.head.prepend(st);}
+      const overlay=!isSp()&&!document.body.classList.contains("focus-fullscreen");
+      const top=overlay?Math.ceil(hdrH()/s):0, bottom=overlay?pb:0;
+      const txt=`@layer launcherInsets {
+        html:root {scroll-padding-block:${top}px ${bottom}px!important;padding-block:${top}px ${bottom}px!important;box-sizing:border-box!important;}
+        html:root body:is(#sales-desktop,:has(#z-lg-shell)) {min-height:calc(100dvh - ${top+bottom}px)!important}
+        html:root body #z-lg-shell {min-height:calc(100dvh - ${top+bottom}px - 2 * var(--space))!important}
+        html:root body #z-lg-shell #z-lg-rail {top:calc(${top}px + var(--space))!important;height:calc(100dvh - ${top+bottom}px - 2 * var(--space))!important}
+        html:root body:has(#sales-navigation)>header {top:calc(${top}px + var(--sd-space))!important;bottom:calc(${bottom}px + var(--sd-space))!important}
+      }`;
       if(st.textContent!==txt)st.textContent=txt;
     }catch(_){}
   };
@@ -15278,7 +15289,7 @@ function closeCommandPalette() {}
     const W=(ws&&ws.clientWidth>80)?ws.clientWidth:window.innerWidth;
     const H=(ws&&ws.clientHeight>80)?ws.clientHeight:Math.max(200,window.innerHeight-hdrH());
     const tW=Math.ceil(W/z), tH=Math.ceil(H/z), tr=Math.abs(z-1)>0.001?("scale("+z.toFixed(4)+")"):"none";
-    const sig="sg|"+tW+"|"+tH+"|"+tr;
+    const sig="sg|"+document.body.classList.contains("focus-fullscreen")+"|"+tW+"|"+tH+"|"+tr;
     if(f.dataset.zV75Geo===sig&&f.style.transform===tr&&f.style.width===(tW+"px"))return;
     f.dataset.zV75Geo=sig;
     f.style.setProperty("--z-app-scale",z.toFixed(4));
@@ -16518,6 +16529,14 @@ function closeCommandPalette() {}
     box-shadow: var(--launcher-glass-rim) !important;
   }
   #zalnet-utility-footer::before { content: none !important; }
+  body:has(#workspaces-container > iframe.app-frame.active) :is(#top-header,#zalnet-utility-footer) {
+    background:linear-gradient(170deg,#ffffff61,#f2f7ff33 56%,#ffffff52)!important;
+    backdrop-filter:blur(6px) saturate(135%)!important;
+    box-shadow:inset 0 1px #ffffffb3,inset 0 -1px #ffffff78,0 2px 10px #172b501a!important;
+  }
+  html.theme-dark body:has(#workspaces-container > iframe.app-frame.active) :is(#top-header,#zalnet-utility-footer) {
+    background:linear-gradient(170deg,#26385891,#0a142664 56%,#31466487)!important;
+  }
   #dashboard-view:not(.hidden) {
     --launcher-zoom: 1;
     position: fixed !important;
