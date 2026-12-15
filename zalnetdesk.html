@@ -368,10 +368,6 @@ html:not(.z-booting) body > * { transition: opacity 0.14s ease-out; }
 </script>
 <!-- ZALNET_CLEAN_CORE_END -->
 
-
-
-
-
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZalnetDesk</title>
@@ -2016,11 +2012,6 @@ html.theme-dark body #top-header #quick-tabs > [data-z-v72-qtab="1"].z-v76-tab-a
 }
 /* /ZALNETDESK-V7.6.1-WATERCOLOR-INK-SIGNATURE-AND-SETTINGS-CSS */
 </style>
-
-
-
-
-
 
 <!-- ZALNET_CLEAN_UI_START -->
 <style id="zalnet-clean-ui-fixes-css">
@@ -3779,7 +3770,7 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
     /* =========================================================================
        1. 런처 버전 및 앱별 시그니처 컬러 팔레트
        ========================================================================= */
-    const LAUNCHER_VERSION = 'v4.5.9';
+    const LAUNCHER_VERSION = 'v4.5.10';
     document.getElementById('settings-launcher-version').textContent = LAUNCHER_VERSION;
 
     const APP_COLOR_PALETTE = {
@@ -5085,7 +5076,7 @@ function checkAppDocument(html){
             sharedExcelExcludeKeywords: Array.isArray(parsed.sharedExcelExcludeKeywords) ? parsed.sharedExcelExcludeKeywords : [],
             lastSessionTabs: Array.isArray(parsed.lastSessionTabs) ? parsed.lastSessionTabs : [],
             lastActiveViewId: parsed.lastActiveViewId || 'dashboard',
-            quickLinks: Array.isArray(parsed.quickLinks) && parsed.quickLinks.length > 0
+            quickLinks: Array.isArray(parsed.quickLinks)
               ? parsed.quickLinks
               : JSON.parse(JSON.stringify(DEFAULT_QUICK_LINKS))
           };
@@ -13361,7 +13352,7 @@ function closeCommandPalette() {}
 <script id="zalnetdesk-v405-runtime">
 (function(){
   const ARTCRAFT_ICONS={"beurer": "<svg viewBox=\"0 0 44 44\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"44\" height=\"44\" rx=\"7\" fill=\"#EA580C\"/><rect x=\"1.5\" y=\"1.5\" width=\"41\" height=\"41\" rx=\"5.5\" stroke=\"#FFFFFF\" stroke-opacity=\"0.22\"/><rect x=\"7\" y=\"8\" width=\"30\" height=\"28\" rx=\"4\" fill=\"#FFF7ED\" stroke=\"#18181B\" stroke-width=\"1.6\"/><circle cx=\"22\" cy=\"21\" r=\"7.5\" fill=\"#FDBA74\" stroke=\"#18181B\" stroke-width=\"1.5\"/><circle cx=\"22\" cy=\"21\" r=\"3\" fill=\"#EA580C\" stroke=\"#18181B\" stroke-width=\"1.4\"/><path d=\"M22 10.5V12.5M22 29.5V31.5M11.5 21H13.5M30.5 21H32.5M14.6 13.6L16 15M28 27L29.4 28.4M29.4 13.6L28 15M16 27L14.6 28.4\" stroke=\"#18181B\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><rect x=\"13\" y=\"32.5\" width=\"18\" height=\"2.2\" rx=\"1.1\" fill=\"#18181B\" fill-opacity=\"0.75\"/></svg>", "coupang": "<svg viewBox=\"0 0 44 44\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"44\" height=\"44\" rx=\"7\" fill=\"#0284C7\"/><rect x=\"1.5\" y=\"1.5\" width=\"41\" height=\"41\" rx=\"5.5\" stroke=\"#FFFFFF\" stroke-opacity=\"0.22\"/><path d=\"M22 8L35 14.5V29.5L22 36L9 29.5V14.5L22 8Z\" fill=\"#F0F9FF\" stroke=\"#18181B\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M22 8L35 14.5L22 21L9 14.5L22 8Z\" fill=\"#BAE6FD\" stroke=\"#18181B\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M22 21V36\" stroke=\"#18181B\" stroke-width=\"1.6\"/><path d=\"M15.5 11.2L28.5 17.7\" stroke=\"#0284C7\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M26 27.5L31.5 24.8M26 30.8L30 28.8\" stroke=\"#18181B\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>", "ad": "<svg viewBox=\"0 0 44 44\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"44\" height=\"44\" rx=\"7\" fill=\"#7C3AED\"/><rect x=\"1.5\" y=\"1.5\" width=\"41\" height=\"41\" rx=\"5.5\" stroke=\"#FFFFFF\" stroke-opacity=\"0.22\"/><rect x=\"7\" y=\"8\" width=\"30\" height=\"28\" rx=\"4\" fill=\"#F5F3FF\" stroke=\"#18181B\" stroke-width=\"1.6\"/><circle cx=\"17.5\" cy=\"19.5\" r=\"6.5\" fill=\"#DDD6FE\" stroke=\"#18181B\" stroke-width=\"1.5\"/><circle cx=\"17.5\" cy=\"19.5\" r=\"2.6\" fill=\"#7C3AED\" stroke=\"#18181B\" stroke-width=\"1.3\"/><path d=\"M26 27V18M30.5 27V13.5M12 31.5H32\" stroke=\"#18181B\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M25.5 14L31 11.5L31.5 17\" stroke=\"#7C3AED\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "margin": "<svg viewBox=\"0 0 44 44\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"44\" height=\"44\" rx=\"7\" fill=\"#15803D\"/><rect x=\"1.5\" y=\"1.5\" width=\"41\" height=\"41\" rx=\"5.5\" stroke=\"#FFFFFF\" stroke-opacity=\"0.22\"/><rect x=\"8\" y=\"7\" width=\"28\" height=\"30\" rx=\"3.5\" fill=\"#F0FDF4\" stroke=\"#18181B\" stroke-width=\"1.6\"/><rect x=\"11.5\" y=\"10.5\" width=\"21\" height=\"6.5\" rx=\"1.5\" fill=\"#86EFAC\" stroke=\"#18181B\" stroke-width=\"1.4\"/><path d=\"M11.5 21H32.5M11.5 26.5H32.5M11.5 32H32.5M18.5 21V32M25.5 21V32\" stroke=\"#18181B\" stroke-width=\"1.4\"/><rect x=\"25.5\" y=\"26.5\" width=\"7\" height=\"5.5\" fill=\"#16A34A\"/><circle cx=\"29\" cy=\"13.8\" r=\"1.4\" fill=\"#18181B\"/></svg>", "qna": "<svg viewBox=\"0 0 44 44\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"44\" height=\"44\" rx=\"7\" fill=\"#D97706\"/><rect x=\"1.5\" y=\"1.5\" width=\"41\" height=\"41\" rx=\"5.5\" stroke=\"#FFFFFF\" stroke-opacity=\"0.22\"/><path d=\"M8 10.5C8 9.1 9.1 8 10.5 8H33.5C34.9 8 36 9.1 36 10.5V26.5C36 27.9 34.9 29 33.5 29H19L11.5 35.5V29H10.5C9.1 29 8 27.9 8 26.5V10.5Z\" fill=\"#FFFBEB\" stroke=\"#18181B\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M14 15.5H30M14 20.5H24\" stroke=\"#18181B\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"29.5\" cy=\"22\" r=\"4\" fill=\"#FDE68A\" stroke=\"#18181B\" stroke-width=\"1.4\"/><path d=\"M27.8 22L29.1 23.3L31.4 20.8\" stroke=\"#18181B\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "balju": "<svg viewBox=\"0 0 44 44\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"44\" height=\"44\" rx=\"7\" fill=\"#0F766E\"/><rect x=\"1.5\" y=\"1.5\" width=\"41\" height=\"41\" rx=\"5.5\" stroke=\"#FFFFFF\" stroke-opacity=\"0.22\"/><rect x=\"9\" y=\"9\" width=\"26\" height=\"28\" rx=\"3.5\" fill=\"#F0FDFA\" stroke=\"#18181B\" stroke-width=\"1.6\"/><rect x=\"15.5\" y=\"6.5\" width=\"13\" height=\"5\" rx=\"2\" fill=\"#5EEAD4\" stroke=\"#18181B\" stroke-width=\"1.5\"/><path d=\"M14 18.5L16 20.5L19.5 16.5M22.5 18.5H30\" stroke=\"#18181B\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M14 25.5L16 27.5L19.5 23.5M22.5 25.5H30\" stroke=\"#18181B\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M14 31.5H26\" stroke=\"#0F766E\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>", "report": "<svg viewBox=\"0 0 44 44\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"44\" height=\"44\" rx=\"7\" fill=\"#4338CA\"/><rect x=\"1.5\" y=\"1.5\" width=\"41\" height=\"41\" rx=\"5.5\" stroke=\"#FFFFFF\" stroke-opacity=\"0.22\"/><rect x=\"7\" y=\"8\" width=\"30\" height=\"21\" rx=\"3\" fill=\"#EEF2FF\" stroke=\"#18181B\" stroke-width=\"1.6\"/><rect x=\"11.5\" y=\"19\" width=\"4.2\" height=\"6.5\" rx=\"0.8\" fill=\"#A5B4FC\" stroke=\"#18181B\" stroke-width=\"1.2\"/><rect x=\"18.2\" y=\"15.5\" width=\"4.2\" height=\"10\" rx=\"0.8\" fill=\"#818CF8\" stroke=\"#18181B\" stroke-width=\"1.2\"/><rect x=\"24.9\" y=\"12\" width=\"4.2\" height=\"13.5\" rx=\"0.8\" fill=\"#4F46E5\" stroke=\"#18181B\" stroke-width=\"1.2\"/><path d=\"M22 29V35.5M15.5 35.5H28.5\" stroke=\"#FFFFFF\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>", "folder": "<svg viewBox=\"0 0 44 44\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"44\" height=\"44\" rx=\"7\" fill=\"#BE123C\"/><rect x=\"1.5\" y=\"1.5\" width=\"41\" height=\"41\" rx=\"5.5\" stroke=\"#FFFFFF\" stroke-opacity=\"0.22\"/><path d=\"M7.5 13C7.5 11.3 8.8 10 10.5 10H18.5L21.5 13.5H33.5C35.2 13.5 36.5 14.8 36.5 16.5V32.5C36.5 34.2 35.2 35.5 33.5 35.5H10.5C8.8 35.5 7.5 34.2 7.5 32.5V13Z\" fill=\"#FFF1F2\" stroke=\"#18181B\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><rect x=\"12\" y=\"18\" width=\"20\" height=\"12.5\" rx=\"2\" fill=\"#FECDD3\" stroke=\"#18181B\" stroke-width=\"1.4\"/><path d=\"M15.5 22.5H28.5M15.5 26.5H24.5\" stroke=\"#18181B\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>", "custom": "<svg viewBox=\"0 0 44 44\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"44\" height=\"44\" rx=\"7\" fill=\"#334155\"/><rect x=\"1.5\" y=\"1.5\" width=\"41\" height=\"41\" rx=\"5.5\" stroke=\"#FFFFFF\" stroke-opacity=\"0.22\"/><rect x=\"9\" y=\"9\" width=\"26\" height=\"26\" rx=\"4\" fill=\"#F8FAFC\" stroke=\"#18181B\" stroke-width=\"1.6\"/><path d=\"M16 17H28M16 22H28M16 27H23\" stroke=\"#18181B\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>"};
-  const LINK_ICONS={"groupware": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M9 4v16M14 9h4M14 13h4M6 9h.01M6 13h.01\"/></svg>", "coupang": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><path d=\"M3.3 7L12 12l8.7-5M12 22V12\"/></svg>", "smartstore": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 19V5l14 14V5\"/></svg>", "gmarket": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z\"/><path d=\"M3 6h18M16 10a4 4 0 0 1-8 0\"/></svg>", "github": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22\"/></svg>", "sabangnet": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>", "defaultLink": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 4H5.5A2.5 2.5 0 0 0 3 6.5v12A2.5 2.5 0 0 0 5.5 21h12a2.5 2.5 0 0 0 2.5-2.5V14\"/><path d=\"M14 4h6v6\"/><path d=\"M20 4L11 13\"/><circle cx=\"7.5\" cy=\"16.5\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/></svg>"};
+  const LINK_ICONS={"groupware": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M9 4v16M14 9h4M14 13h4M6 9h.01M6 13h.01\"/></svg>", "coupang": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><path d=\"M3.3 7L12 12l8.7-5M12 22V12\"/></svg>", "smartstore": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 19V5l14 14V5\"/></svg>", "gmarket": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z\"/><path d=\"M3 6h18M16 10a4 4 0 0 1-8 0\"/></svg>", "instagram": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"2.5\" width=\"19\" height=\"19\" rx=\"5.5\" ry=\"5.5\"/><circle cx=\"12\" cy=\"12\" r=\"4.2\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"1.15\" fill=\"currentColor\" stroke=\"none\"/></svg>", "navermail": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.95\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"4.5\" width=\"20\" height=\"15\" rx=\"2.8\"/><path d=\"M3 6.8l9 6.2 9-6.2\"/><path d=\"M8.5 16.5v-4.2l7 4.2v-4.2\" stroke-width=\"1.75\"/></svg>", "github": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22\"/></svg>", "sabangnet": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>", "defaultLink": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 4H5.5A2.5 2.5 0 0 0 3 6.5v12A2.5 2.5 0 0 0 5.5 21h12a2.5 2.5 0 0 0 2.5-2.5V14\"/><path d=\"M14 4h6v6\"/><path d=\"M20 4L11 13\"/><circle cx=\"7.5\" cy=\"16.5\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/></svg>"};
   const DEFAULT_V4_LINKS=[
     {label:"그룹웨어",url:"http://intra.venta.co.kr/Main",primary:true},
     {label:"쿠팡 서플라이",url:"https://supplier.coupang.com",primary:false},
@@ -13383,15 +13374,26 @@ function closeCommandPalette() {}
     }
     const ql=launcherSettings.quickLinks;
     const isLegacyDefault=Array.isArray(ql)&&ql.length===3&&ql[0]&&ql[0].label==="GITHUB REPO"&&ql[1]&&ql[1].label==="COUPANG WING";
-    if(!Array.isArray(ql)||ql.length===0||isLegacyDefault){
+    if(!Array.isArray(ql)||(isLegacyDefault&&!launcherSettings.dockLinksVersion)){
       launcherSettings.quickLinks=DEFAULT_V4_LINKS.map(x=>({...x}));
+    }
+    // Migrate formerly injected shortcuts once. An explicitly saved list may be empty.
+    if(!launcherSettings.dockLinksVersion){
+      const links=launcherSettings.quickLinks;
+      if(!links.some(x=>x && /mail\.naver\.com|네이버\s*메일|naver\s*mail/i.test(x.url+" "+x.label)))
+        links.push({label:"네이버 메일",url:"https://mail.naver.com",primary:false});
+      if(!launcherSettings._v407InstaAdded&&!links.some(x=>x && /insta|인스타/i.test(x.url+" "+x.label)))
+        links.push({label:"인스타그램",url:"https://www.instagram.com",primary:false});
+      launcherSettings.dockLinksVersion=1;
     }
   }
   function pickLinkMeta(item){
     const s=(String(item&&item.label||"")+" "+String(item&&item.url||"")).toLowerCase();
     if(/intra|venta|그룹웨어/.test(s))return {icon:LINK_ICONS.groupware,accent:"#2563eb"};
     if(/coupang|쿠팡/.test(s))return {icon:LINK_ICONS.coupang,accent:"#e11d48"};
-    if(/naver|smartstore|스마트스토어/.test(s))return {icon:LINK_ICONS.smartstore,accent:"#03c75a"};
+    if(/mail\.naver\.com|네이버\s*메일|naver\s*mail/.test(s))return {icon:LINK_ICONS.navermail,accent:"#03a64a"};
+    if(/insta|인스타/.test(s))return {icon:LINK_ICONS.instagram,accent:"#e1306c"};
+    if(/smartstore|스마트스토어/.test(s))return {icon:LINK_ICONS.smartstore,accent:"#03c75a"};
     if(/esmplus|gmarket|지마켓/.test(s))return {icon:LINK_ICONS.gmarket,accent:"#059669"};
     if(/github/.test(s))return {icon:LINK_ICONS.github,accent:"#6366f1"};
     if(/sabang|사방넷/.test(s))return {icon:LINK_ICONS.sabangnet,accent:"#0284c7"};
@@ -13436,6 +13438,8 @@ function closeCommandPalette() {}
     }
     const lBox=document.getElementById("footer-quick-links");
     if(lBox&&typeof launcherSettings!=="undefined"&&launcherSettings){
+      const signature=JSON.stringify(launcherSettings.quickLinks);
+      if(lBox.dataset.links===signature)return;
       lBox.innerHTML="";
       (launcherSettings.quickLinks||[]).forEach(item=>{
         if(!item||!item.label||!item.url)return;
@@ -13449,6 +13453,7 @@ function closeCommandPalette() {}
         btn.onclick=()=>{if(typeof openExternalUrl==="function")openExternalUrl(item.url);else window.open(item.url,"_blank");};
         lBox.appendChild(btn);
       });
+      lBox.dataset.links=signature;
     }
   }
   window.renderUtilityFooter=renderUtilityFooter;
@@ -13459,6 +13464,9 @@ function closeCommandPalette() {}
     const row=document.createElement("div");
     row.className="flex items-center gap-1.5";
     row.innerHTML=`<span class="w-7 h-8 flex items-center justify-center border border-line bg-subtle rounded shrink-0 text-inksec" title="자동 적용 아이콘">${meta.icon}</span><input type="text" placeholder="사이트명" value="${escapeHtml(label||"")}" class="dl-label w-32 h-8 px-2 border border-line bg-surface text-ink font-mono text-xs rounded" /><input type="text" placeholder="https://..." value="${escapeHtml(url||"")}" class="dl-url flex-1 h-8 px-2 border border-line bg-surface text-ink font-mono text-xs rounded" /><button type="button" onclick="this.parentElement.remove()" class="h-8 w-8 border border-line bg-surface hover:bg-subtle text-xs rounded shrink-0">✕</button>`;
+    row.addEventListener("input",()=>{
+      row.querySelector("span").innerHTML=pickLinkMeta({label:row.querySelector(".dl-label").value,url:row.querySelector(".dl-url").value}).icon;
+    });
     list.appendChild(row);
   }
   function appendCompanyInputRow(containerId,label,value){
@@ -13533,7 +13541,8 @@ function closeCommandPalette() {}
       if(label&&url)newLinks.push({label,url,primary:idx===0});
     });
     launcherSettings.companyInfo=newComp.length?newComp:DEFAULT_V4_COMPANY.map(x=>({...x}));
-    launcherSettings.quickLinks=newLinks.length?newLinks:DEFAULT_V4_LINKS.map(x=>({...x}));
+    launcherSettings.quickLinks=newLinks;
+    launcherSettings.dockLinksVersion=1;
     if(typeof saveSettings==="function")await saveSettings();
     renderSettingsDockManager();
     renderUtilityFooter();
@@ -13730,67 +13739,7 @@ function closeCommandPalette() {}
 </script>
 <script id="zalnetdesk-v407-polish-js">
 (function(){
-  const LINK_ICONS_V407={"groupware": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M9 4v16M14 9h4M14 13h4M6 9h.01M6 13h.01\"/></svg>", "coupang": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><path d=\"M3.3 7L12 12l8.7-5M12 22V12\"/></svg>", "smartstore": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 19V5l14 14V5\"/></svg>", "gmarket": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z\"/><path d=\"M3 6h18M16 10a4 4 0 0 1-8 0\"/></svg>", "instagram": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"2.5\" width=\"19\" height=\"19\" rx=\"5.5\" ry=\"5.5\"/><circle cx=\"12\" cy=\"12\" r=\"4.2\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"1.15\" fill=\"currentColor\" stroke=\"none\"/></svg>", "navermail": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.95\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"4.5\" width=\"20\" height=\"15\" rx=\"2.8\"/><path d=\"M3 6.8l9 6.2 9-6.2\"/><path d=\"M8.5 16.5v-4.2l7 4.2v-4.2\" stroke-width=\"1.75\"/></svg>", "github": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22\"/></svg>", "sabangnet": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>", "defaultLink": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 4H5.5A2.5 2.5 0 0 0 3 6.5v12A2.5 2.5 0 0 0 5.5 21h12a2.5 2.5 0 0 0 2.5-2.5V14\"/><path d=\"M14 4h6v6\"/><path d=\"M20 4L11 13\"/><circle cx=\"7.5\" cy=\"16.5\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/></svg>"};
-  function pickLinkMetaV407(item){
-    const s=(String(item&&item.label||"")+" "+String(item&&item.url||"")).toLowerCase();
-    if(/intra|venta|그룹웨어/.test(s))return {icon:LINK_ICONS_V407.groupware,accent:"#2563eb"};
-    if(/coupang|쿠팡/.test(s))return {icon:LINK_ICONS_V407.coupang,accent:"#e11d48"};
-    if(/naver|smartstore|스마트스토어/.test(s))return {icon:LINK_ICONS_V407.smartstore,accent:"#03c75a"};
-    if(/esmplus|gmarket|지마켓/.test(s))return {icon:LINK_ICONS_V407.gmarket,accent:"#059669"};
-    if(/insta|인스타/.test(s))return {icon:LINK_ICONS_V407.instagram,accent:"#e1306c"};
-    if(/github/.test(s))return {icon:LINK_ICONS_V407.github,accent:"#6366f1"};
-    if(/sabang|사방넷/.test(s))return {icon:LINK_ICONS_V407.sabangnet,accent:"#0284c7"};
-    return {icon:LINK_ICONS_V407.defaultLink,accent:"#6366f1"};
-  }
-  function ensureInstagramQuickLink(){
-    if(typeof launcherSettings==="undefined"||!launcherSettings)return;
-    if(!Array.isArray(launcherSettings.quickLinks))launcherSettings.quickLinks=[];
-    const hasInsta=launcherSettings.quickLinks.some(it=>it&&/insta|인스타/i.test(String(it.label||"")+" "+String(it.url||"")));
-    if(!hasInsta&&!launcherSettings._v407InstaAdded){
-      launcherSettings.quickLinks.push({label:"인스타그램",url:"https://www.instagram.com",primary:false});
-      launcherSettings._v407InstaAdded=true;
-      try{window.localStorage.setItem(SETTINGS_KEY,JSON.stringify(launcherSettings));}catch(_){}
-    }
-  }
-  function patchFooterAndSettingsIcons(){
-    ensureInstagramQuickLink();
-    const lBox=document.getElementById("footer-quick-links");
-    if(lBox&&typeof launcherSettings!=="undefined"&&launcherSettings){
-      lBox.innerHTML="";
-      (launcherSettings.quickLinks||[]).forEach(item=>{
-        if(!item||!item.label||!item.url)return;
-        const meta=pickLinkMetaV407(item);
-        const btn=document.createElement("button");
-        btn.type="button";
-        btn.className="z-v4-icon-link";
-        btn.style.setProperty("--link-accent",meta.accent);
-        btn.setAttribute("aria-label",item.label);
-        btn.innerHTML=`${meta.icon}<span class="z-tip">${escapeHtml(item.label)}</span>`;
-        btn.onclick=()=>{if(typeof openExternalUrl==="function")openExternalUrl(item.url);else window.open(item.url,"_blank");};
-        lBox.appendChild(btn);
-      });
-    }
-    const btnBox=document.getElementById("quick-links-buttons");
-    if(btnBox&&typeof launcherSettings!=="undefined"&&launcherSettings){
-      btnBox.innerHTML="";
-      (launcherSettings.quickLinks||[]).forEach(item=>{
-        if(!item||!item.label||!item.url)return;
-        const meta=pickLinkMetaV407(item);
-        const btn=document.createElement("button");
-        btn.type="button";
-        btn.className=item.primary?"btn-settings-solid font-mono":"btn-settings font-mono";
-        btn.innerHTML=`<span class="inline-flex items-center">${meta.icon}</span><span>${escapeHtml(item.label)}</span>`;
-        btn.onclick=()=>{if(typeof openExternalUrl==="function")openExternalUrl(item.url);else window.open(item.url,"_blank");};
-        btnBox.appendChild(btn);
-      });
-    }
-    document.querySelectorAll("#settings-dock-links-editor > div, #dock-links-editor-list > div").forEach(row=>{
-      const iconSpan=row.querySelector("span");
-      const lbl=row.querySelector(".dl-label")?.value||"";
-      const url=row.querySelector(".dl-url")?.value||"";
-      if(iconSpan){iconSpan.innerHTML=pickLinkMetaV407({label:lbl,url:url}).icon;}
-    });
-  }
+
   function updateTabsScrollUI(){
     const nav=document.getElementById("quick-tabs");
     if(!nav)return;
@@ -13894,7 +13843,6 @@ function closeCommandPalette() {}
     }
     if(typeof updateHeaderViewControls==="function")updateHeaderViewControls();
     if(typeof renderQuickTabs==="function")renderQuickTabs();
-    patchFooterAndSettingsIcons();
   };
   window.__zalnetOpenSettingsAsModal=function(origFn,args){
     buildSettingsModalChrome();
@@ -13911,7 +13859,6 @@ function closeCommandPalette() {}
     if(sec){sec.classList.remove("hidden");sec.style.display="flex";}
     activeViewId=prevId;
     if(typeof renderSettingsDockManager==="function")renderSettingsDockManager();
-    patchFooterAndSettingsIcons();
     if(typeof updateHeaderViewControls==="function")updateHeaderViewControls();
   };
   const origRenderTabs=window.renderQuickTabs;
@@ -13926,14 +13873,7 @@ function closeCommandPalette() {}
       return r;
     };
   }
-  const origRenderFooter=window.renderUtilityFooter;
-  if(typeof origRenderFooter==="function"){
-    window.renderUtilityFooter=function(){origRenderFooter.apply(this,arguments);patchFooterAndSettingsIcons();};
-  }
-  const origRenderMgr=window.renderSettingsDockManager;
-  if(typeof origRenderMgr==="function"){
-    window.renderSettingsDockManager=function(){origRenderMgr.apply(this,arguments);patchFooterAndSettingsIcons();};
-  }
+
   ["showSettings","openSettings","showSettingsView","openSettingsView","toggleSettings"].forEach(fnName=>{
     if(typeof window[fnName]==="function"&&!window[fnName].__zModalWrapped){
       const baseFn=window[fnName];
@@ -13955,7 +13895,6 @@ function closeCommandPalette() {}
     buildSettingsModalChrome();
     setupTopTabsShell();
     updateTabsScrollUI();
-    patchFooterAndSettingsIcons();
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(bootV407,180));
   else setTimeout(bootV407,180);
@@ -14085,7 +14024,7 @@ function closeCommandPalette() {}
   const SUN_SVG="<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"/></svg>";
   const MOON_SVG="<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\"/></svg>";
   const COPY_SVG="<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/></svg>";
-  const INSTA_SVG="<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"5\" ry=\"5\"/><path d=\"M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z\"/><line x1=\"17.5\" y1=\"6.5\" x2=\"17.51\" y2=\"6.5\"/></svg>";
+
   function isLauncherDark(){
     if(typeof isDarkThemeActive==="function")return Boolean(isDarkThemeActive());
     return document.documentElement.classList.contains("theme-dark");
@@ -14171,12 +14110,7 @@ function closeCommandPalette() {}
       const val=vEl?vEl.textContent.trim():"";
       chip.onclick=()=>copyCompanyTextV411(label,val);
     });
-    document.querySelectorAll("#settings-dock-links-editor > div, #dock-links-editor-list > div").forEach(row=>{
-      const iconSpan=row.querySelector("span");
-      const lbl=row.querySelector(".dl-label")?.value||"";
-      const url=row.querySelector(".dl-url")?.value||"";
-      if(iconSpan&&/insta|인스타/i.test(lbl+" "+url)){iconSpan.innerHTML=INSTA_SVG;}
-    });
+
   }
   ["applyTheme","toggleTheme","cycleTheme","loadSettingsSync"].forEach(fnName=>{
     const orig=window[fnName];
@@ -14236,10 +14170,6 @@ function closeCommandPalette() {}
 </script>
 <script id="zalnetdesk-v414-runtime-js">
 (function(){
-  const INSTA_SVG="<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"2.5\" width=\"19\" height=\"19\" rx=\"5.5\" ry=\"5.5\"/><circle cx=\"12\" cy=\"12\" r=\"4.2\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"1.15\" fill=\"currentColor\" stroke=\"none\"/></svg>";
-  const NAVER_MAIL_SVG="<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.95\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"4.5\" width=\"20\" height=\"15\" rx=\"2.8\"/><path d=\"M3 6.8l9 6.2 9-6.2\"/><path d=\"M8.5 16.5v-4.2l7 4.2v-4.2\" stroke-width=\"1.75\"/></svg>";
-  const NAVER_MAIL_ITEM={label:"네이버 메일",url:"https://mail.naver.com",primary:false};
-  let busyFooter=false;
 
   function syncCloseCapsuleGuard(){
     const cap=document.getElementById("z-v87-close-capsule");
@@ -14286,92 +14216,9 @@ function closeCommandPalette() {}
     });
   }
 
-  function ensureNaverMailInDockOnce(){
-    try{
-      if(localStorage.getItem("zalnet_v414_navermail_added")==="1")return;
-      const isNaverMail=it=>it&&/mail\.naver|네이버\s*메일|naver\s*mail/i.test(String(it.url||"")+" "+String(it.label||""));
-      let added=false;
-      if(typeof launcherSettings!=="undefined"&&launcherSettings){
-        if(Array.isArray(launcherSettings.dockLinks)&&!launcherSettings.dockLinks.some(isNaverMail)){
-          launcherSettings.dockLinks.push({label:NAVER_MAIL_ITEM.label,url:NAVER_MAIL_ITEM.url,primary:false});
-          added=true;
-        }
-        if(Array.isArray(launcherSettings.quickLinks)&&!launcherSettings.quickLinks.some(isNaverMail)){
-          launcherSettings.quickLinks.push({label:NAVER_MAIL_ITEM.label,url:NAVER_MAIL_ITEM.url,primary:false});
-          added=true;
-        }
-      }
-      for(let i=0;i<localStorage.length;i++){
-        const k=localStorage.key(i);
-        if(!k||!/dock.*link|quick.*link|v4.*link|zalnet.*dock/i.test(k))continue;
-        try{
-          const v=JSON.parse(localStorage.getItem(k)||"");
-          if(Array.isArray(v)&&v.length>0&&v[0]&&typeof v[0].url==="string"&&!v.some(isNaverMail)){
-            v.push({label:NAVER_MAIL_ITEM.label,url:NAVER_MAIL_ITEM.url,primary:false});
-            localStorage.setItem(k,JSON.stringify(v));
-            added=true;
-          }
-        }catch(_){}
-      }
-      if(added){
-        localStorage.setItem("zalnet_v414_navermail_added","1");
-        if(typeof saveSettings==="function"){try{saveSettings();}catch(_){}}
-        if(typeof renderUtilityFooter==="function"){try{renderUtilityFooter();}catch(_){}}
-        if(typeof renderFooterQuickLinks==="function"){try{renderFooterQuickLinks();}catch(_){}}
-        if(typeof renderQuickLinksButtons==="function"){try{renderQuickLinksButtons();}catch(_){}}
-      }
-    }catch(_){}
-  }
-
-  function polishFooterQuickLinks(){
-    if(busyFooter)return;
-    const box=document.getElementById("footer-quick-links");
-    if(!box)return;
-    busyFooter=true;
-    try{
-      let linksArr=[];
-      if(typeof launcherSettings!=="undefined"&&launcherSettings){
-        if(Array.isArray(launcherSettings.dockLinks)&&launcherSettings.dockLinks.length)linksArr=launcherSettings.dockLinks;
-        else if(Array.isArray(launcherSettings.quickLinks)&&launcherSettings.quickLinks.length)linksArr=launcherSettings.quickLinks;
-      }
-      const items=Array.from(box.querySelectorAll("button, a"));
-      let hasNaverMailBtn=false;
-      items.forEach((el,idx)=>{
-        const meta=linksArr[idx]||{};
-        const sig=(String(el.getAttribute("title")||"")+" "+String(el.getAttribute("aria-label")||"")+" "+String(el.getAttribute("href")||"")+" "+String(el.dataset.url||"")+" "+String(el.textContent||"")+" "+String(meta.label||"")+" "+String(meta.url||"")).toLowerCase();
-        if(/mail\.naver|navermail|네이버\s*메일|naver\s*mail/.test(sig)){
-          hasNaverMailBtn=true;
-          if(el.getAttribute("data-z-ql-brand")!=="navermail"){
-            el.innerHTML=NAVER_MAIL_SVG;
-            el.setAttribute("data-z-ql-brand","navermail");
-            if(!el.getAttribute("title"))el.setAttribute("title","네이버 메일 (mail.naver.com)");
-          }
-        }else if(/instagram|instagr\.am|인스타|insta|meta\.com/.test(sig)){
-          if(el.getAttribute("data-z-ql-brand")!=="instagram"){
-            el.innerHTML=INSTA_SVG;
-            el.setAttribute("data-z-ql-brand","instagram");
-          }
-        }
-      });
-      if(!hasNaverMailBtn&&!box.querySelector("[data-z-v414-navermail-fallback]")){
-        const btn=document.createElement("button");
-        btn.type="button";
-        btn.className=items[0]?items[0].className:"z-v4-foot-link";
-        btn.setAttribute("data-z-v414-navermail-fallback","1");
-        btn.setAttribute("data-z-ql-brand","navermail");
-        btn.setAttribute("title","네이버 메일 · mail.naver.com");
-        btn.setAttribute("aria-label","네이버 메일");
-        btn.innerHTML=NAVER_MAIL_SVG;
-        btn.onclick=()=>{if(typeof openExternalUrl==="function")openExternalUrl(NAVER_MAIL_ITEM.url);else window.open(NAVER_MAIL_ITEM.url,"_blank","noopener");};
-        box.appendChild(btn);
-      }
-    }finally{busyFooter=false;}
-  }
-
   function runAllV414(){
     syncCloseCapsuleGuard();
     syncCardStructure();
-    polishFooterQuickLinks();
   }
 
   ["renderAppCardsDOM","renderDashboard","setFilter","renderTabs","switchView","closeApp","closeAllApps","launchApp","renderUtilityFooter","renderFooterQuickLinks"].forEach(fnName=>{
@@ -14384,14 +14231,13 @@ function closeCommandPalette() {}
   });
 
   function boot(){
-    ensureNaverMailInDockOnce();
     runAllV414();
     setTimeout(runAllV414,150);
     setTimeout(runAllV414,500);
     setTimeout(runAllV414,1200);
     if(typeof MutationObserver!=="undefined"){
-      const fb=document.getElementById("footer-quick-links");
-      if(fb){new MutationObserver(()=>{if(!busyFooter)setTimeout(polishFooterQuickLinks,30);}).observe(fb,{childList:true});}
+
+
       const cap=document.getElementById("z-v87-close-capsule");
       if(cap){new MutationObserver(()=>setTimeout(syncCloseCapsuleGuard,25)).observe(cap,{attributes:true,childList:true,subtree:true});}
     }
@@ -15603,6 +15449,7 @@ function closeCommandPalette() {}
   function hideTip(){const t=document.getElementById("z-v63-footer-tip");if(t)t.classList.remove("open");}
   function inferLabel(el){
     if(!el)return "";
+    if(el.closest("#footer-quick-links")&&el.getAttribute("aria-label"))return el.getAttribute("aria-label");
     const id=String(el.id||""),raw=el.getAttribute("data-z-v63-tip")||el.getAttribute("data-tooltip")||el.getAttribute("data-tip")||el.getAttribute("data-label")||el.getAttribute("title")||el.getAttribute("aria-label")||"";
     const href=String(el.getAttribute("href")||el.getAttribute("data-url")||el.getAttribute("onclick")||"").toLowerCase(),html=String(el.innerHTML||"").toLowerCase(),txt=(el.textContent||"").trim();
     if(id==="z-v51-company-btn"||/회사\s*정보/.test(raw))return "회사 정보";
