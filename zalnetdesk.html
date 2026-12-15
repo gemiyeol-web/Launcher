@@ -20,26 +20,68 @@
       path: parts.map(decodeURIComponent).join('/') };
   }
 
+  const downloads = new Map(), errors = new Map();
+  const limitKey = 'desk.github.retryAt';
+  let retryAt = 0, fallbackUntil = 0;
+  try { retryAt = Number(localStorage.getItem(limitKey)) || 0; } catch {}
+  function shared(map, key, ttl, run) {
+    const previous = map.get(key);
+    if (previous) return previous;
+    const task = Promise.resolve().then(run);
+    map.set(key, task);
+    const clear = () => { if (map.get(key) === task) map.delete(key); };
+    task.then(() => setTimeout(clear, ttl), clear);
+    return task;
+  }
+  function limitNotice() {
+    if (retryAt <= Date.now()) return '';
+    const time = new Date(retryAt).toLocaleString('ko-KR', {timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+    return 'GitHub API 요청 한도 도달 · 한국 시간 ' + time + ' 이후 API 재시도';
+  }
+  function describe(e) {
+    if (e.name === 'TimeoutError' || e.name === 'AbortError') return '연결 시간 초과';
+    if (e instanceof TypeError) return '네트워크 연결 실패';
+    return e.message || '파일 확인 실패';
+  }
+  async function tree(api) {
+    const response = await fetch(api, {cache:'no-cache', signal:AbortSignal.timeout(8000)});
+    const now = Date.now();
+    if (response.headers.get('x-ratelimit-remaining') === '0' || response.status === 429 || (response.status===403 && response.headers.has('retry-after'))) {
+      const reset = Number(response.headers.get('x-ratelimit-reset')) * 1000;
+      const wait = Number(response.headers.get('retry-after')) * 1000;
+      retryAt = Math.max(retryAt, reset > now ? reset + 1000 : now + 60000, now + (wait || 0));
+      try { localStorage.setItem(limitKey, String(retryAt)); } catch {}
+    }
+    if (!response.ok) throw new Error('GitHub API HTTP ' + response.status);
+    const data = await response.json();
+    if (!Array.isArray(data.tree)) throw new Error('GitHub 파일 목록 오류');
+    return data.tree;
+  }
   async function revision(rawUrl) {
     const source = sourceInfo(rawUrl);
     if (!source) return null;
-    if (!requests.has(source.api)) {
-      const pending = (async () => {
-        const response = await fetch(source.api, { cache: 'no-cache', signal: AbortSignal.timeout(8000) });
-        if (!response.ok) throw new Error('GitHub 버전 확인 실패 (HTTP ' + response.status + ')');
-        const data = await response.json();
-        if (!Array.isArray(data.tree)) throw new Error('GitHub 파일 목록을 읽지 못했습니다.');
-        return data.tree;
-      })();
-      requests.set(source.api, pending);
-      setTimeout(() => requests.delete(source.api), 3000);
+    errors.delete(rawUrl);
+    let reason = limitNotice();
+    if (!reason) {
+      try {
+        const files = await shared(requests, source.api, 60000, () => tree(source.api));
+        const file = files.find(item => item.path === source.path && item.type === 'blob');
+        if (!file || !/^[a-f\d]{40}$/.test(file.sha) || file.size > maximumHtmlBytes)
+          throw new Error('GitHub 파일 경로 또는 크기 오류');
+        return file.sha;
+      } catch (e) {
+        reason = limitNotice() || describe(e);
+      }
     }
-    const tree = await requests.get(source.api);
-    const file = tree.find(item => item.path === source.path && item.type === 'blob');
-    if (!file || !/^[a-f\d]{40}$/.test(file.sha) || file.size > maximumHtmlBytes) {
-      throw new Error('GitHub에서 실행할 HTML 파일을 찾지 못했습니다.');
+    fallbackUntil = Date.now() + 60000;
+    try {
+      const html = await download(rawUrl, null);
+      return await hashBytes(new TextEncoder().encode(html));
+    } catch (e) {
+      const message = reason + ' · 원본 확인 실패 (' + describe(e) + ')';
+      errors.set(rawUrl,message);
+      throw new Error(message);
     }
-    return file.sha;
   }
 
   async function hashBytes(bytes) {
@@ -52,24 +94,37 @@
   }
 
   async function download(rawUrl, expectedRevision) {
+    try {
+      const file = await shared(downloads, rawUrl, 30000, () => readHtml(rawUrl));
+      if (expectedRevision && file.sha !== expectedRevision) {
+        downloads.delete(rawUrl);
+        requests.delete(sourceInfo(rawUrl)?.api);
+        throw new Error('GitHub 배포 파일 반영 중 · 1분 후 다시 확인해 주세요.');
+      }
+      errors.delete(rawUrl);
+      return file.html;
+    } catch (e) {
+      errors.set(rawUrl,describe(e));
+      throw e;
+    }
+  }
+  async function readHtml(rawUrl) {
     const response = await fetch(rawUrl, {
       cache: 'no-cache', signal: AbortSignal.timeout(25000)
     });
     if (!response.ok) throw new Error('앱 다운로드 실패 (HTTP ' + response.status + ')');
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (bytes.byteLength > maximumHtmlBytes) throw new Error('앱 HTML이 너무 큽니다.');
-    if (expectedRevision && await hashBytes(bytes) !== expectedRevision) {
-      throw new Error('다운로드 도중 GitHub 파일이 변경되었습니다. 다음 확인에서 다시 시도합니다.');
-    }
     const html = new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes);
     if (!/<html[\s>]/i.test(html) || !/<\/html\s*>/i.test(html)) {
       throw new Error('실행할 HTML 문서를 받지 못했습니다.');
     }
-    return html;
+    return {html, sha:await hashBytes(bytes)};
   }
 
   window.deskGitHubRevisions = Object.freeze({
-    revision, download, hash: html => hashBytes(new TextEncoder().encode(html))
+    revision, download, errors, limitNotice, describe,
+    usedFallback:()=>fallbackUntil>Date.now(), hash: html => hashBytes(new TextEncoder().encode(html))
   });
 })();
 </script>
@@ -3042,7 +3097,11 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
  #zalnet-utility-footer .z-v4-foot-left,#zalnet-utility-footer .z-v4-foot-right,#zalnet-utility-footer #footer-company-strip,#zalnet-utility-footer #z-v56-footer-meta{min-width:max-content!important;flex-shrink:0!important}
 }
 }
-</style></head>
+</style><style>
+#footer-quick-links button[data-z-ql-brand="navermail"]{display:inline-flex!important;align-items:center;justify-content:center;flex-shrink:0!important;visibility:visible!important;opacity:1!important}
+#footer-quick-links button[data-z-ql-brand="navermail"] svg{display:block!important;width:16px!important;height:16px!important;stroke:currentColor!important}
+</style>
+</head>
 <body class="bg-canvas text-ink font-sans h-screen flex flex-col overflow-hidden select-none">
 
   <!-- 상단 헤더 바 (버전 배지 포함) -->
@@ -3770,7 +3829,7 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
     /* =========================================================================
        1. 런처 버전 및 앱별 시그니처 컬러 팔레트
        ========================================================================= */
-    const LAUNCHER_VERSION = 'v4.5.11';
+    const LAUNCHER_VERSION = 'v4.5.12';
     document.getElementById('settings-launcher-version').textContent = LAUNCHER_VERSION;
 
     const APP_COLOR_PALETTE = {
@@ -4495,7 +4554,9 @@ function checkAppDocument(html){
     /* 12-D. 백그라운드 업데이트 확인 및 알림 배너 */
     const updateChecks = new Map();
 
+    const updateErrors = new Map();
     async function checkAppRevision(app) {
+      updateErrors.delete(app.id);
       const appId = app.id;
       const rawUrl = toRawGitHubUrl(app.rawUrl);
       if (!rawUrl) return false;
@@ -4508,9 +4569,11 @@ function checkAppDocument(html){
         localStorage.setItem('desk.remoteCheck.' + appId, JSON.stringify({ url: rawUrl, time: Date.now() }));
       } catch (_) {}
       if (!cache) return true;
-      if (sha && (appUpdateAvailable[appId]?.sha === sha ||
-          
-          await revisions.hash(cache) === sha)) return true;
+      if (sha && await revisions.hash(cache) === sha) {
+        delete appUpdateAvailable[appId];
+        return true;
+      }
+      if (sha && appUpdateAvailable[appId]?.sha === sha && appUpdateAvailable[appId].rawUrl === rawUrl) return true;
       const html = await revisions.download(rawUrl, sha);
       if (rawUrl !== toRawGitHubUrl(app.rawUrl)) return false;
       if (html !== cache) {
@@ -4543,7 +4606,11 @@ function checkAppDocument(html){
             if (activeViewId === 'dashboard' && !manual) await renderDashboard();
           }
           return ok;
-        }).catch(() => false).finally(() => updateChecks.delete(appId));
+        }).catch(error => {
+          updateErrors.set(appId, window.deskGitHubRevisions.describe(error));
+          try { localStorage.removeItem('desk.remoteCheck.'+appId); } catch {}
+          return false;
+        }).finally(() => updateChecks.delete(appId));
         updateChecks.set(appId, check);
       }
       return updateChecks.get(appId);
@@ -8483,9 +8550,16 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
 
     async function checkAllApps(manual) {
       const ids = appsList.map(app => app.id);
-      const result = await Promise.all(ids.map(id => checkAppUpdateInBackground(id, manual)));
+      const result = [];
+      // Check one repository first so the rest can respect a shared rate limit.
+      for (let i=0; i<ids.length;) {
+        const batch=ids.slice(i,i+(i ? 3 : 1));
+        result.push(...await Promise.all(batch.map(id=>checkAppUpdateInBackground(id,manual))));
+        i+=batch.length;
+      }
       const ok = result.filter(Boolean).length;
-      const summary = { time: Date.now(), ok, total: ids.length };
+      const failures = ids.flatMap((id,i)=>result[i]?[]:[(appsList.find(a=>a.id===id)?.name||id)+' · '+(updateErrors.get(id)||'주소 확인 필요')]);
+      const summary = { time: Date.now(), ok, total: ids.length, failures };
       window.__deskSync = summary;
       refreshAppUpdateReadyBanner();
       await renderDashboard();
@@ -8516,7 +8590,13 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
         const appMessage = apps.status === 'fulfilled'
           ? `앱 ${apps.value.ok}/${apps.value.total}개 확인 · 업데이트 가능 ${available}개`
           : '앱 업데이트 확인에 실패했습니다.';
-        showUpdateStatus(launcherMessage + ' ' + appMessage, failed);
+        const api=window.deskGitHubRevisions;
+        const details = [...api.errors].filter(([url])=>url.includes('/Launcher/')).map(([,message])=>message);
+        const note=api.usedFallback() ? 'GitHub 원본으로 대체 확인' : '';
+        const failures=apps.status==='fulfilled' ? apps.value.failures : [api.describe(apps.reason)];
+        const reason=state==='unavailable' && !details.length ? '런처 파일 검증 또는 로컬 저장 상태를 확인해 주세요.' : '';
+        const extra=[note,api.limitNotice(),reason,...(failed ? [...failures,...details].map(msg=>msg.replace(api.limitNotice()+' · ','')) : [])].filter(Boolean);
+        showUpdateStatus(launcherMessage + ' ' + appMessage + (extra.length?' · '+[...new Set(extra)].join(' / '):''), failed);
       } catch (error) {
         console.error('업데이트 확인 오류', error);
         showUpdateStatus('업데이트 확인 중 오류가 발생했습니다. 다시 시도해 주세요.', true);
@@ -8602,7 +8682,8 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
         }
         const ready = appUpdateAvailable[app.id];
         if (!ready && cached) {
-          showToast(`[${app.name}] 새 버전이 없거나 버전 확인에 실패했습니다. 저장된 앱을 계속 사용합니다.`);
+          const reason=updateErrors.get(app.id);
+          showToast('['+app.name+'] '+(reason||'최신 버전입니다.'),reason?'error':'info');
           return;
         }
         const htmlCode = ready?.rawUrl === rawUrl ? ready.cachedHtml :
@@ -8895,6 +8976,7 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
           updated.push({ label, url, primary });
         }
       });
+      launcherSettings.hideNaverMail=!updated.some(it=>/^https?:\/\/mail\.naver\.com(?:[/?#]|$)/i.test(it.url));
       launcherSettings.quickLinks = updated;
       await saveSettings();
       renderQuickLinksButtons();
@@ -13368,6 +13450,7 @@ function closeCommandPalette() {}
   ];
   let lastCheckedAt=Date.now();
   if(typeof SVG_ICONS==="object"&&SVG_ICONS){void 0;}
+  const isMailLink = item => !!item && /^https?:\/\/mail\.naver\.com(?:[/?#]|$)/i.test(String(item.url).trim());
   function ensureV4Settings(){
     if(typeof launcherSettings==="undefined"||!launcherSettings)return;
     if(!Array.isArray(launcherSettings.companyInfo)||launcherSettings.companyInfo.length===0){
@@ -13378,17 +13461,21 @@ function closeCommandPalette() {}
     if(!Array.isArray(ql)||(isLegacyDefault&&!launcherSettings.dockLinksVersion)){
       launcherSettings.quickLinks=DEFAULT_V4_LINKS.map(x=>({...x}));
     }
-    // Migrate formerly injected shortcuts once. An explicitly saved list may be empty.
+    const links=launcherSettings.quickLinks;
+    const mail=links.find(isMailLink);
+    if(mail){
+      if(!String(mail.label||'').trim())mail.label='네이버 메일';
+    }else if(launcherSettings.hideNaverMail!==true){
+      links.push({label:"네이버 메일",url:"https://mail.naver.com",primary:false});
+    }
     if(launcherSettings.dockLinksVersion!==2){
-      const links=launcherSettings.quickLinks;
-      if(!links.some(x=>x && /^https?:\/\/mail\.naver\.com(?:[/?#]|$)/i.test(String(x.url).trim())))
-        links.push({label:"네이버 메일",url:"https://mail.naver.com",primary:false});
       if(!launcherSettings._v407InstaAdded&&!links.some(x=>x && /insta|인스타/i.test(x.url+" "+x.label)))
         links.push({label:"인스타그램",url:"https://www.instagram.com",primary:false});
       launcherSettings.dockLinksVersion=2;
     }
   }
   function pickLinkMeta(item){
+    if(isMailLink(item))return {icon:LINK_ICONS.navermail,accent:"#03a64a"};
     const s=(String(item&&item.label||"")+" "+String(item&&item.url||"")).toLowerCase();
     if(/intra|venta|그룹웨어/.test(s))return {icon:LINK_ICONS.groupware,accent:"#2563eb"};
     if(/coupang|쿠팡/.test(s))return {icon:LINK_ICONS.coupang,accent:"#e11d48"};
@@ -13440,7 +13527,7 @@ function closeCommandPalette() {}
     const lBox=document.getElementById("footer-quick-links");
     if(lBox&&typeof launcherSettings!=="undefined"&&launcherSettings){
       const signature=JSON.stringify(launcherSettings.quickLinks);
-      if(lBox.dataset.links===signature && lBox.childElementCount===launcherSettings.quickLinks.length)return;
+      if((!launcherSettings.quickLinks.some(isMailLink)||lBox.querySelector('[data-z-ql-brand="navermail"] svg')) && lBox.dataset.links===signature && lBox.childElementCount===launcherSettings.quickLinks.length)return;
       lBox.innerHTML="";
       (launcherSettings.quickLinks||[]).forEach(item=>{
         if(!item||!item.label||!item.url)return;
@@ -13543,6 +13630,7 @@ function closeCommandPalette() {}
       if(label&&url)newLinks.push({label,url,primary:idx===0});
     });
     launcherSettings.companyInfo=newComp.length?newComp:DEFAULT_V4_COMPANY.map(x=>({...x}));
+    launcherSettings.hideNaverMail=!newLinks.some(isMailLink);
     launcherSettings.quickLinks=newLinks;
     launcherSettings.dockLinksVersion=2;
     if(typeof saveSettings==="function")await saveSettings();
