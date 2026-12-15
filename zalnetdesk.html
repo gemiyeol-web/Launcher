@@ -3770,7 +3770,7 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
     /* =========================================================================
        1. 런처 버전 및 앱별 시그니처 컬러 팔레트
        ========================================================================= */
-    const LAUNCHER_VERSION = 'v4.5.10';
+    const LAUNCHER_VERSION = 'v4.5.11';
     document.getElementById('settings-launcher-version').textContent = LAUNCHER_VERSION;
 
     const APP_COLOR_PALETTE = {
@@ -5947,6 +5947,7 @@ function checkAppDocument(html){
             launcherSettings = {
               ...launcherSettings,
               ...parsed.settings,
+              dockLinksVersion: Array.isArray(parsed.settings.quickLinks) ? parsed.settings.dockLinksVersion : launcherSettings.dockLinksVersion,
               sharedExcelEnabled: parsed.settings.sharedExcelEnabled !== false,
               sharedExcelInputMappings: (parsed.settings.sharedExcelInputMappings && typeof parsed.settings.sharedExcelInputMappings === 'object')
                 ? parsed.settings.sharedExcelInputMappings
@@ -13378,13 +13379,13 @@ function closeCommandPalette() {}
       launcherSettings.quickLinks=DEFAULT_V4_LINKS.map(x=>({...x}));
     }
     // Migrate formerly injected shortcuts once. An explicitly saved list may be empty.
-    if(!launcherSettings.dockLinksVersion){
+    if(launcherSettings.dockLinksVersion!==2){
       const links=launcherSettings.quickLinks;
-      if(!links.some(x=>x && /mail\.naver\.com|네이버\s*메일|naver\s*mail/i.test(x.url+" "+x.label)))
+      if(!links.some(x=>x && /^https?:\/\/mail\.naver\.com(?:[/?#]|$)/i.test(String(x.url).trim())))
         links.push({label:"네이버 메일",url:"https://mail.naver.com",primary:false});
       if(!launcherSettings._v407InstaAdded&&!links.some(x=>x && /insta|인스타/i.test(x.url+" "+x.label)))
         links.push({label:"인스타그램",url:"https://www.instagram.com",primary:false});
-      launcherSettings.dockLinksVersion=1;
+      launcherSettings.dockLinksVersion=2;
     }
   }
   function pickLinkMeta(item){
@@ -13439,7 +13440,7 @@ function closeCommandPalette() {}
     const lBox=document.getElementById("footer-quick-links");
     if(lBox&&typeof launcherSettings!=="undefined"&&launcherSettings){
       const signature=JSON.stringify(launcherSettings.quickLinks);
-      if(lBox.dataset.links===signature)return;
+      if(lBox.dataset.links===signature && lBox.childElementCount===launcherSettings.quickLinks.length)return;
       lBox.innerHTML="";
       (launcherSettings.quickLinks||[]).forEach(item=>{
         if(!item||!item.label||!item.url)return;
@@ -13447,6 +13448,7 @@ function closeCommandPalette() {}
         const btn=document.createElement("button");
         btn.type="button";
         btn.className="z-v4-icon-link";
+        if(meta.icon===LINK_ICONS.navermail)btn.dataset.zQlBrand="navermail";
         btn.style.setProperty("--link-accent",meta.accent);
         btn.setAttribute("aria-label",item.label);
         btn.innerHTML=`${meta.icon}<span class="z-tip">${escapeHtml(item.label)}</span>`;
@@ -13542,7 +13544,7 @@ function closeCommandPalette() {}
     });
     launcherSettings.companyInfo=newComp.length?newComp:DEFAULT_V4_COMPANY.map(x=>({...x}));
     launcherSettings.quickLinks=newLinks;
-    launcherSettings.dockLinksVersion=1;
+    launcherSettings.dockLinksVersion=2;
     if(typeof saveSettings==="function")await saveSettings();
     renderSettingsDockManager();
     renderUtilityFooter();
@@ -15236,6 +15238,28 @@ function closeCommandPalette() {}
       const top=overlay?Math.ceil(hdrH()/s):0, bottom=overlay?pb:0;
       const txt=`@layer launcherInsets {
         html:root {scroll-padding-block:${top}px ${bottom}px!important;padding-block:${top}px ${bottom}px!important;box-sizing:border-box!important;}
+        html:root:is(.cp-ready,:has(#careRail)) {
+          --space:14px!important;--gap:14px!important;
+          --cp-top:${top}px!important;--host-top:${top}px!important;
+          --cp-bottom:${bottom}px!important;--host-bottom:${bottom}px!important;
+        }
+        html:root body:has(>#careRail,>#cp-rail) {
+          position:relative!important;margin:0!important;padding-block:14px!important;
+          box-sizing:border-box!important;height:auto!important;min-height:calc(100dvh - ${top+bottom}px)!important;
+          overflow:visible!important;
+        }
+        html:root body:has(>#careRail)::before,html:root body>.cp-shell-frame {
+          position:absolute!important;inset:14px!important;height:auto!important;
+        }
+        html:root body:has(>#careRail,>#cp-rail)>.container {
+          margin-block:0!important;padding-top:15px!important;overflow:visible!important;height:auto!important;
+        }
+        html:root body:has(>#careRail) .care-heading,html:root body #cp-heading {
+          position:static!important;margin-top:0!important;min-height:40px!important;
+        }
+        @media(min-width:851px){
+          html:root body:has(>#careRail) .question-list {height:max(370px,calc(100dvh - ${bottom}px - 40px))!important}
+        }
         html:root body:is(#sales-desktop,:has(#z-lg-shell)) {min-height:calc(100dvh - ${top+bottom}px)!important}
         html:root body #z-lg-shell {min-height:calc(100dvh - ${top+bottom}px - 2 * var(--space))!important}
         html:root body #z-lg-shell #z-lg-rail {top:calc(${top}px + var(--space))!important;height:calc(100dvh - ${top+bottom}px - 2 * var(--space))!important}
