@@ -2492,12 +2492,8 @@ html.theme-dark body #dashboard-view #btn-update-all:not(.hidden) {
     }
   }
 
-  async function runLauncherAndAppsUpdate() {
-    const result = await window.checkDesktopLauncherUpdate?.(true);
-    if (result === 'saved') window.showToast?.('새 런처를 저장했습니다. 다음 실행부터 적용됩니다.');
-    if (result === 'current') window.showToast?.('설치된 런처가 최신 상태입니다.');
-    if (result === 'unavailable') window.showToast?.('런처 업데이트를 확인하지 못했습니다.', 'error');
-    await window.syncAllMetadataFromGitHub?.(true);
+  function runLauncherAndAppsUpdate() {
+    return window.syncAllMetadataFromGitHub(true);
   }
 
   function enhanceFooterLinks() {
@@ -3154,7 +3150,7 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
             RUNNING (<span id="running-count">0</span>)
           </button>
 
-          <button type="button" id="btn-sync-all" onclick="syncAllMetadataFromGitHub(true)" title="GitHub에서 모든 앱의 최신 버전 및 업데이트 일자 확인" class="w-8 h-8 border border-line bg-surface hover:bg-subtle flex items-center justify-center text-sm transition-transform duration-300 rounded">
+          <button type="button" id="btn-sync-all" onclick="syncAllMetadataFromGitHub(true)" title="GitHub에서 런처와 앱 업데이트 확인" class="w-8 h-8 border border-line bg-surface hover:bg-subtle flex items-center justify-center text-sm transition-transform duration-300 rounded">
             ↻
           </button>
         </div>
@@ -3442,13 +3438,14 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
               <div class="border-t border-linelight pt-3 flex items-center justify-between gap-2 flex-wrap">
                 <div>
                   <div class="text-xs font-medium text-ink">Launcher version</div>
-                  <div id="settings-launcher-version" class="font-mono text-[11px] text-inkmuted mt-0.5">v4.5.0 (ArtCraft Monochrome &amp; Utility Dock)</div>
+                  <div id="settings-launcher-version" class="font-mono text-[11px] text-inkmuted mt-0.5"></div>
                 </div>
-                <button type="button" onclick="syncAllMetadataFromGitHub(true)" class="btn-settings">
+                <button type="button" id="settings-check-updates" onclick="syncAllMetadataFromGitHub(true)" class="btn-settings">
                   <span>↻</span>
-                  <span>업데이트 지금 확인</span>
+                  <span id="settings-update-label">업데이트 지금 확인</span>
                 </button>
               </div>
+              <div id="settings-update-result" class="text-xs text-ink" role="status" aria-live="polite" hidden></div>
             </div>
 
             <!-- 카드 6: APPEARANCE -->
@@ -3782,7 +3779,8 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
     /* =========================================================================
        1. 런처 버전 및 앱별 시그니처 컬러 팔레트
        ========================================================================= */
-    const LAUNCHER_VERSION = 'v4.5.8';
+    const LAUNCHER_VERSION = 'v4.5.9';
+    document.getElementById('settings-launcher-version').textContent = LAUNCHER_VERSION;
 
     const APP_COLOR_PALETTE = {
       coral: {
@@ -8471,25 +8469,75 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
     }
 
     /* GitHub 메타데이터 병렬 조회 (8초 타임아웃) + 오프라인 대비 CDN 사전 캐싱 */
-    async function syncAllMetadataFromGitHub(showFeedback = false) {
+    let manualUpdateCheck = null;
+
+    function showUpdateStatus(message, failed = false) {
+      const result = document.getElementById('settings-update-result');
+      result.hidden = false;
+      result.textContent = message;
+      showToast(message, failed ? 'error' : 'info');
+    }
+
+    function setUpdateBusy(busy) {
+      const label = document.getElementById('settings-update-label');
+      label.textContent = busy ? '확인 중…' : '업데이트 지금 확인';
+      for (const id of ['settings-check-updates', 'btn-sync-all']) {
+        const button = document.getElementById(id);
+        button.disabled = busy;
+        button.setAttribute('aria-busy', String(busy));
+      }
+      document.getElementById('btn-sync-all').classList.toggle('animate-spin', busy);
+    }
+
+    async function checkAllApps(manual) {
+      const ids = appsList.map(app => app.id);
+      const result = await Promise.all(ids.map(id => checkAppUpdateInBackground(id, manual)));
+      const ok = result.filter(Boolean).length;
+      const summary = { time: Date.now(), ok, total: ids.length };
+      window.__deskSync = summary;
+      refreshAppUpdateReadyBanner();
+      await renderDashboard();
+      return summary;
+    }
+
+    async function checkDesktopAndApps() {
       if (isOfflineNow()) {
-        if (showFeedback) showToast('오프라인 상태입니다. 연결 후 업데이트를 확인할 수 있습니다.', 'error');
+        showUpdateStatus('오프라인 상태입니다. 인터넷 연결 후 다시 확인해 주세요.', true);
         return;
       }
-      const btn = document.getElementById('btn-sync-all');
-      btn?.classList.add('animate-spin');
+      setUpdateBusy(true);
       try {
-        const result = await Promise.all(appsList.map(app => checkAppUpdateInBackground(app.id, showFeedback)));
-        const checked = result.filter(Boolean).length;
+        showUpdateStatus('GitHub에서 런처와 앱 업데이트를 확인하고 있습니다.');
+        const [desktop, apps] = await Promise.allSettled([
+          Promise.resolve().then(() => window.checkDesktopLauncherUpdate?.(true)),
+          checkAllApps(true)
+        ]);
+        const state = desktop.status === 'fulfilled' ? desktop.value : 'unavailable';
+        const launcherMessage = {
+          saved: '새 런처를 저장했습니다. 완전히 종료한 뒤 다시 실행하면 적용됩니다.',
+          current: '런처가 최신 상태입니다.',
+          unavailable: '런처 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.'
+        }[state] || '런처 자체 업데이트는 데스크톱 앱에서 확인할 수 있습니다.';
+        const failed = !['saved', 'current'].includes(state) ||
+          apps.status === 'rejected' || apps.value.ok !== apps.value.total;
         const available = Object.keys(appUpdateAvailable).length;
-        window.__deskSync = { time: Date.now(), ok: checked, total: appsList.length };
-        if (showFeedback) showToast('버전 확인 ' + checked + ' / ' + appsList.length + '개 · 업데이트 ' + available + '개',
-          checked === appsList.length ? 'info' : 'error');
-        refreshAppUpdateReadyBanner();
-        await renderDashboard();
+        const appMessage = apps.status === 'fulfilled'
+          ? `앱 ${apps.value.ok}/${apps.value.total}개 확인 · 업데이트 가능 ${available}개`
+          : '앱 업데이트 확인에 실패했습니다.';
+        showUpdateStatus(launcherMessage + ' ' + appMessage, failed);
+      } catch (error) {
+        console.error('업데이트 확인 오류', error);
+        showUpdateStatus('업데이트 확인 중 오류가 발생했습니다. 다시 시도해 주세요.', true);
       } finally {
-        btn?.classList.remove('animate-spin');
+        setUpdateBusy(false);
       }
+    }
+
+    function syncAllMetadataFromGitHub(showFeedback = false) {
+      if (manualUpdateCheck) return manualUpdateCheck;
+      if (!showFeedback) return isOfflineNow() ? Promise.resolve() : checkAllApps(false);
+      manualUpdateCheck = checkDesktopAndApps().finally(() => { manualUpdateCheck = null; });
+      return manualUpdateCheck;
     }
 
     async function closeRunningAppSilently(appId) {
@@ -8611,7 +8659,7 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
 
     async function updateAllAvailableApps() {
       const targetIds = Object.keys(appUpdateAvailable).filter(id => !!appUpdateAvailable[id]);
-      if (targetIds.length === 0) return;
+      if (targetIds.length === 0) return syncAllMetadataFromGitHub(true);
 
       const batchBtn = document.getElementById('btn-update-all');
       if (batchBtn) batchBtn.disabled = true;
@@ -8622,7 +8670,13 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
 
       const runningTargets = targetIds.filter(id => runningAppIds.has(id));
       if (runningTargets.length > 0) {
-        await createPreUpdateBackup('batch', runningTargets);
+        try {
+          await createPreUpdateBackup('batch', runningTargets);
+        } catch (error) {
+          if (batchBtn) batchBtn.disabled = false;
+          showToast('업데이트 전 백업에 실패했습니다. ' + error.message, 'error');
+          return;
+        }
       }
 
       for (const appId of targetIds) {
@@ -13345,8 +13399,8 @@ function closeCommandPalette() {}
   }
   function formatCheckedAgo(){
     const result=window.__deskSync;
-    if(!result)return (navigator.onLine?'업데이트 확인':'오프라인')+' · USING ZALNETDESK AND GITHUB';
-    if(result.ok<result.total)return '버전 확인 '+result.ok+' / '+result.total+' · USING ZALNETDESK AND GITHUB';
+    if(!result)return (navigator.onLine?'CHECK FOR UPDATES':'OFFLINE')+' · USING ZALNETDESK AND GITHUB';
+    if(result.ok<result.total)return 'CHECKED '+result.ok+' / '+result.total+' · USING ZALNETDESK AND GITHUB';
     lastCheckedAt=result.time;
     const mins=Math.max(0,Math.floor((Date.now()-lastCheckedAt)/60000));
     return "CHECKED "+(mins===0?"JUST NOW":(mins+" MIN AGO"))+" · USING ZALNETDESK AND GITHUB";
@@ -13375,7 +13429,7 @@ function closeCommandPalette() {}
         st=document.createElement("span");
         st.id="footer-status-text";
         st.title="클릭하여 GitHub 최신 버전 다시 확인";
-        st.onclick=function(){lastCheckedAt=Date.now();st.textContent=formatCheckedAgo();if(typeof syncAllMetadataFromGitHub==="function")syncAllMetadataFromGitHub(true);};
+        st.onclick = () => syncAllMetadataFromGitHub(true);
         cBox.appendChild(st);
       }
       st.textContent=formatCheckedAgo();
