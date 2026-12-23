@@ -1,0 +1,8 @@
+@layer launcherDensity {
+  @media (min-width: 1000px) {
+    #dashboard-view {
+      zoom: 1;
+      inset-inline: 5% !important;
+    }
+  }
+}

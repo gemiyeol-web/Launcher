@@ -1,0 +1,119 @@
+<div id="classify-bar-desc" class="text-xs text-ink font-medium mt-0.5 break-all"></div>
+      </div>
+      <button type="button" onclick="dismissPendingExcelClassification()" title="닫기" class="h-6 w-6 border border-line bg-surface hover:bg-subtle text-xs rounded shrink-0">✕</button>
+    </div>
+    <div id="classify-bar-actions" class="flex items-center gap-1.5 flex-wrap"></div>
+    <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-linelight text-[11px] text-inksec flex-wrap">
+      <label id="classify-remember-wrap" class="flex items-center gap-1.5 cursor-pointer">
+        <input type="checkbox" id="classify-remember-checkbox" checked class="w-3.5 h-3.5 accent-ink" />
+        <span>이 업로드 창 기억하기 (다음부터 자동 등록)</span>
+      </label>
+      <span id="classify-input-hint" class="font-mono text-[10px] text-inkmuted truncate max-w-[200px]"></span>
+    </div>
+  </div>
+
+  <!-- 모달 1: 프로그램 정보 수정 및 신규 추가 -->
+  <div id="edit-modal" class="hidden fixed inset-0 bg-black/45 items-center justify-center z-50 p-4">
+    <div class="bg-surface border border-ink w-full max-w-lg max-h-[88vh] flex flex-col shadow-xl rounded-md overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-line flex justify-between items-center font-bold text-sm">
+        <span id="edit-modal-title">프로그램 정보 및 이름 변경</span>
+        <button type="button" onclick="closeModal('edit-modal')" class="h-7 w-7 border border-line bg-surface hover:bg-subtle flex items-center justify-center text-xs rounded">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex flex-col gap-3.5 text-[13px]">
+        <input type="hidden" id="edit-app-id" />
+        <input type="hidden" id="edit-app-color" value="indigo" />
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-semibold text-inksec">GitHub HTML 주소 (일반 주소 또는 Raw 주소)</label>
+          <div class="flex gap-1.5">
+            <input type="text" id="edit-app-url" placeholder="https://github.com/아이디/저장소/blob/main/파일.html" class="flex-1 h-8 px-2.5 border border-line bg-surface text-ink text-xs font-mono outline-none focus:border-ink rounded" />
+            <button type="button" onclick="autoFillFromGitHubUrl()" class="h-8 px-2.5 bg-subtle border border-line text-xs font-medium hover:opacity-80 shrink-0 rounded">자동 인식</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="sm:col-span-2 flex flex-col gap-1">
+            <label class="text-xs font-semibold text-inksec">프로그램 표시 이름</label>
+            <input type="text" id="edit-app-name" placeholder="예: 마진 시뮬레이터" class="h-8 px-2.5 border border-line bg-surface text-ink text-xs outline-none focus:border-ink rounded" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-semibold text-inksec">카테고리 태그</label>
+            <input type="text" id="edit-app-category" placeholder="예: FINANCE" maxlength="16" class="h-8 px-2.5 border border-line bg-surface text-ink text-xs font-mono uppercase outline-none focus:border-ink rounded" />
+          </div>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-semibold text-inksec">시그니처 컬러</label>
+          <div id="edit-app-color-picker" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-semibold text-inksec">부제목 (역할 요약)</label>
+          <input type="text" id="edit-app-subtitle" placeholder="예: Margin & Cost Simulator" class="h-8 px-2.5 border border-line bg-surface text-ink text-xs outline-none focus:border-ink rounded" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-semibold text-inksec">상세 설명</label>
+          <input type="text" id="edit-app-desc" placeholder="프로그램에 대한 간단한 설명" class="h-8 px-2.5 border border-line bg-surface text-ink text-xs outline-none focus:border-ink rounded" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-semibold text-inksec">버전 태그 (AUTO 입력 시 GitHub 코드에서 자동 감지)</label>
+          <input type="text" id="edit-app-version" placeholder="AUTO" class="h-8 px-2.5 border border-line bg-surface text-ink text-xs font-mono outline-none focus:border-ink rounded" />
+        </div>
+        <label class="flex items-center gap-2 text-xs text-ink pt-1 cursor-pointer">
+          <input type="checkbox" id="edit-app-exclude-backup" class="w-4 h-4 accent-ink" />
+          <span>백업 및 다른 PC 복원에서 제외 (개인 PC 전용 로컬 폴더 설정 보호)</span>
+        </label>
+      </div>
+      <div class="px-4 py-3 border-t border-line bg-canvas flex justify-between items-center gap-2">
+        <div class="flex gap-1.5">
+          <button type="button" id="btn-reload-source" onclick="reloadAppFromModal()" class="h-8 px-2.5 bg-surface border border-line text-xs hover:bg-subtle rounded">🔄 최신 코드 재시작</button>
+          <button type="button" id="btn-rollback-source" onclick="rollbackAppFromModal()" class="hidden h-8 px-2.5 bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-medium hover:bg-amber-500/25 rounded">⏪ 직전 버전 롤백</button>
+          <button type="button" id="btn-delete-app" onclick="deleteAppFromModal()" class="h-8 px-2.5 bg-surface border border-red-400 text-red-600 text-xs hover:bg-red-500/10 rounded">삭제</button>
+        </div>
+        <div class="flex gap-1.5">
+          <button type="button" onclick="closeModal('edit-modal')" class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle rounded">취소</button>
+          <button type="button" onclick="saveAppEdit()" class="h-8 px-3.5 btn-solid border text-xs font-medium rounded">저장하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 2: 백업 데이터 관리 및 저장 경로 설정 -->
+  <div id="backup-modal" class="hidden fixed inset-0 bg-black/45 items-center justify-center z-50 p-4">
+    <div class="bg-surface border border-ink w-full max-w-xl max-h-[88vh] flex flex-col shadow-xl rounded-md overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-line flex justify-between items-center font-bold text-sm">
+        <span>💾 백업 데이터 및 저장 폴더 관리</span>
+        <button type="button" onclick="closeModal('backup-modal')" class="h-7 w-7 border border-line bg-surface hover:bg-subtle flex items-center justify-center text-xs rounded">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex flex-col gap-3.5 text-[13px]">
+        <div class="bg-canvas border border-line p-3 flex flex-col gap-2 rounded">
+          <div class="flex justify-between items-center gap-2 flex-wrap">
+            <span class="font-mono text-[10px] font-bold text-inksec tracking-[0.06em]">DATA STORAGE DIRECTORY</span>
+
+          </div>
+          <div id="modal-data-path" class="font-mono text-[11px] text-ink break-all bg-surface border border-linelight px-2 py-1.5 rounded"></div>
+          <div class="flex items-center justify-between gap-2 pt-0.5 text-[11px]">
+            <span class="text-inksec">당일 자동 백업 상태 (LocalStorage + Excel IndexedDB 포함)</span>
+            <span id="modal-auto-backup-status" class="font-mono text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-400">AUTO BACKUP: READY</span>
+          </div>
+        </div>
+
+        <div class="flex gap-2 flex-wrap">
+          <button type="button" onclick="createFullBackup()" class="h-8 px-3 btn-solid text-xs font-medium rounded">+ 현재 전체 데이터 백업 생성</button>
+          <button type="button" onclick="triggerManualAutoDailyRefresh()" class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle rounded">🔄 당일 자동백업 지금 갱신</button>
+          <button type="button" onclick="exportBackupFile()" class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle rounded">📤 JSON 파일로 내보내기</button>
+          <label class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle flex items-center cursor-pointer rounded">
+            <span>📥 백업 파일 불러오기 (구버전·개별 JSON 호환)</span>
+            <input type="file" accept=".json" class="hidden" onchange="importBackupFile(event)" />
+          </label>
+        </div>
+
+        <div class="font-mono text-[10px] text-inkmuted tracking-[0.08em] pb-1.5 border-b border-linelight flex justify-between items-center">
+          <span>SAVED SNAPSHOTS (AUTO DAILY 14 DAYS + PRE-UPDATE + MANUAL)</span>
+          <button type="button" onclick="openDataFolder()" class="underline hover:text-ink">저장 폴더 열기 ↗</button>
+        </div>
+        <div id="backup-list" class="flex flex-col gap-2">
+          <p class="text-inkmuted text-xs">백업 목록을 불러오는 중...</p>
+        </div>
+
+        <div class="font-mono text-[10px] text-inkmuted tracking-[0.08em] pb-1.5 border-b border-linelight mt-2 flex justify-between items-center gap-2 flex-wrap">
+          <span>INDIVIDUAL APP DATA RESET (개별 데이터 초기화)</span>
+          <span class="text-[9.5px] text-inksec">※ PC별 로컬 폴더 설정 앱은 백업에서 자동 제외</span>
+        </div>
+        

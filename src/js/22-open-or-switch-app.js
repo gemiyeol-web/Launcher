@@ -1,0 +1,258 @@
+async function openOrSwitchApp(appId, forceReload = false, skipPreSync = false, backgroundOnly = false) {
+      const app = appsList.find(a => a.id === appId);
+      if (!app) return;
+
+      if (openingAppLocks.has(appId)) return;
+      openingAppLocks.add(appId);
+
+      try {
+        if (!backgroundOnly) {
+          activeViewId = appId;
+          document.getElementById('dashboard-view').classList.add('hidden');
+
+          updateHeaderViewControls();
+        }
+
+        const container = document.getElementById('workspaces-container');
+        let frame = document.getElementById(`frame-${appId}`);
+
+        if (!frame || forceReload) {
+          const priorFrame=frame;
+          if (!backgroundOnly) {
+            showToast(`[${app.name}] 프로그램을 준비하는 중...`);
+          }
+          const rawUrl = toRawGitHubUrl(app.rawUrl);
+          if(firstDownloads.has(appId)) await firstDownloads.get(appId);
+          const cachedHtml = await loadPackagedApp(app, rawUrl, await readAppHtmlCache(appId));
+          let htmlCode = '';
+          let usedOfflineFallback = false;
+          let offlineInlinedCount = 0;
+          if (cachedHtml) {
+            htmlCode = cachedHtml;
+            usedOfflineFallback = isOfflineNow();
+            if (!usedOfflineFallback) {
+              precacheAppVendorAssets(htmlCode);
+              if (forceReload || launcherSettings.updateMode !== 'manual') {
+                setTimeout(() => checkAppUpdateInBackground(appId, forceReload), 1200);
+              }
+            }
+          } else if (isOfflineNow()) {
+            throw new Error('오프라인 상태이며 로컬 캐시가 없습니다. 인터넷 연결 시 1회 이상 실행해 주세요.');
+          } else {
+            try {
+              const reqUrl = forceReload ? `${rawUrl}${rawUrl.includes('?')?'&':'?'}t=${Date.now()}` : rawUrl;
+              const reqCache = forceReload ? 'no-store' : 'no-cache';
+              const res = await fetchWithTimeout(reqUrl, { cache: reqCache }, 8000);
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              htmlCode = checkAppDocument(await res.text());
+              updateOfflineBadgeUI(false);
+              appLastCheckedAt[appId] = Date.now();
+
+              const changedFromCache = !cachedHtml || htmlCode !== cachedHtml;
+              if (changedFromCache) {
+                await writeAppHtmlCache(appId, htmlCode, true);
+                app.lastUpdated = getTodayDateString();
+              }
+              precacheAppVendorAssets(htmlCode);
+              delete appUpdateAvailable[appId];
+              delete dismissedUpdateBannerFor[appId];
+
+              let verChanged = false;
+              if (!app.versionManual) {
+                const detectedVer = detectVersionFromHtml(htmlCode, rawUrl);
+                if (detectedVer && app.version !== detectedVer) {
+                  app.version = detectedVer;
+                  verChanged = true;
+                }
+              }
+              if (changedFromCache || verChanged || app.pendingSourceRefresh) {
+                delete app.pendingSourceRefresh;
+                await saveLauncherConfig();
+              }
+            } catch (fetchErr) {
+              if (cachedHtml) {
+                htmlCode = cachedHtml;
+                usedOfflineFallback = true;
+                updateOfflineBadgeUI();
+              } else {
+                throw fetchErr;
+              }
+            }
+          }
+
+          if (usedOfflineFallback || isOfflineNow()) {
+            const vendorResult = await inlineCachedVendorAssets(htmlCode);
+            htmlCode = vendorResult.html;
+            offlineInlinedCount = vendorResult.inlinedCount;
+          }
+
+          if (priorFrame && !priorFrame.isConnected) return;
+          if (priorFrame && !skipPreSync) await syncAndFlushBeforeBackup([appId]);
+          const initialStore = await preloadAppStorage(appId);
+          const initialIdb = await preloadAppIdb(appId);
+          const forceIdb = pendingForceIdbRestore.has(appId);
+          pendingForceIdbRestore.delete(appId);
+
+          if (Object.keys(initialIdb || {}).length > 0 || forceIdb) {
+            pendingHydratePayloads[appId] = { idbData: initialIdb, forceRestore: forceIdb };
+          } else {
+            delete pendingHydratePayloads[appId];
+          }
+
+          const bridgedHtml = injectLauncherBridgeIntoHtml(
+            htmlCode,
+            appId,
+            initialStore,
+            initialIdb,
+            forceIdb,
+            !!launcherSettings.sandboxMode
+          );
+          const useSrcdoc = (typeof location !== "undefined" && location.protocol === "file:");
+          if(priorFrame && !priorFrame.isConnected)return;
+          const oldUrl=blobUrls[appId];
+          frame = document.createElement("iframe");
+          frame.id = `frame-${appId}`;
+          frame.className = "app-frame";
+          if (useSrcdoc) {
+            frame.srcdoc = bridgedHtml;
+          } else {
+            const blob = new Blob([bridgedHtml], { type: "text/html;charset=utf-8" });
+            const blobUrl = URL.createObjectURL(blob);
+            blobUrls[appId] = blobUrl;
+            frame.src = blobUrl;
+          }
+          frame.onload = () => {
+            window.zalnetDesktopAppearance?.applyTo(frame.contentDocument, appId);
+            window.refreshDeskPalette?.(frame);
+            try {
+              if (frame.contentWindow) {
+                frame.contentWindow.postMessage(getThemePayloadForApp(appId), '*');
+              }
+            } catch (_) {}
+            if (activeViewId === appId) {
+              refreshSharedExcelBanner();
+            }
+          };
+          if (priorFrame) priorFrame.remove();
+          container.appendChild(frame);
+          if(oldUrl){URL.revokeObjectURL(oldUrl); if(blobUrls[appId]===oldUrl)delete blobUrls[appId]}
+          runningAppIds.add(appId);
+          sleepingAppIds.delete(appId);
+          if (!openTabOrder.includes(appId)) {
+            openTabOrder.push(appId);
+          }
+
+          if (usedOfflineFallback && !backgroundOnly) {
+            const libMsg = offlineInlinedCount > 0 ? ` (로컬 라이브러리 ${offlineInlinedCount}개 로드)` : '';
+            showToast(`[${app.name}] 오프라인 캐시 모드로 즉시 실행했습니다.${libMsg}`);
+          }
+        }
+
+        appLastActiveAt[appId] = Date.now();
+        if (!backgroundOnly && activeViewId===appId) {
+          document.querySelectorAll('.app-frame').forEach(f => f.classList.remove('active'));
+          frame.classList.add('active');
+          updateHeaderViewControls();
+          refreshSharedExcelBanner();
+          refreshAppUpdateReadyBanner();
+          renderQuickTabs();
+          saveLastSessionState();
+        } else if(!backgroundOnly){renderQuickTabs();updateHeaderViewControls();if(activeViewId==='dashboard')renderDashboard();}
+      } catch (err) {
+        if (!backgroundOnly && activeViewId===appId) {
+          showToast(`[${app.name}] 실행 실패: ${err.message}`, 'error');
+          const prior=document.getElementById('frame-'+appId);if(prior){document.querySelectorAll('.app-frame').forEach(n=>n.classList.toggle('active',n===prior));updateHeaderViewControls();renderQuickTabs();}else showDashboard();
+        }
+      } finally {
+        openingAppLocks.delete(appId);
+      }
+    }
+
+    async function closeRunningApp(appId, event) {
+      if (event) event.stopPropagation();
+      const app = appsList.find(a => a.id === appId);
+      if (!app) return;
+
+      await syncAndFlushBeforeBackup([appId]);
+      if (!launcherSettings.sandboxMode && !isBackupExcludedApp(appId) && (isDirtyForBackup || !lastAutoBackupLabel)) {
+        await runAutoDailyBackup(isDirtyForBackup);
+      }
+
+      const wasSleeping = sleepingAppIds.has(appId);
+      runningAppIds.delete(appId);
+      sleepingAppIds.delete(appId);
+      openTabOrder = openTabOrder.filter(id => id !== appId);
+      const frame = document.getElementById(`frame-${appId}`);
+      if (frame) frame.remove();
+      if (blobUrls[appId]) {
+        URL.revokeObjectURL(blobUrls[appId]);
+        delete blobUrls[appId];
+      }
+
+      if (activeViewId === appId) {
+        const fallbackId = openTabOrder.find(id => runningAppIds.has(id)) || openTabOrder[openTabOrder.length - 1];
+        if (fallbackId) {
+          await openOrSwitchApp(fallbackId, false);
+        } else {
+          showDashboard();
+        }
+      } else {
+        updateHeaderViewControls();
+        renderQuickTabs();
+        await renderDashboard();
+      }
+      saveLastSessionState();
+      showToast(wasSleeping ? `[${app.name}] 절전 탭을 닫았습니다.` : `[${app.name}] 프로그램이 저장 후 종료되었습니다.`);
+    }
+
+    async function closeAllRunningApps() {
+      const count = openTabOrder.length;
+      if (count === 0) return;
+
+      const ok = await showConfirm(
+        '실행 중인 프로그램 전체 닫기',
+        `현재 열려 있는 ${count}개의 프로그램을 모두 종료할까요?\n(작업 데이터와 당일 자동 백업이 최신 상태로 안전하게 저장됩니다.)`
+      );
+      if (!ok) return;
+
+      await syncAndFlushBeforeBackup();
+      if (!launcherSettings.sandboxMode && (isDirtyForBackup || !lastAutoBackupLabel)) {
+        await runAutoDailyBackup(isDirtyForBackup);
+      }
+
+      for (const appId of [...openTabOrder]) {
+        runningAppIds.delete(appId);
+        sleepingAppIds.delete(appId);
+        const frame = document.getElementById(`frame-${appId}`);
+        if (frame) frame.remove();
+        if (blobUrls[appId]) {
+          URL.revokeObjectURL(blobUrls[appId]);
+          delete blobUrls[appId];
+        }
+      }
+      openTabOrder = [];
+      saveLastSessionState();
+      showDashboard();
+      showToast(`실행 중이던 ${count}개 프로그램을 안전하게 닫았습니다.`);
+    }
+
+    function moveTabLens(tab) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const old = document.querySelector('#quick-tabs [data-z-v85-active="1"]') || tab;
+      const a = old.getBoundingClientRect(), b = tab.getBoundingClientRect();
+      document.getElementById('desk-tab-drop')?.remove();
+      const lens = document.createElement('div');
+      lens.id = 'desk-tab-drop';
+      lens.style.cssText = `position:fixed;pointer-events:none;z-index:94;top:${b.top}px;left:${b.left}px;width:${b.width}px;height:${b.height}px;border-radius:999px;background:linear-gradient(145deg,#ffffff9c,#ffffff18 48%,#ffffff60);border:1px solid #ffffffd9;box-shadow:inset 0 2px 4px #fff9,inset 0 -3px 6px #ffffff75,0 3px 10px #17448e30;backdrop-filter:saturate(170%);`;
+      document.body.append(lens);
+      const dx=a.left+a.width/2-b.left-b.width/2;
+      const anim=lens.animate([
+        {transform:`translateX(${dx}px) scale(${a.width/b.width},1)`,opacity:.8},
+        {transform:`translateX(${dx*.42}px) scale(1.18,.84)`,opacity:1,offset:.38},
+        {transform:'scale(.95,1.08)',opacity:.9,offset:.72},
+        {transform:'scale(1)',opacity:0}
+      ],{duration:490,easing:'cubic-bezier(.25,.65,.35,1)'});
+      anim.onfinish=()=>lens.remove();
+    }
+
+    

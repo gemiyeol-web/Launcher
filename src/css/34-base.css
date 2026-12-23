@@ -1,0 +1,2 @@
+#footer-quick-links button[data-z-ql-brand="navermail"]{display:inline-flex!important;align-items:center;justify-content:center;flex-shrink:0!important;visibility:visible!important;opacity:1!important}
+#footer-quick-links button[data-z-ql-brand="navermail"] svg{display:block!important;width:16px!important;height:16px!important;stroke:currentColor!important}

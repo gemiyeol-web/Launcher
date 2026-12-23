@@ -1,0 +1,2 @@
+html.z-booting body > * { opacity: 0 !important; pointer-events: none !important; }
+html:not(.z-booting) body > * { transition: opacity 0.14s ease-out; }

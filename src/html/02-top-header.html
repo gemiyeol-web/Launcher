@@ -1,0 +1,86 @@
+</style>
+</head>
+<body class="bg-canvas text-ink font-sans h-screen flex flex-col overflow-hidden select-none">
+
+  <!-- 상단 헤더 바 (버전 배지 포함) -->
+  <header id="top-header" class="h-12 bg-surface border-b border-line flex items-center justify-between px-4 shrink-0 z-30">
+    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+      <button type="button" onclick="showDashboard()" title="런처 홈으로 이동 (Ctrl+0)" class="font-black text-[15px] tracking-[0.08em] text-ink flex items-center gap-2 hover:opacity-75 transition-opacity shrink-0">
+        <svg class="zalnetdesk-logo-svg" width="138" height="17" viewBox="0 0 180.6 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ZalnetDesk"><path d="M2.2 3.0 L16.0 3.0 L16.0 5.9 L5.8 16.0 L16.0 16.0 L16.0 19.0 L1.0 19.0 L1.0 16.1 L11.2 6.0 L1.0 6.0 L1.0 4.2 Z M25.7 3.0 L29.1 3.0 L35.6 19.0 L32.2 19.0 L30.6 14.9 L25.2 14.9 L26.3 12.0 L29.5 12.0 L27.4 6.5 L22.6 19.0 L19.2 19.0 Z M38.8 3.0 L42.0 3.0 L42.0 15.9 L52.0 15.9 L50.8 19.0 L38.8 19.0 Z M55.2 3.0 L58.7 3.0 L67.6 14.0 L67.6 3.0 L70.8 3.0 L70.8 19.0 L67.4 19.0 L58.4 7.9 L58.4 19.0 L55.2 19.0 Z M74.0 3.0 L87.6 3.0 L86.5 6.0 L77.2 6.0 L77.2 16.0 L87.6 16.0 L87.6 19.0 L74.0 19.0 Z M78.6 9.5 L86.2 9.5 L85.2 12.4 L78.6 12.4 Z M90.8 3.0 L105.8 3.0 L104.6 6.1 L99.9 6.1 L99.9 19.0 L96.7 19.0 L96.7 6.1 L90.8 6.1 Z" fill="currentColor"/><path d="M110.4 3.0 L121.4 3.0 L125.8 7.4 L125.8 14.6 L121.4 19.0 L110.4 19.0 Z M113.6 6.0 L120.3 6.0 L122.6 8.3 L122.6 13.7 L120.3 16.0 L113.6 16.0 Z M129.0 3.0 L142.6 3.0 L141.5 6.0 L132.2 6.0 L132.2 16.0 L142.6 16.0 L142.6 19.0 L129.0 19.0 Z M133.6 9.5 L141.2 9.5 L140.2 12.4 L133.6 12.4 Z M148.8 3.0 L160.0 3.0 L159.0 6.0 L149.4 6.0 L149.0 6.4 L149.0 9.2 L149.4 9.6 L157.4 9.6 L160.2 12.4 L160.2 16.2 L157.4 19.0 L146.0 19.0 L147.0 16.0 L156.6 16.0 L157.0 15.6 L157.0 12.8 L156.6 12.4 L148.6 12.4 L145.8 9.6 L145.8 5.8 Z M163.4 3.0 L166.6 3.0 L166.6 19.0 L163.4 19.0 Z M174.6 3.0 L178.4 3.0 L171.0 10.8 L178.6 19.0 L174.6 19.0 L167.3 10.9 Z" fill="currentColor" fill-rule="evenodd" opacity="0.78"/></svg>
+      </button>
+      <span id="header-launcher-version" class="font-mono text-[10px] font-bold px-2 py-0.5 bg-subtle border border-line text-inksec rounded shrink-0">v4.5.0</span>
+      <div class="w-px h-4 bg-line shrink-0"></div>
+      <span class="font-mono text-[11px] text-inksec tracking-[0.06em] hidden xl:inline shrink-0">DESK APP SUITE</span>
+      <span id="sandbox-header-badge" class="hidden font-mono text-[10px] font-bold px-2 py-0.5 bg-amber-500/20 text-amber-600 border border-amber-500/40 rounded shrink-0">SANDBOX MODE</span>
+      <span id="offline-header-badge" class="hidden font-mono text-[10px] font-bold px-2 py-0.5 bg-red-500/15 text-red-600 border border-red-500/40 rounded shrink-0" title="인터넷 연결이 끊겨 로컬 캐시 모드로 동작 중입니다">OFFLINE</span>
+
+      <!-- 실행 중인 앱 빠른 전환 탭 (모든 탭 동일 고정 폭 w-[132px]) -->
+      <nav id="quick-tabs" class="flex items-center gap-1 ml-1 overflow-x-auto max-w-[52vw]"></nav>
+    </div>
+
+    <!-- 우측 유틸리티 액션 버튼 -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <span id="save-status-badge" class="hidden font-mono text-[10px] font-semibold px-2 py-0.5 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/35 rounded shrink-0" title="로컬 디스크 데이터 저장 상태"></span>
+      <button type="button" id="btn-reload-current-app" onclick="openOrSwitchApp(activeViewId, true)" title="현재 앱의 최신 GitHub 코드 즉시 새로고침" class="hidden h-[30px] px-2.5 bg-surface border border-line text-ink text-xs font-medium hover:bg-subtle transition-colors items-center gap-1 rounded">
+        <span>↻</span>
+        <span class="hidden sm:inline">새로고침</span>
+      </button>
+      <button type="button" id="btn-close-current-app" onclick="closeRunningApp(activeViewId)" title="현재 실행 중인 프로그램 닫기" class="hidden h-[30px] px-2.5 bg-red-500/10 border border-red-400/50 text-red-600 text-xs font-medium hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors items-center gap-1 rounded">
+        <span>✕</span>
+        <span>현재 앱 닫기</span>
+      </button>
+      <button type="button" id="btn-sleep-inactive-apps" onclick="sleepInactiveApps()" title="현재 보고 있지 않은 탭들을 데이터 저장 후 절전(메모리 해제)합니다" class="hidden h-[30px] px-2.5 bg-surface border border-line text-ink text-xs font-medium hover:bg-subtle transition-colors items-center gap-1 rounded">
+        <span>💤</span>
+        <span class="hidden sm:inline">절전</span>
+      </button>
+      <button type="button" id="btn-close-all-apps" onclick="closeAllRunningApps()" title="실행 중인 모든 프로그램 일괄 닫기" class="hidden h-[30px] px-2.5 bg-surface border border-red-400/50 text-red-600 text-xs font-medium hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors items-center gap-1 rounded">
+        <span>✕</span>
+        <span>전체 닫기 (<span id="header-running-count">0</span>)</span>
+      </button>
+      <button type="button" id="btn-quick-theme" onclick="toggleQuickLauncherTheme()" title="라이트/다크 테마 빠른 전환 (실행 중인 모든 앱 동시 반영)" class="h-[30px] px-2.5 bg-surface border border-line text-ink text-xs hover:bg-subtle transition-colors flex items-center gap-1 rounded">
+        <span id="quick-theme-icon">🌙</span>
+        <span id="quick-theme-label" class="hidden sm:inline">다크</span>
+      </button>
+      <button type="button" id="btn-nav-settings" onclick="showSettingsView()" title="런처 환경설정 (저장폴더·백업·다운로드폴더·프로그램 추가·트레이·자동실행)" class="h-[30px] px-2.5 bg-surface border border-line text-ink text-xs hover:bg-subtle transition-colors flex items-center gap-1.5 rounded">
+        <span>⚙️</span>
+        <span class="hidden sm:inline">설정</span>
+      </button>
+      <button type="button" id="btn-open-download-folder" onclick="openDownloadFolder()" title="다운로드 폴더 열기" class="h-[30px] px-2.5 bg-surface border border-line text-ink text-xs hover:bg-subtle transition-colors flex items-center gap-1.5 rounded">
+        <span>📁</span>
+        <span class="hidden sm:inline">폴더</span>
+      </button>
+      <button type="button" onclick="toggleFocusFullscreen()" title="전체화면 집중 모드 (F11)" class="h-[30px] px-2.5 btn-solid border text-xs transition-colors flex items-center gap-1.5 rounded">
+        <span>⛶</span>
+        <span class="hidden sm:inline">전체화면</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 공용 엑셀 원본 적용 알림 바 -->
+  <div id="shared-excel-banner" class="hidden bg-artbluebg border-b border-artblue/30 px-4 py-2 shrink-0 z-20 flex items-center justify-between gap-3 flex-wrap">
+    <div class="flex items-center gap-2 min-w-0 flex-1">
+      <span id="shared-excel-banner-badge" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-artblue text-white tracking-[0.04em] shrink-0">공용 엑셀</span>
+      <span id="shared-excel-banner-text" class="text-xs text-ink font-medium truncate"></span>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" id="btn-shared-excel-apply" class="h-7 px-3 btn-solid border text-[11px] font-semibold rounded">적용하기</button>
+      <button type="button" id="btn-shared-excel-pick-input" class="h-7 px-2.5 bg-surface border border-line text-ink text-[11px] hover:bg-subtle rounded">업로드 창 선택</button>
+      <button type="button" id="btn-shared-excel-cancel-arm" class="hidden h-7 px-2.5 bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-[11px] font-semibold hover:bg-amber-500/25 rounded">대기 취소</button>
+      <button type="button" id="btn-shared-excel-ignore" class="h-7 px-2.5 bg-surface border border-line text-inksec text-[11px] hover:bg-subtle rounded">이번엔 무시</button>
+    </div>
+  </div>
+
+  <!-- 백그라운드 새 버전 감지 알림 바 -->
+  <div id="app-update-ready-banner" class="hidden bg-amber-500/12 border-b border-amber-500/35 px-4 py-1.5 shrink-0 z-20 flex items-center justify-between gap-3 flex-wrap">
+    <div class="flex items-center gap-2 min-w-0 flex-1">
+      <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-amber-600 text-white tracking-[0.04em] shrink-0">NEW UPDATE</span>
+      <span id="app-update-ready-text" class="text-xs text-ink font-medium truncate"></span>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" onclick="applyBackgroundUpdateForActiveApp()" class="h-7 px-3 btn-solid border text-[11px] font-semibold rounded">지금 적용 후 새로고침</button>
+      <button type="button" onclick="dismissAppUpdateReadyBanner()" class="h-7 px-2.5 bg-surface border border-line text-inksec text-[11px] hover:bg-subtle rounded">나중에</button>
+    </div>
+  </div>
+
+  <!-- 메인 콘텐츠 영역 -->
+  

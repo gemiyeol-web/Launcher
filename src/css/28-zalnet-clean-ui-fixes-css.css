@@ -1,0 +1,55 @@
+/* 1. 빈 목록 안내 박스 리퀴드 글래스 */
+html:not(.theme-dark) body #dashboard-view #apps-grid:not([data-z-v4-mode="list"]):not([data-z-v75-list-mode="1"]) > div:not(.z-v4-sec-head):not(.z-v4-sec-label):not([data-z-v57-sec-row="1"]):not([data-z-v57-sec-lbl="1"]):not(.z-list-thead):not(:has(.z-v4-sec-label)) {
+  grid-column: 1 / -1 !important;
+  border-radius: 20px !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.40) 0%, rgba(255,255,255,0.14) 44%, rgba(255,255,255,0.08) 72%, rgba(255,255,255,0.24) 100%) !important;
+  backdrop-filter: blur(12px) saturate(110%) brightness(1.03) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(110%) brightness(1.03) !important;
+  border: 1px solid rgba(255,255,255,0.46) !important;
+  box-shadow: 0 10px 28px rgba(15,23,42,0.09), inset 0 1px 0 rgba(255,255,255,0.78) !important;
+  color: #3f3f46 !important;
+  font-weight: 600 !important;
+}
+html.theme-dark body #dashboard-view #apps-grid:not([data-z-v4-mode="list"]):not([data-z-v75-list-mode="1"]) > div:not(.z-v4-sec-head):not(.z-v4-sec-label):not([data-z-v57-sec-row="1"]):not([data-z-v57-sec-lbl="1"]):not(.z-list-thead):not(:has(.z-v4-sec-label)) {
+  grid-column: 1 / -1 !important;
+  border-radius: 20px !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(150deg, rgba(255,255,255,0.08) 0%, rgba(15,23,42,0.24) 52%, rgba(255,255,255,0.04) 100%) !important;
+  backdrop-filter: blur(10px) saturate(145%) !important;
+  border: 1px solid rgba(255,255,255,0.12) !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.32), inset 0 0.75px 0 rgba(255,255,255,0.14) !important;
+  color: #cbd5e1 !important;
+  font-weight: 600 !important;
+}
+/* 2. 하단 툴팁/토스트 경계 안전 폭 */
+#z-v63-footer-tip { max-width: calc(100vw - 24px) !important; box-sizing: border-box !important; }
+html body #toast-box:not(.hidden) { max-width: min(440px, calc(100vw - 32px)) !important; word-break: keep-all !important; }
+/* 3. 앱 0개일 때만 빈 캡슐(하얀 선) 숨김 + .hidden 버튼만 정확히 숨김 (캡슐 안 활성 버튼은 건드리지 않음!) */
+html body #top-header #z-v87-close-capsule#z-v87-close-capsule[data-z-white-line-hidden="1"],
+html body #top-header #z-v87-close-capsule#z-v87-close-capsule[data-z-v87-capsule="empty"],
+html body #top-header #save-status-badge:empty,
+html body #top-header #save-status-badge.hidden,
+html:is(:not(.theme-dark), .theme-dark) body #top-header button.hidden[data-z-v57-glass="1"],
+html:is(:not(.theme-dark), .theme-dark) body #top-header #btn-reload-current-app.hidden,
+html:is(:not(.theme-dark), .theme-dark) body #top-header #btn-sleep-inactive-apps.hidden,
+html:is(:not(.theme-dark), .theme-dark) body #top-header #btn-close-current-app.hidden,
+html:is(:not(.theme-dark), .theme-dark) body #top-header #btn-close-all-apps.hidden {
+  display: none !important;
+}
+/* 4. 확인 모달(#confirm-modal) 리퀴드 글래스 선제 잠금 */
+html:not(.theme-dark) body #confirm-modal:not(.hidden) { background-color: rgba(15,23,42,0.14) !important; backdrop-filter: blur(8px) !important; }
+html.theme-dark body #confirm-modal:not(.hidden) { background-color: rgba(4,8,16,0.48) !important; backdrop-filter: blur(8px) !important; }
+html:not(.theme-dark) body #confirm-modal:not(.hidden) > div {
+  border-radius: 20px !important; background-color: transparent !important;
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.56) 50%, rgba(255,255,255,0.70) 100%) !important;
+  backdrop-filter: blur(18px) saturate(115%) !important; border: 1px solid rgba(255,255,255,0.72) !important;
+  box-shadow: 0 24px 60px rgba(15,23,42,0.18), inset 0 1px 0 rgba(255,255,255,0.92) !important; color: #18181b !important;
+}
+html.theme-dark body #confirm-modal:not(.hidden) > div {
+  border-radius: 20px !important; background-color: rgba(14,20,34,0.84) !important;
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.10) 0%, rgba(15,23,42,0.52) 55%, rgba(255,255,255,0.05) 100%) !important;
+  backdrop-filter: blur(18px) saturate(135%) !important; border: 1px solid rgba(255,255,255,0.16) !important;
+  box-shadow: 0 26px 64px rgba(0,0,0,0.58), inset 0 0.75px 0 rgba(255,255,255,0.14) !important; color: #f8fafc !important;
+}
+html body #confirm-modal:not(.hidden) > div > div { background: transparent !important; border-color: rgba(148,163,184,0.22) !important; }

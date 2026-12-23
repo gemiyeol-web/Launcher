@@ -1,0 +1,48 @@
+<div id="app-reset-list" class="border border-linelight divide-y divide-linelight rounded overflow-hidden"></div>
+      </div>
+      <div class="px-4 py-3 border-t border-line bg-canvas flex justify-end">
+        <button type="button" onclick="closeModal('backup-modal')" class="h-8 px-3.5 bg-surface border border-line text-xs hover:bg-subtle rounded">닫기</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- 모달 4: 커스텀 확인 대화상자 -->
+  <div id="confirm-modal" class="hidden fixed inset-0 bg-black/50 items-center justify-center z-[60] p-4">
+    <div class="bg-surface border border-ink w-full max-w-sm flex flex-col shadow-xl rounded-md overflow-hidden">
+      <div class="px-4 py-3 border-b border-line font-bold text-sm" id="confirm-title">확인</div>
+      <div class="p-4 text-xs text-inksec leading-relaxed whitespace-pre-line" id="confirm-message"></div>
+      <div class="px-4 py-2.5 border-t border-line bg-canvas flex justify-end gap-1.5">
+        <button type="button" id="confirm-cancel-btn" class="h-7 px-3 bg-surface border border-line text-xs hover:bg-subtle rounded">취소</button>
+        <button type="button" id="confirm-ok-btn" class="h-7 px-3 btn-solid text-xs font-medium rounded">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 5: 수신 앱 엑셀 업로드 창 수동 선택 -->
+  <div id="excel-target-modal" class="hidden fixed inset-0 bg-black/50 items-center justify-center z-[65] p-4">
+    <div class="bg-surface border border-ink w-full max-w-lg max-h-[85vh] flex flex-col shadow-xl rounded-md overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-line flex justify-between items-center font-bold text-sm">
+        <span id="excel-target-modal-title">📥 적용할 업로드 창 선택</span>
+        <button type="button" onclick="closeModal('excel-target-modal')" class="h-7 w-7 border border-line bg-surface hover:bg-subtle flex items-center justify-center text-xs rounded">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex flex-col gap-3 text-xs">
+        <p id="excel-target-modal-desc" class="text-inksec leading-relaxed"></p>
+        <div id="excel-target-candidates" class="flex flex-col gap-2"></div>
+        <label class="flex items-center gap-2 text-xs text-ink pt-1 cursor-pointer">
+          <input type="checkbox" id="excel-target-remember" checked class="w-4 h-4 accent-ink" />
+          <span>선택한 업로드 창을 기억해서 다음부터 1클릭 자동 적용</span>
+        </label>
+      </div>
+      <div class="px-4 py-3 border-t border-line bg-canvas flex justify-between items-center gap-2 flex-wrap">
+        <div class="flex gap-1.5">
+          <button type="button" id="btn-excel-target-rescan" class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle rounded">↻ 업로드 창 다시 검색</button>
+          <button type="button" id="btn-excel-target-download" class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle rounded">⬇ 원본 파일 저장</button>
+        </div>
+        <button type="button" onclick="closeModal('excel-target-modal')" class="h-8 px-3.5 bg-surface border border-line text-xs hover:bg-subtle rounded">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>

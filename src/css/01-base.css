@@ -1,0 +1,5 @@
+@layer deskHeaderIcons{
+#top-header :is(#desk-stock-open,#z-v50-split-btn){display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;flex:0 0 30px!important;width:30px!important;height:30px!important;min-width:30px!important;max-width:30px!important;min-height:30px!important;max-height:30px!important;padding:0!important;border-radius:50%!important;cursor:pointer!important}
+#top-header #z-v50-split-btn span{display:none!important}
+#top-header :is(#desk-stock-open,#z-v50-split-btn) svg{width:15px!important;height:15px!important}
+}

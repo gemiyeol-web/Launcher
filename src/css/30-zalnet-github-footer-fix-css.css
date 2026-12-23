@@ -1,0 +1,19 @@
+.z-foot-act-link {
+  display: inline;
+  padding: 1px 4px;
+  margin: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.z-foot-act-link:hover {
+  color: var(--artblue, #2563eb);
+  background: rgba(37, 99, 235, 0.10);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

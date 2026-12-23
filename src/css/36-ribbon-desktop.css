@@ -1,0 +1,44 @@
+@layer prism{html:root{--ribbon:var(--zalnet-desktop-wallpaper, radial-gradient(ellipse at 15% 0%,#fff,transparent 55%),linear-gradient(142deg,#f5f6f8,#d2d5da 54%,#9ba1aa))}html:root[data-zalnet-wallpaper="blue"]{--ribbon:radial-gradient(ellipse at 15% 0%, #b3d8ff 0%, transparent 55%), linear-gradient(142deg, #8cc5ff 0%, #378bff 54%, #164be4 100%)}html:root.theme-dark{--ribbon:var(--zalnet-desktop-wallpaper, radial-gradient(ellipse at 18% 0%,#646971,transparent 58%),linear-gradient(144deg,#40454c,#272b31 59%,#17191d))}html:root.theme-dark[data-zalnet-wallpaper="blue"]{--ribbon:radial-gradient(ellipse at 18% 0%, #1857c7 0%, transparent 58%), linear-gradient(144deg, #123575 0%, #102345 59%, #08152f 100%)}}@layer prism {
+  html:root {
+    --d-bg:linear-gradient(146deg,#ffffffea,#ffffffac 60%,#ffffffd0);
+    --d-tool:linear-gradient(155deg,#ffffffe0,#ffffffa0 58%,#ffffffc2);
+    --d-sub:#253244;
+    --d-muted:#36435a;
+  }
+  html:root #z-v66-wallpaper {
+    background:var(--ribbon) center 52% / cover no-repeat!important;
+    filter:contrast(1.025) saturate(1.11)!important;
+  }
+  html:root:not(.theme-dark) #dashboard-view [data-z-v56-toolbar] {
+    --d-veil:#ffffff8a;
+    --d-sub:#19233a;
+  }
+  html:root.theme-dark {
+    --d-bg:linear-gradient(145deg,#272a30db,#1a1d22bc 62%,#272a30d1);
+    --d-tool:linear-gradient(134deg,#31353cde,#181d27bd);
+    --d-sub:#e5ebff;
+    --d-muted:#c8d4eb;
+  }
+  html:root.theme-dark #z-v66-wallpaper {
+    background:var(--ribbon) center 52% / cover no-repeat!important;
+    filter:brightness(.9) saturate(1.18)!important;
+  }
+  html:root.theme-dark #dashboard-view [data-z-v56-toolbar] {
+    --d-veil:#0f10367a;
+  }
+  html:root #dashboard-view #apps-grid article.app-card:not(.z-list-row) {
+    background:var(--d-bg)!important;
+    backdrop-filter:blur(7px) saturate(138%)!important;
+  }
+  html:root #dashboard-view #apps-grid article.app-card:not(.z-list-row):hover {
+    box-shadow:var(--d-rim),0 11px 27px #13263826!important;
+  }
+  html:root #apps-grid article.app-card:not(.z-list-row) [data-primary-action] {
+    background:var(--d-tool)!important;
+    box-shadow:var(--d-rim),var(--d-lift)!important;
+  }
+  html:root #apps-grid article.app-card:not(.z-list-row) [data-primary-action]:hover {
+    background:var(--d-strong)!important;
+  }
+  html:root #z-v76-ink-canvas {pointer-events:none!important}
+}
