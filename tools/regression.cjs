@@ -18,6 +18,74 @@ async function fixtures(route) {
   if (match) return route.fulfill({path:path.join(assets,files[match]),contentType:'application/javascript'});
   return route.abort();
 }
+async function stress(browser) {
+  const page=await browser.newPage({viewport:{width:1280,height:800}});
+  try {
+    await page.setContent('<div id="wrap" style="height:400px;overflow:auto"><table><tbody id="rows"></tbody></table></div>');
+    await page.addScriptTag({path:path.join(__dirname,'../shared/windowed-rows.js')});
+    await page.evaluate(async()=>{
+      const body=document.getElementById('rows'),wrap=document.getElementById('wrap');
+      const data=Array.from({length:10000},(_,i)=>i);
+      const wait=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const draw=i=>'<tr data-i="'+i+'" style="height:'+(32+i%5*4)+'px"><td><input value="'+i+'"></td></tr>'+(i%7?'':'<tr><td>detail</td></tr>');
+      const expect=(ok,msg)=>{if(!ok)throw Error(msg)};
+      deskRows.render(body,data,draw,44);
+      await wait();
+      const editor=body.querySelector('input');
+      editor.focus();
+      editor.value='draft';
+      wrap.scrollTop=wrap.scrollHeight;
+      await wait();
+      expect(body.querySelector('[data-i="9999"]') && body.rows.length<100,'end');
+      expect(document.activeElement===editor && editor.value==='draft','editor');
+      editor.blur();
+      deskRows.at(body,3456).scrollIntoView({block:'center'});
+      await wait();
+      expect(body.querySelector('[data-i="3456"]'),'keyboard target');
+      document.documentElement.toggleAttribute('data-desk-paused',true);
+      wrap.scrollTop=0;
+      await wait();
+      expect(!body.querySelector('[data-i="0"]'),'paused');
+      document.documentElement.removeAttribute('data-desk-paused');
+      window.dispatchEvent(new Event('desk-resume'));
+      await wait();
+      expect(body.querySelector('[data-i="0"]'),'resumed');
+      deskRows.render(body,[11,12],draw);
+      await wait();
+      expect(body.rows.length===2 && body.rows[0].dataset.i==='11','filter');
+    });
+  } finally {await page.close()}
+  console.log('10k variable rows, focus, keyboard, pause/resume and filter OK');
+}
+
+async function checkFrameState(page) {
+  await page.evaluate(async()=>{
+    const frames=['left','right','background'].map(id=>{
+      const frame=document.createElement('iframe');
+      frame.id='frame-'+id;
+      frame.className='app-frame';
+      observeDeskFrame(frame);
+      document.body.append(frame);
+      syncDeskFrame(frame);
+      return frame;
+    });
+    const paused=f=>f.contentDocument.documentElement.hasAttribute('data-desk-paused');
+    try {
+      const [left,right,other]=frames;
+      left.classList.add('active');
+      right.classList.add('active');
+      await new Promise(resolve=>setTimeout(resolve,40));
+      if(paused(left)||paused(right)||!paused(other)||!isDeskVisible('right'))throw Error('split '+[paused(left),paused(right),paused(other),isDeskVisible('right'),document.hidden,left.className,right.className]);
+      let resumed=0;
+      other.contentWindow.addEventListener('desk-resume',()=>resumed++);
+      left.classList.remove('active');
+      other.classList.add('active');
+      await new Promise(resolve=>setTimeout(resolve,40));
+      if(!paused(left)||paused(other)||resumed!==1)throw Error('switch');
+    } finally {frames.forEach(f=>f.remove())}
+  });
+}
+
 async function checkApp(browser,app) {
   const page = await browser.newPage({viewport:{width:1440,height:900}});
   const errors = [];
@@ -46,6 +114,7 @@ async function checkApp(browser,app) {
       body = next;
     }
     if(app==='Launcher') {
+      await checkFrameState(page);
       await page.evaluate(async()=>{
         const backup = JSON.parse(JSON.stringify(await buildBackupPayload()));
         if(!backup.appsData.coupang?.test) throw Error('backup');
@@ -149,6 +218,7 @@ async function main(){
   const browser = await chromium.launch({executablePath:chrome});
   try {
     const args = process.argv.slice(2);
+    if(!args.length || args.includes('Launcher')) await stress(browser);
     if(!args.length || args.includes('transfer')) await checkTransfer(browser);
     if(args.includes('transfer')) return;
     const queue = args.length ? args : Object.keys(cases);

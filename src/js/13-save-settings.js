@@ -108,6 +108,7 @@ async function saveSettings() {
       } else if (key === 'promptSavePath') {
         showToast(value ? '저장 시 매번 경로 선택 창을 띄웁니다.' : '지정된 다운로드 폴더에 즉시 자동 저장합니다.');
       } else if (key === 'autoSleepInactive') {
+        startAutoSleepWatcher();
         showToast(value ? '30분 미사용 비활성 탭 자동 절전이 켜졌습니다.' : '비활성 탭 자동 절전이 해제되었습니다.');
       } else if (key === 'sandboxMode') {
         applySandboxBadge();

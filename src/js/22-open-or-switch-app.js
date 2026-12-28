@@ -1,3 +1,27 @@
+function isDeskVisible(id) {
+  return id === activeViewId || !!document.getElementById('frame-'+id)?.classList.contains('active');
+}
+function syncDeskFrame(frame) {
+  const doc=frame.contentDocument;
+  if(!frame.isConnected || !doc?.head) return;
+  const paused=document.hidden || !frame.classList.contains('active');
+  const root=doc.documentElement;
+  const resume=!paused && root.hasAttribute('data-desk-paused');
+  if(paused && !doc.getElementById('desk-pause-style')) {
+    const style=doc.createElement('style');
+    style.id='desk-pause-style';
+    style.textContent='html[data-desk-paused] *,html[data-desk-paused] *::before,html[data-desk-paused] *::after{animation-play-state:paused!important}';
+    doc.head.append(style);
+  }
+  root.toggleAttribute('data-desk-paused',paused);
+  if(!paused) window.refreshDeskFrame?.(frame);
+  if(resume) frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('desk-resume'));
+}
+function observeDeskFrame(frame) {
+  new MutationObserver(()=>syncDeskFrame(frame)).observe(frame,{attributes:true,attributeFilter:['class']});
+}
+document.addEventListener('visibilitychange',()=>document.querySelectorAll('.app-frame').forEach(syncDeskFrame));
+
 async function openOrSwitchApp(appId, forceReload = false, skipPreSync = false, backgroundOnly = false) {
       const app = appsList.find(a => a.id === appId);
       if (!app) return;
@@ -121,7 +145,9 @@ async function openOrSwitchApp(appId, forceReload = false, skipPreSync = false, 
             blobUrls[appId] = blobUrl;
             frame.src = blobUrl;
           }
+          observeDeskFrame(frame);
           frame.onload = () => {
+            syncDeskFrame(frame);
             window.zalnetDesktopAppearance?.applyTo(frame.contentDocument, appId);
             window.refreshDeskPalette?.(frame);
             try {
@@ -150,8 +176,7 @@ async function openOrSwitchApp(appId, forceReload = false, skipPreSync = false, 
 
         appLastActiveAt[appId] = Date.now();
         if (!backgroundOnly && activeViewId===appId) {
-          document.querySelectorAll('.app-frame').forEach(f => f.classList.remove('active'));
-          frame.classList.add('active');
+          document.querySelectorAll('.app-frame').forEach(f => f.classList.toggle('active',f===frame));
           updateHeaderViewControls();
           refreshSharedExcelBanner();
           refreshAppUpdateReadyBanner();

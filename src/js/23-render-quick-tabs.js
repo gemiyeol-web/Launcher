@@ -2,6 +2,13 @@ function renderQuickTabs() {
       document.documentElement.toggleAttribute('data-multiple-tabs',openTabOrder.length>1);
       const nav = document.getElementById('quick-tabs');
       if (!nav) return;
+      const signature = JSON.stringify([activeViewId,openTabOrder.map(id=>{
+        const app=appsList.find(a=>a.id===id);
+        const pal=app && getAppPalette(app);
+        return [id,app?.name,pal?.swatch,pal?.rgb,sleepingAppIds.has(id),runningAppIds.has(id)];
+      })]);
+      if(nav.__tabsKey===signature && nav.firstElementChild) return;
+      nav.__tabsKey=signature;
       nav.innerHTML = '';
 
       if (openTabOrder.length === 0) {
@@ -25,7 +32,7 @@ function renderQuickTabs() {
         wrap.setAttribute('data-z-v85-sleeping', isSleeping ? '1' : '0');
         if (pal && pal.swatch) wrap.style.setProperty('--z-app-color', pal.swatch);
         if (pal && pal.rgb) wrap.style.setProperty('--z-app-rgb', pal.rgb);
-        wrap.className = `w-[132px] inline-flex items-center justify-between border rounded shrink-0 transition-colors overflow-hidden ${
+        wrap.className = `inline-flex items-center justify-between border rounded shrink-0 transition-colors overflow-hidden ${
           isActive
             ? 'btn-solid'
             : isSleeping

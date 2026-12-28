@@ -380,8 +380,15 @@
     const el=document.getElementById('footer-status-text');
     if(el){const label=formatCheckedAgo();if(el.textContent!==label)el.textContent=label;}
   }
-  setInterval(refreshCheckedAge,30000);
-  document.addEventListener('visibilitychange',refreshCheckedAge);
+  let ageTimer;
+  function watchCheckedAge(){
+    clearInterval(ageTimer);
+    if(document.hidden)return;
+    refreshCheckedAge();
+    ageTimer=setInterval(refreshCheckedAge,30000);
+  }
+  watchCheckedAge();
+  document.addEventListener('visibilitychange',watchCheckedAge);
   window.addEventListener('online',refreshCheckedAge);
   window.addEventListener('offline',refreshCheckedAge);
   syncGridModeAttrs();

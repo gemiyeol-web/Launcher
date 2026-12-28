@@ -78,6 +78,7 @@ async function loadPackagedApp(app, rawUrl, diskHtml) {
       const app = appsList.find(a => a.id === appId);
 
       await syncAndFlushBeforeBackup([appId]);
+      if (silent && isDeskVisible(appId)) return false;
       runningAppIds.delete(appId);
       sleepingAppIds.add(appId);
 
@@ -109,28 +110,30 @@ async function loadPackagedApp(app, rawUrl, diskHtml) {
     }
 
     async function sleepInactiveApps() {
-      const targets = Array.from(runningAppIds).filter(id => id !== activeViewId);
+      const targets = Array.from(runningAppIds).filter(id => !isDeskVisible(id));
       if (targets.length === 0) {
         showToast('절전할 비활성 실행 탭이 없습니다.');
         return;
       }
+      let slept=0;
       for (const id of targets) {
-        await sleepApp(id, true);
+        if(await sleepApp(id, true)) slept++;
       }
       updateHeaderViewControls();
       renderQuickTabs();
       if (activeViewId === 'dashboard') await renderDashboard();
-      showToast(`비활성 탭 ${targets.length}개를 절전(메모리 해제)했습니다. 탭을 누르면 즉시 다시 열립니다.`);
+      showToast(`비활성 탭 ${slept}개를 절전(메모리 해제)했습니다. 탭을 누르면 즉시 다시 열립니다.`);
     }
 
     function startAutoSleepWatcher() {
       clearInterval(autoSleepIntervalId);
+      if (!launcherSettings.autoSleepInactive) return;
       autoSleepIntervalId = setInterval(async () => {
         if (!launcherSettings.autoSleepInactive) return;
         const limitMs = Math.max(5, Number(launcherSettings.autoSleepMinutes) || 30) * 60 * 1000;
         const now = Date.now();
         for (const appId of Array.from(runningAppIds)) {
-          if (appId === activeViewId) continue;
+          if (isDeskVisible(appId)) { appLastActiveAt[appId]=now; continue; }
           const lastAt = appLastActiveAt[appId] || now;
           if ((now - lastAt) >= limitMs) {
             await sleepApp(appId, true);

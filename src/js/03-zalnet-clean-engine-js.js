@@ -34,10 +34,10 @@
   });
 
   var lastActivityAt = Date.now();
-  var wakeCallbacks = [];
+  var activityVersion = 0;
   var markActivity = function () {
     lastActivityAt = Date.now();
-    for (var i = 0; i < wakeCallbacks.length; i++) wakeCallbacks[i]();
+    activityVersion++;
   };
   window.__ZALNET_WAKE_ENGINE__ = markActivity;
   ["pointerdown", "click", "keydown", "input", "change", "drop", "resize", "hashchange", "message", "focus", "visibilitychange"].forEach(function (ev) {
@@ -98,10 +98,7 @@
       var structRuns = 0;
       var nativeObs = null;
 
-      wakeCallbacks.push(function () {
-        idleRuns = 0;
-        currentDelay = isTailwind ? 80 : 20;
-      });
+      var seenActivity = activityVersion;
 
       var isNoiseRecord = function (r) {
         var t = r.target;
@@ -145,6 +142,11 @@
       };
 
       nativeObs = new NativeMO(function (records) {
+        if (seenActivity !== activityVersion) {
+          seenActivity = activityVersion;
+          idleRuns = 0;
+          currentDelay = isTailwind ? 80 : 20;
+        }
         var added = 0;
         var hasTransition = false;
         for (var i = 0; i < records.length && pending.length < 250; i++) {

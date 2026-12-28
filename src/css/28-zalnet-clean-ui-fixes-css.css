@@ -24,7 +24,6 @@ html.theme-dark body #dashboard-view #apps-grid:not([data-z-v4-mode="list"]):not
 }
 /* 2. 하단 툴팁/토스트 경계 안전 폭 */
 #z-v63-footer-tip { max-width: calc(100vw - 24px) !important; box-sizing: border-box !important; }
-html body #toast-box:not(.hidden) { max-width: min(440px, calc(100vw - 32px)) !important; word-break: keep-all !important; }
 /* 3. 앱 0개일 때만 빈 캡슐(하얀 선) 숨김 + .hidden 버튼만 정확히 숨김 (캡슐 안 활성 버튼은 건드리지 않음!) */
 html body #top-header #z-v87-close-capsule#z-v87-close-capsule[data-z-white-line-hidden="1"],
 html body #top-header #z-v87-close-capsule#z-v87-close-capsule[data-z-v87-capsule="empty"],

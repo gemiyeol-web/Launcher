@@ -4,13 +4,6 @@
   function updateTabsScrollUI(){
     const nav=document.getElementById("quick-tabs");
     if(!nav)return;
-    nav.classList.remove("max-w-[52vw]");
-    Array.from(nav.children).forEach(el=>{
-      el.style.width="";
-      el.style.minWidth="";
-      el.style.maxWidth="";
-      el.classList.remove("w-[132px]","w-[120px]","w-[110px]");
-    });
     const leftBtn=document.getElementById("z-tabs-left");
     const rightBtn=document.getElementById("z-tabs-right");
     const hasOverflow=nav.scrollWidth>nav.clientWidth+4;
@@ -21,6 +14,7 @@
     const nav=document.getElementById("quick-tabs");
     if(!nav||nav.dataset.zTabsShellReady==="1")return;
     nav.dataset.zTabsShellReady="1";
+    nav.classList.remove("max-w-[52vw]");
     const hdr=document.getElementById("top-header");
     if(hdr){
       hdr.querySelectorAll("span").forEach(sp=>{
@@ -33,21 +27,14 @@
     leftBtn.type="button";leftBtn.id="z-tabs-left";leftBtn.className="z-tabs-nav-btn";leftBtn.title="이전 탭 보기";leftBtn.textContent="‹";
     const rightBtn=document.createElement("button");
     rightBtn.type="button";rightBtn.id="z-tabs-right";rightBtn.className="z-tabs-nav-btn";rightBtn.title="다음 탭 보기";rightBtn.textContent="›";
-    leftBtn.onclick=()=>{nav.scrollLeft-=180;setTimeout(updateTabsScrollUI,180);};
-    rightBtn.onclick=()=>{nav.scrollLeft+=180;setTimeout(updateTabsScrollUI,180);};
+    leftBtn.onclick=()=>{nav.scrollLeft-=180;};
+    rightBtn.onclick=()=>{nav.scrollLeft+=180;};
     nav.parentNode.insertBefore(shell,nav);
     shell.appendChild(leftBtn);
     shell.appendChild(nav);
     shell.appendChild(rightBtn);
     nav.addEventListener("scroll",updateTabsScrollUI,{passive:true});
-    nav.addEventListener("wheel",(e)=>{
-      if(nav.scrollWidth>nav.clientWidth+4&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){
-        e.preventDefault();
-        nav.scrollLeft+=e.deltaY;
-        updateTabsScrollUI();
-      }
-    },{passive:false});
-    window.addEventListener("resize",()=>setTimeout(updateTabsScrollUI,60));
+    new ResizeObserver(updateTabsScrollUI).observe(nav);
     updateTabsScrollUI();
   }
 

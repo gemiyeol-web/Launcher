@@ -134,6 +134,7 @@
       document.documentElement.classList.toggle("z-v76-ink-off", !inkEnabled);
       try { sessionStorage.setItem(INK_ON_KEY, inkEnabled ? "1" : "0"); } catch (_) {}
       try { localStorage.setItem(INK_ON_KEY, inkEnabled ? "1" : "0"); } catch (_) {}
+      listen(inkEnabled);
       if(inkEnabled)resize();
       else{clearAll();cv.width=cv.height=1;}
       const cb = document.getElementById("z-v761-ink-toggle");
@@ -198,8 +199,13 @@
       lastSpawn = now; lastX = x; lastY = y;
       if (!rafId) rafId = requestAnimationFrame(tick);
     }
-    window.addEventListener("pointermove", diffuse, {passive:true});
-    window.addEventListener("pointerdown", diffuse, {passive:true});
+    function listen(on) {
+      for(const type of ["pointermove","pointerdown"]) {
+        if(on) window.addEventListener(type,diffuse,{passive:true});
+        else window.removeEventListener(type,diffuse);
+      }
+    }
+    listen(inkEnabled);
     document.addEventListener("visibilitychange", clearAll);
     reduced.addEventListener?.("change", clearAll);
 

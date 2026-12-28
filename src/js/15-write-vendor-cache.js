@@ -225,6 +225,7 @@ async function writeVendorCache(url, ext, content) {
     async function loadLauncherConfig() {
       if (!isTauriEnv()) {
         loadLauncherConfigSync();
+        startAutoSleepWatcher();
         return;
       }
       try {
@@ -265,6 +266,5 @@ async function writeVendorCache(url, ext, content) {
         loadLauncherConfigSync();
         await saveLauncherConfig();
       }
+      startAutoSleepWatcher();
     }
-
-    

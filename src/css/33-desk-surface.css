@@ -21,7 +21,7 @@ html,body,#main-body,#dashboard-view{background:transparent!important;color:var(
 html{background:#d3e2f6!important}html.theme-dark{background:#1e2e43!important}
 #z-v66-wallpaper{background:var(--ribbon) center / 100% 100% no-repeat!important;filter:var(--d-scene)!important;opacity:1!important;transform:scale(1.01)!important}
 #z-v66-wallpaper::before,#z-v66-wallpaper::after,body::before,body::after,#dashboard-view::before,#dashboard-view::after{content:none!important}
-#top-header,#zalnet-utility-footer{background:var(--d-tool)!important;border:0!important;backdrop-filter:blur(24px) saturate(125%)!important;color:var(--d-text)!important}
+#top-header,#zalnet-utility-footer{background:var(--d-tool)!important;border:0!important;backdrop-filter:blur(16px) saturate(125%)!important;color:var(--d-text)!important}
 #top-header{box-shadow:inset 0 -1px var(--d-edge),0 2px 12px #17284606!important;padding-inline:clamp(12px,1.75vw,36px)!important}
 #top-header button[data-z-v57-glass="1"],#z-v87-close-capsule,#header-launcher-version{
  box-shadow:var(--d-rim),var(--d-lift)!important;background:var(--d-tool)!important;border:0!important;border-radius:22px!important;color:var(--d-text)!important}
@@ -71,7 +71,7 @@ html.theme-dark #apps-grid .app-card{--ink:color-mix(in srgb,var(--card-accent) 
  gap:0!important;position:relative!important;isolation:isolate!important;height:auto!important;min-height:var(--d-card)!important;max-height:none!important;
  border:1px solid var(--d-edge)!important;border-radius:clamp(24px,2.15vw,36px)!important;overflow:hidden!important;
  background:radial-gradient(ellipse at 3% 0%,color-mix(in srgb,var(--card-accent) 11%,transparent),transparent 70%),var(--d-bg)!important;
- box-shadow:var(--d-rim),var(--d-high)!important;backdrop-filter:blur(23px) saturate(128%)!important}
+ box-shadow:var(--d-rim),var(--d-high)!important;backdrop-filter:blur(16px) saturate(128%)!important}
 #apps-grid .app-card:not(.z-list-row):hover{translate:0 -3px;box-shadow:var(--d-rim),0 16px 30px #28396519,0 6px 18px var(--mix)!important}
 #apps-grid .app-card:not(.z-list-row)::before{content:""!important;position:absolute!important;inset:0!important;pointer-events:none!important;background:radial-gradient(210px circle at var(--gx,50%) var(--gy,30%),var(--d-sheen),transparent)!important;z-index:0!important;opacity:0!important;transition:opacity .3s!important}
 #apps-grid .app-card:not(.z-list-row):hover::before{opacity:.42!important}
@@ -112,12 +112,12 @@ html.theme-dark #apps-grid .app-card{--ink:color-mix(in srgb,var(--card-accent) 
 #apps-grid article.app-card [data-primary-action]:hover::after{translate:3px -1px}
 #apps-grid article.app-card [data-primary-action]:hover{background:linear-gradient(150deg,var(--d-veil),var(--mix)),var(--d-strong)!important}
 #apps-grid article.app-card button:disabled{opacity:.6!important}
-#apps-grid[data-z-v4-mode=list]{background:var(--d-bg)!important;border-radius:25px!important;border:0!important;box-shadow:var(--d-rim),var(--d-high)!important;backdrop-filter:blur(24px)!important}
+#apps-grid[data-z-v4-mode=list]{background:var(--d-bg)!important;border-radius:25px!important;border:0!important;box-shadow:var(--d-rim),var(--d-high)!important;backdrop-filter:blur(16px)!important}
 #apps-grid .z-list-row{background:none!important;border-color:var(--d-line)!important;min-height:74px!important}
 #apps-grid .z-list-row:hover{background:var(--d-veil)!important}
 #apps-grid .z-list-row .app-icon-squircle{--size:42px}
 #apps-grid .z-list-row [data-z-v61-app-title]{font-size:17px!important}
-#status-banner:not(.hidden){background:var(--d-tool)!important;box-shadow:var(--d-rim),var(--d-lift)!important;margin-top:22px!important;border:none!important;border-radius:23px!important;padding:12px 16px!important;backdrop-filter:blur(23px)!important}
+#status-banner:not(.hidden){background:var(--d-tool)!important;box-shadow:var(--d-rim),var(--d-lift)!important;margin-top:22px!important;border:none!important;border-radius:23px!important;padding:12px 16px!important;backdrop-filter:blur(16px)!important}
 #status-banner #banner-text{font-size:13px!important;color:var(--d-sub)!important}
 #status-banner button{font-size:12px!important;height:33px!important;padding:0 13px!important}
 #status-banner [data-z-v59-safe-badge]{background:var(--d-veil)!important;box-shadow:var(--d-rim)!important;color:var(--d-sub)!important;font-size:11px!important;border:0!important;border-radius:18px!important}
@@ -144,7 +144,7 @@ html.theme-dark #apps-grid .app-card{--ink:color-mix(in srgb,var(--card-accent) 
 #dashboard-view #tab-running:not(.btn-solid),#dashboard-view #tab-all:not(.btn-solid){font-weight:550!important}
 #apps-grid:has(>div:only-child:not(.z-v4-sec-head))>div:only-child{grid-column:1/-1!important;min-height:160px!important;display:grid!important;place-items:center!important;box-shadow:var(--d-rim),var(--d-lift)!important;background:var(--d-bg)!important;color:var(--d-muted)!important;border-radius:24px!important;font-size:14px!important}
 :is(#edit-modal,#backup-modal,#confirm-modal,#excel-target-modal)>div:first-child,[data-z-v61-modal-card="1"]{
- border-radius:27px!important;background:var(--d-float)!important;box-shadow:var(--d-rim),0 20px 65px #10193930!important;border:none!important;backdrop-filter:blur(35px) saturate(124%)!important;color:var(--d-text)!important}
+ border-radius:27px!important;background:var(--d-float)!important;box-shadow:var(--d-rim),0 20px 65px #10193930!important;border:none!important;backdrop-filter:blur(16px) saturate(124%)!important;color:var(--d-text)!important}
 
 :is(#edit-modal,#backup-modal,#confirm-modal,#excel-target-modal) :is(input[type=text],input[type=url],select,textarea){border:1px solid var(--d-line)!important;background-color:var(--d-veil)!important;border-radius:12px!important;color:var(--d-text)!important;min-height:34px!important}
 :is(#edit-modal,#backup-modal,#confirm-modal,#excel-target-modal) :is(button:not([style*="background"]):not(.btn-solid):not([id^=theme-btn]):not(#edit-app-color-picker *)){border-radius:16px!important;border-color:var(--d-line)!important}

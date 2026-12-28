@@ -11,7 +11,6 @@ async function bootZalnetSuite() {
       loadLauncherConfigSync();
       renderQuickTabs();
       renderDashboardCards();
-      startAutoSleepWatcher();
 
       try {
         await loadLauncherConfig();

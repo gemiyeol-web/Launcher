@@ -35,18 +35,20 @@ function renderDashboardCards() {
 
     async function renderDashboard() {
       const renderToken=++dashboardRenderSeq;
+      if (activeViewId!=='dashboard') return;
       const initialFiltered=renderDashboardCards();
       try {
 
         await refreshExistingDiskIdbList();
         let needsCardRefresh = false;
         for (const app of initialFiltered) {
+          if (renderToken!==dashboardRenderSeq || activeViewId!=='dashboard') return;
           const hadStoreCache = !!(launcherSettings.sandboxMode ? sandboxCache[app.id] : storageCache[app.id]);
           await preloadAppStorage(app.id);
           if (!hadStoreCache) needsCardRefresh = true;
         }
 
-        if (renderToken !== dashboardRenderSeq) return;
+        if (renderToken !== dashboardRenderSeq || activeViewId!=='dashboard') return;
         if (needsCardRefresh) {
           renderDashboardCards();
         }
