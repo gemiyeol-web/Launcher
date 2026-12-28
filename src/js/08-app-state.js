@@ -2,7 +2,7 @@
     /* =========================================================================
        1. 런처 버전 및 앱별 시그니처 컬러 팔레트
        ========================================================================= */
-    const LAUNCHER_VERSION = 'v4.5.13';
+    const LAUNCHER_VERSION = 'v4.5.14';
     document.getElementById('settings-launcher-version').textContent = LAUNCHER_VERSION;
 
     const APP_COLOR_PALETTE = {

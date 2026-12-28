@@ -1,0 +1,37 @@
+.wall-hero{display:grid;grid-template-columns:1.14fr 1fr;gap:18px;align-items:stretch}
+.wall-preview,.wall-controls{border-radius:19px;box-shadow:var(--d-rim),var(--d-lift);background:var(--p-panel);position:relative;min-width:0}
+.wall-preview{overflow:hidden;isolation:isolate;min-height:150px;background:#eaf2ff}
+.theme-dark .wall-preview{background:#132238}
+#wall-scene{position:absolute;inset:-3px;background:center/cover no-repeat;z-index:-1}
+.wall-preview:after{content:"";position:absolute;inset:0;box-shadow:var(--d-rim);border-radius:inherit;pointer-events:none}
+.wall-caption{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);border-radius:14px;box-shadow:var(--d-rim),var(--d-lift);background:var(--d-tool);padding:7px 13px;backdrop-filter:blur(12px)}
+.wall-caption span{color:var(--d-muted);font-size:11px}
+.wall-caption strong{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wall-line,.wall-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wall-line{justify-content:space-between}
+#pref-wallpaper>.wall-line{margin:15px 0 9px}
+#pref-wallpaper h3{margin:0 0 0 3px}
+.wall-controls{padding:12px 16px;display:grid;gap:8px}
+.wall-controls label{display:grid;grid-template-columns:40px minmax(0,1fr) 43px;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.wall-controls output{text-align:right;font-variant-numeric:tabular-nums;color:var(--d-sub)}
+#settings-view #wall-reset{min-height:26px;padding:3px 5px;background:none;box-shadow:none;font-size:11px;color:var(--p-blue)}
+#settings-view #wall-delete{color:#c6354c;background:transparent;box-shadow:none}
+.theme-dark #settings-view #wall-delete{color:#ff9daf}
+#settings-view #wall-add{color:var(--p-blue)}
+#settings-view .wall-controls input{width:100%;min-width:0;min-height:22px;margin:0;padding:0;accent-color:#347dfa;cursor:pointer;background:none;box-shadow:none}
+.wall-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px 14px;padding:3px}
+#settings-view .wall-grid button{padding:0;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;border-radius:13px;background:none;font-weight:570;width:100%}
+.wall-grid button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
+.wall-grid i{display:block;height:66px;position:relative;border-radius:12px;background:center/cover no-repeat;box-shadow:var(--d-rim),var(--d-lift);transition:transform .16s}
+.wall-grid button:hover i{transform:translateY(-2px)}
+.wall-grid [aria-pressed=true] i{outline:2px solid #307cfd;outline-offset:2px}
+.wall-grid [aria-pressed=true] i:after{content:"✓";position:absolute;right:6px;bottom:6px;border-radius:50%;width:19px;line-height:19px;font:700 13px/19px system-ui;color:white;background:#246ced;box-shadow:0 1px 5px #18376733}
+#wall-note{margin:6px 3px 0}
+#wall-current{max-width:min(340px,40vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wall-photos:empty{display:none}
+@media(max-width:860px){.wall-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.wall-hero{gap:12px;grid-template-columns:1fr 1.2fr}}
+@media(max-width:570px){.wall-hero{grid-template-columns:1fr}.wall-preview{min-height:125px}.wall-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wall-grid i{height:56px}}
+
+#wall-scene,.wall-grid i{background-image:var(--wall-light)}
+.theme-dark #wall-scene,.theme-dark .wall-grid i{background-image:var(--wall-dark)}
+

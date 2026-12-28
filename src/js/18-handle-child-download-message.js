@@ -1529,7 +1529,7 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
 })();
 <\/script>`;
 
-      const appearance = window.zalnetDesktopAppearance?.headMarkup() || '';
+      const appearance = (window.zalnetDesktopAppearance?.headMarkup() || '') + (window.deskWallpaperHead?.(appId) || '');
       if (/<head[^>]*>/i.test(rawHtml)) {
         return rawHtml.replace(/<head[^>]*>/i, (match) => `${match}${appearance}\n${bridgeScript}`);
       }

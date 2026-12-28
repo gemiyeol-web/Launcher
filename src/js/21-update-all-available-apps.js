@@ -165,6 +165,7 @@ function selectSettingsPage(page){
   prefRoot.querySelector('.pref-scroll').scrollTop=0;
   prefPanel('save').hidden=!isDockPage(page);
   prefPanel('hint').textContent=isDockPage(page)?'바로가기와 회사 정보를 함께 저장합니다.':page==='excel'?'제외 키워드는 입력 후 저장하세요.':page==='storage'?'':'변경 사항은 바로 적용됩니다.';
+  if(page==='wallpaper')window.openWallpaperGallery();
   if(page==='storage')renderStorageCleanerUI();
   if(page==='files')refreshSettingsPaths();
   if(page==='excel')renderSharedExcelSettingsUI();
