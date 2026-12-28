@@ -2743,8 +2743,6 @@ label.pref-row,.pref-more summary{cursor:pointer}
 [aria-pressed=true] .pref-sample{outline:2px solid var(--p-blue);outline-offset:2px}
 [aria-pressed=true] .pref-sample svg{display:block;position:absolute;right:6px;bottom:6px;border-radius:50%;background:#246ced;padding:3px;color:white;stroke-width:3;z-index:1}
 #settings-view [aria-pressed=true]{color:var(--p-blue)}
-html[data-zalnet-appearance] body #settings-view .z-set-modal-body #zalnet-wallpaper-control{border:0!important;margin:0;min-height:54px;background:none!important;padding:8px 0;border-radius:0;box-shadow:none!important;backdrop-filter:none}
-#settings-view #zalnet-wallpaper-picker{min-width:135px;box-shadow:none!important}
 #settings-view select{appearance:auto;padding-inline:13px;background:var(--p-box);border:1px solid var(--d-line);box-shadow:none}
 #settings-view option{background:var(--d-float);color:var(--d-text)}
 #settings-view input[type=text]{background:var(--p-box);border:1px solid var(--d-line);border-radius:11px;box-shadow:inset 0 1px 3px #1327460b;cursor:text;font-weight:500;padding-inline:10px}
@@ -3208,6 +3206,7 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
     <nav aria-label="설정 메뉴">
       <div id="pref-lens" aria-hidden="true"></div>
       <button type="button" data-pref="general" aria-controls="pref-general"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h8m4 0h4M4 18h3m4 0h9M16 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0M11 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg>일반</button>
+      <button type="button" data-pref="wallpaper" aria-controls="pref-wallpaper"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>배경화면</button>
       <button type="button" data-pref="updates" aria-controls="pref-updates"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8.1 8.1 0 0 0-14-3l-2 2m0-5v5h5M4 14a8.1 8.1 0 0 0 14 3l2-2m0 5v-5h-5"/></svg>앱 및 업데이트</button>
       <button type="button" data-pref="files" aria-controls="pref-files"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM4 10h16"/></svg>저장 및 백업</button>
       <button type="button" data-pref="storage" aria-controls="pref-storage"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 0 1 16 0 8 3 0 0 1-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg>저장 공간</button>
@@ -3223,10 +3222,32 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
       <section class="pref-page" id="pref-general" aria-label="일반" hidden>
 <h3>화면</h3>
 <div class="pref-group"><div class="pref-themes" role="group" aria-label="테마"><button type="button" onclick="updateLauncherSetting('theme','system')" id="theme-btn-system"><span class="pref-sample" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></span>시스템 설정</button><button type="button" onclick="updateLauncherSetting('theme','light')" id="theme-btn-light"><span class="pref-sample" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></span>라이트</button><button type="button" onclick="updateLauncherSetting('theme','dark')" id="theme-btn-dark"><span class="pref-sample" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></span>다크</button></div>
-<div class="z-set-modal-body"></div>
+<div class="z-set-modal-body" hidden></div>
+<div class="pref-row"><div><strong>배경화면</strong><p id="wall-current"></p></div><button type="button" onclick="selectSettingsPage('wallpaper')">갤러리 열기</button></div>
 <label class="pref-row"><div><strong>물감 번짐 효과</strong><p>홈에서 마우스를 따라 앱의 고유 색상이 번집니다.</p></div><input role="switch" type="checkbox" id="z-v761-ink-toggle"></label></div><h3>시작 및 종료</h3>
 <div class="pref-group"><label class="pref-row"><div><strong>Windows 시작 시 자동 실행</strong></div><input role="switch" type="checkbox" id="setting-autostart" onchange="toggleAutostartSetting(this.checked)"></label><label class="pref-row"><div><strong>마지막에 열었던 탭 복원</strong></div><input role="switch" type="checkbox" id="setting-restore-tabs" onchange="updateLauncherSetting('restoreLastTabs', this.checked)"></label><label class="pref-row"><div><strong>창을 닫으면 트레이로 최소화</strong></div><input role="switch" type="checkbox" id="setting-keep-tray" onchange="toggleKeepInTraySetting(this.checked)"></label><label class="pref-row"><div><strong>미사용 탭 자동 절전</strong><p>30분 동안 사용하지 않은 백그라운드 탭을 절전 모드로 전환합니다.</p></div><input role="switch" type="checkbox" id="setting-auto-sleep" onchange="updateLauncherSetting('autoSleepInactive', this.checked)"></label></div><p id="native-status-note"></p>
 </section>
+      <section class="pref-page" id="pref-wallpaper" aria-label="배경화면" hidden>
+        <div class="wall-hero">
+          <div class="wall-preview" role="img" aria-label="배경 미리보기"><div id="wall-scene"></div>
+            <div class="wall-caption"><span>미리보기</span><strong id="wall-title"></strong></div>
+          </div>
+          <div class="wall-controls">
+            <div class="wall-line"><strong>화면 조절</strong><button type="button" id="wall-reset">조절값 초기화</button></div>
+            <label>밝기<input id="wall-brightness" type="range" min="40" max="150" step="1"><output for="wall-brightness"></output></label>
+            <label>흐림<input id="wall-blur" type="range" min="0" max="30" step="1"><output for="wall-blur"></output></label>
+            <label>투명도<input id="wall-fade" type="range" min="0" max="100" step="1"><output for="wall-fade"></output></label>
+          </div>
+        </div>
+        <div class="wall-line"><h3>기본 배경</h3><p>런처와 모든 앱에 함께 적용됩니다.</p></div>
+        <div id="wall-presets" class="wall-grid" role="group" aria-label="기본 배경"></div>
+        <div class="wall-line"><h3>내 이미지</h3><div class="wall-tools">
+          <button type="button" id="wall-delete" hidden>선택 이미지 삭제</button>
+          <button type="button" id="wall-add"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>이미지 추가</button>
+          <input type="file" id="wall-file" hidden accept="image/png,image/jpeg,image/webp"></div></div>
+        <div id="wall-photos" class="wall-grid" role="group" aria-label="내 이미지"></div>
+        <p id="wall-note" role="status">JPG, PNG, WebP 이미지는 이 기기에만 저장됩니다.</p>
+      </section>
       <section class="pref-page" id="pref-updates" aria-label="앱 및 업데이트" hidden>
 <h3>업데이트</h3>
 <div class="pref-group"><div class="pref-row"><div><strong>업데이트 방식</strong><p>수동 모드에서는 새 버전이 있을 때 앱 카드에서 업데이트할 수 있습니다.</p></div><select id="setting-update-mode" onchange="updateLauncherSetting('updateMode',this.value)" aria-label="업데이트 방식"><option value="auto">자동</option><option value="manual">수동</option></select></div><label class="pref-row"><div><strong>새 버전 알림 배지</strong></div><input role="switch" type="checkbox" id="setting-notify-update" onchange="updateLauncherSetting('notifyUpdates', this.checked)"></label><label class="pref-row"><div><strong>스마트 업데이트</strong><p>저장된 앱을 먼저 열고 변경 사항이 있을 때 갱신합니다.</p></div><input role="switch" type="checkbox" id="setting-fast-cache-launch" onchange="updateLauncherSetting('fastCacheLaunch', this.checked)"></label><div class="pref-actions"><button type="button" class="pref-primary" onclick="syncAllMetadataFromGitHub(true)" id="settings-check-updates"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8.1 8.1 0 0 0-14-3l-2 2m0-5v5h5M4 14a8.1 8.1 0 0 0 14 3l2-2m0 5v-5h-5"/></svg><span id="settings-update-label">업데이트 지금 확인</span></button><span id="settings-update-result" role="status" aria-live="polite" hidden></span></div></div><h3>앱 관리</h3>
@@ -3477,7 +3498,7 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
     /* =========================================================================
        1. 런처 버전 및 앱별 시그니처 컬러 팔레트
        ========================================================================= */
-    const LAUNCHER_VERSION = 'v4.5.13';
+    const LAUNCHER_VERSION = 'v4.5.14';
     document.getElementById('settings-launcher-version').textContent = LAUNCHER_VERSION;
 
     const APP_COLOR_PALETTE = {
@@ -7849,7 +7870,7 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
 })();
 <\/script>`;
 
-      const appearance = window.zalnetDesktopAppearance?.headMarkup() || '';
+      const appearance = (window.zalnetDesktopAppearance?.headMarkup() || '') + (window.deskWallpaperHead?.(appId) || '');
       if (/<head[^>]*>/i.test(rawHtml)) {
         return rawHtml.replace(/<head[^>]*>/i, (match) => `${match}${appearance}\n${bridgeScript}`);
       }
@@ -8587,6 +8608,7 @@ function selectSettingsPage(page){
   prefRoot.querySelector('.pref-scroll').scrollTop=0;
   prefPanel('save').hidden=!isDockPage(page);
   prefPanel('hint').textContent=isDockPage(page)?'바로가기와 회사 정보를 함께 저장합니다.':page==='excel'?'제외 키워드는 입력 후 저장하세요.':page==='storage'?'':'변경 사항은 바로 적용됩니다.';
+  if(page==='wallpaper')window.openWallpaperGallery();
   if(page==='storage')renderStorageCleanerUI();
   if(page==='files')refreshSettingsPaths();
   if(page==='excel')renderSharedExcelSettingsUI();
@@ -15675,49 +15697,305 @@ function closeCommandPalette() {}
  };
 })();
 </script>
-<script id="desk-white-blue">
-(()=>{
- const key='zalnet.desktop.whiteBlue',value='whiteBlue';
- let active=false;
- try{active=localStorage.getItem(key)==='1'}catch{}
- function paint(doc){
-   if(!doc?.head)return;
-   let style=doc.getElementById('desk-white-blue-palette');
-   if(!active){style?.remove();return}
-   if(!style){
-     style=doc.createElement('style');style.id='desk-white-blue-palette';
-     style.textContent=`
-     html:root:root:root{--zalnet-desktop-wallpaper:radial-gradient(ellipse at 88% 0%,#fff 0%,transparent 62%),radial-gradient(ellipse at 0% 22%,#edf8ff,transparent 60%),linear-gradient(150deg,#fff 4%,#e8f4ff 44%,#bddcff 76%,#80b4fb)!important;--ribbon:var(--zalnet-desktop-wallpaper)!important}
-     html:root:root:root:is(.theme-dark,.dark,.zalnet-dark){--zalnet-desktop-wallpaper:radial-gradient(ellipse at 8% 5%,#395d8e,transparent 67%),linear-gradient(145deg,#1a385c,#0c1d36)!important}
-     `;
-     doc.head.append(style);
-   }
- }
- function framePaint(frame){try{paint(frame.contentDocument)}catch{}}
- window.refreshDeskPalette=framePaint;
- function apply(){
-   paint(document);document.querySelectorAll('iframe.app-frame').forEach(framePaint);
- }
- function mount(){
-   const picker=document.getElementById('zalnet-wallpaper-picker');
-   if(!picker||picker.querySelector('option[value="whiteBlue"]'))return;
-   picker.add(new Option('화이트 & 블루',value));
-   if(active)picker.value=value;
-   picker.addEventListener('change',()=>{
-     active=picker.value===value;
-     try{if(active)localStorage.setItem(key,'1');else localStorage.removeItem(key)}catch{}
-     apply()
-   });
- }
- document.addEventListener('load',e=>{if(e.target?.matches?.('iframe.app-frame'))framePaint(e.target)},true);
-const slot=document.querySelector('#settings-view .z-set-modal-body');
-if(slot&&!document.getElementById('zalnet-wallpaper-picker')){
-  const pickerObserver=new MutationObserver(()=>{
-    if(document.getElementById('zalnet-wallpaper-picker')){mount();pickerObserver.disconnect()}
-  });
-  pickerObserver.observe(slot,{childList:true});
-}
-apply();mount();
+<style>.wall-hero{display:grid;grid-template-columns:1.14fr 1fr;gap:18px;align-items:stretch}
+.wall-preview,.wall-controls{border-radius:19px;box-shadow:var(--d-rim),var(--d-lift);background:var(--p-panel);position:relative;min-width:0}
+.wall-preview{overflow:hidden;isolation:isolate;min-height:150px;background:#eaf2ff}
+.theme-dark .wall-preview{background:#132238}
+#wall-scene{position:absolute;inset:-3px;background:center/cover no-repeat;z-index:-1}
+.wall-preview:after{content:"";position:absolute;inset:0;box-shadow:var(--d-rim);border-radius:inherit;pointer-events:none}
+.wall-caption{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);border-radius:14px;box-shadow:var(--d-rim),var(--d-lift);background:var(--d-tool);padding:7px 13px;backdrop-filter:blur(12px)}
+.wall-caption span{color:var(--d-muted);font-size:11px}
+.wall-caption strong{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wall-line,.wall-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wall-line{justify-content:space-between}
+#pref-wallpaper>.wall-line{margin:15px 0 9px}
+#pref-wallpaper h3{margin:0 0 0 3px}
+.wall-controls{padding:12px 16px;display:grid;gap:8px}
+.wall-controls label{display:grid;grid-template-columns:40px minmax(0,1fr) 43px;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.wall-controls output{text-align:right;font-variant-numeric:tabular-nums;color:var(--d-sub)}
+#settings-view #wall-reset{min-height:26px;padding:3px 5px;background:none;box-shadow:none;font-size:11px;color:var(--p-blue)}
+#settings-view #wall-delete{color:#c6354c;background:transparent;box-shadow:none}
+.theme-dark #settings-view #wall-delete{color:#ff9daf}
+#settings-view #wall-add{color:var(--p-blue)}
+#settings-view .wall-controls input{width:100%;min-width:0;min-height:22px;margin:0;padding:0;accent-color:#347dfa;cursor:pointer;background:none;box-shadow:none}
+.wall-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px 14px;padding:3px}
+#settings-view .wall-grid button{padding:0;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;border-radius:13px;background:none;font-weight:570;width:100%}
+.wall-grid button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
+.wall-grid i{display:block;height:66px;position:relative;border-radius:12px;background:center/cover no-repeat;box-shadow:var(--d-rim),var(--d-lift);transition:transform .16s}
+.wall-grid button:hover i{transform:translateY(-2px)}
+.wall-grid [aria-pressed=true] i{outline:2px solid #307cfd;outline-offset:2px}
+.wall-grid [aria-pressed=true] i:after{content:"✓";position:absolute;right:6px;bottom:6px;border-radius:50%;width:19px;line-height:19px;font:700 13px/19px system-ui;color:white;background:#246ced;box-shadow:0 1px 5px #18376733}
+#wall-note{margin:6px 3px 0}
+#wall-current{max-width:min(340px,40vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wall-photos:empty{display:none}
+@media(max-width:860px){.wall-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.wall-hero{gap:12px;grid-template-columns:1fr 1.2fr}}
+@media(max-width:570px){.wall-hero{grid-template-columns:1fr}.wall-preview{min-height:125px}.wall-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wall-grid i{height:56px}}
+
+#wall-scene,.wall-grid i{background-image:var(--wall-light)}
+.theme-dark #wall-scene,.theme-dark .wall-grid i{background-image:var(--wall-dark)}
+
+</style>
+<script id="desk-wallpaper">(()=>{
+  'use strict';
+  const el=id=>document.getElementById('wall-'+id);
+  const key='zalnet.desktop.gallery.v1', legacy='zalnet.desktop.whiteBlue';
+  const defaults={brightness:100,blur:0,fade:0};
+  const styleId='desk-white-blue-palette';
+  const native=window.zalnetDesktopAppearance;
+  const presets=new Map();
+  function gradient(id,label,light,dark){
+    const pair=[light,dark].map((colors,n)=>{
+      const [a,b,c,d]=colors.split(' ');
+      return `radial-gradient(ellipse at ${n?18:15}% 0%,${a},transparent ${n?58:55}%),linear-gradient(${n?144:142}deg,${b},${c} ${n?59:54}%,${d})`;
+    });
+    presets.set(id,{label,pair});
+  }
+  function scene(id,label,light,dark){presets.set(id,{label,pair:[light,dark]})}
+  gradient('gray','화이트 & 그레이','#ffffff #f5f6f8 #d2d5da #9ba1aa','#646971 #40454c #272b31 #17191d');
+  scene('whiteBlue','화이트 & 블루',
+    'radial-gradient(ellipse at 88% 0%,#fff 0%,transparent 62%),radial-gradient(ellipse at 0% 22%,#edf8ff,transparent 60%),linear-gradient(150deg,#fff 4%,#e8f4ff 44%,#bddcff 76%,#80b4fb)',
+    'radial-gradient(ellipse at 8% 5%,#395d8e,transparent 67%),linear-gradient(145deg,#1a385c,#0c1d36)');
+  gradient('blue','코발트 블루','#b3d8ff #8cc5ff #378bff #164be4','#1857c7 #123575 #102345 #08152f');
+  gradient('teal','청록','#b5f6ef #80e5db #19b5ac #087b87','#087f82 #104f54 #103436 #081e24');
+  gradient('violet','바이올렛','#ded4ff #c4b1ff #9265fa #5534cc','#623bc1 #392574 #271d47 #17102c');
+  gradient('rose','로즈','#ffdee9 #ffb1cc #f26796 #c83471','#ae3264 #682343 #44192f #280e20');
+  gradient('amber','앰버','#ffebc5 #ffd489 #f6a32d #ce6812','#af6216 #653813 #432613 #26170c');
+  scene('coast','바다 안개',
+    'radial-gradient(ellipse at 85% 22%,#fff8df,transparent 48%),radial-gradient(ellipse at 12% 80%,#75d7ca,transparent 64%),linear-gradient(143deg,#d8eeff,#83b2e7)',
+    'radial-gradient(ellipse at 88% 12%,#648a9e,transparent 54%),radial-gradient(ellipse at 15% 80%,#116260,transparent 56%),linear-gradient(130deg,#2d4667,#101935)');
+  scene('dusk','저녁 노을',
+    'radial-gradient(ellipse at 82% 79%,#ffb985,transparent 49%),radial-gradient(ellipse at 4% 14%,#aebdfa,transparent 60%),linear-gradient(145deg,#ffd5ec,#ffebcc)',
+    'radial-gradient(ellipse at 85% 93%,#934942,transparent 54%),radial-gradient(ellipse at 10% 0%,#463c89,transparent 59%),linear-gradient(150deg,#5f385c,#24192e)');
+  if(native){
+    const ribbon=mode=>'url("'+new URL('./bundled/ribbon-'+mode+'.webp',location.href).href+'")';
+    scene('original','오리지널 리본',ribbon('light'),ribbon('dark'));
+  }
+  const photos=new Map(), urls=new Map(), loading=new Map();
+  const state={id:'gray',...defaults};
+  let mounted=false,raf=0;
+  try{
+    const saved=JSON.parse(localStorage.getItem(key)||'null');
+    const prior=localStorage.getItem(legacy)==='1'?'whiteBlue':localStorage.getItem('zalnet.desktop.wallpaper');
+    for(const p of Array.isArray(saved?.photos)?saved.photos:[]){
+      if(/^picture-[a-f0-9-]+$/.test(p?.id)&&typeof p.label==='string')photos.set(p.id,p);
+    }
+    const id=saved?.id||prior;
+    if(presets.has(id)||photos.has(id))state.id=id;
+    for(const k of Object.keys(defaults)){
+      if(Number.isFinite(saved?.[k]))state[k]=Math.min(+el(k).max,Math.max(+el(k).min,saved[k]));
+    }
+  }catch{}
+  function persist(){
+    try{
+      localStorage.setItem(key,JSON.stringify({...state,photos:[...photos.values()]}));
+      if(state.id==='whiteBlue')localStorage.setItem(legacy,'1');else localStorage.removeItem(legacy);
+      return true;
+    }catch{
+      showToast('배경 설정을 저장할 공간이 부족합니다.','error');
+      return false;
+    }
+  }
+  const label=id=>(presets.get(id)||photos.get(id))?.label||'화이트 & 그레이';
+  function pair(id){
+    const url=urls.get(id);
+    if(url){
+      const img='url("'+url+'")';
+      return [img,'linear-gradient(#08142c66,#08142c66),'+img];
+    }
+    return (presets.get(id)||presets.get('gray')).pair;
+  }
+  function rules(app){
+    const [day,night]=pair(state.id);
+    const base='html:root:root:root',dark=base+':is(.theme-dark,.dark,.zalnet-dark,[data-theme=dark])';
+    const target=app==='launcher'?' #z-v66-wallpaper':app==='beurer'?' body::after':app==='report'?' body::before':'::before';
+    const opacity=1-state.fade/100;
+    const filter='brightness('+state.brightness+'%) blur('+state.blur+'px)';
+    const pad=state.blur*2;
+    return `@layer deskWallpaper{
+      ${base}{--zalnet-desktop-wallpaper:${day}!important;--ribbon:var(--zalnet-desktop-wallpaper)!important;background-color:#eaf2ff!important}
+      ${dark}{--zalnet-desktop-wallpaper:${night}!important;background-color:#132238!important}
+      ${target==='::before'?`${base} body{background:none!important}
+        ${base}::before{content:"";position:fixed;pointer-events:none;z-index:-999;inset:0;background:var(--zalnet-desktop-wallpaper) center/cover no-repeat}`:''}
+      ${base}${target}{filter:${filter}!important;opacity:${opacity}!important;inset:-${pad}px!important;width:auto!important;height:auto!important;transform:none!important}
+      ${app==='launcher'?`${base} body:has(iframe.app-frame.active) :is(#top-header,#zalnet-utility-footer)::after{opacity:${opacity*.32}!important;filter:${filter}!important;background-size:cover!important}`:''}
+    }`;
+  }
+  window.deskWallpaperHead=app=>'<style id="'+styleId+'">'+rules(app)+'</style>';
+  function paint(doc,app){
+    if(!doc?.head)return;
+    let style=doc.getElementById(styleId);
+    if(!style){
+      style=doc.createElement('style');style.id=styleId;
+      doc.head.prepend(style);
+    }
+    const css=rules(app);
+    if(style.textContent!==css)style.textContent=css;
+  }
+  window.refreshDeskPalette=frame=>{
+    try{paint(frame.contentDocument,frame.id.replace(/^frame-/,''))}catch{}
+  };
+  function apply(){
+    cancelAnimationFrame(raf);
+    raf=0;
+    paint(document,'launcher');
+    document.querySelectorAll('iframe.app-frame').forEach(window.refreshDeskPalette);
+  }
+  function sample(node,id){
+    const [light,dark]=pair(id);
+    node.style.setProperty('--wall-light',light);
+    node.style.setProperty('--wall-dark',dark);
+  }
+  function preview(){
+    el('current').textContent=el('title').textContent=label(state.id);
+    if(!mounted)return;
+    const view=el('scene');
+    sample(view,state.id);
+    view.style.filter='brightness('+state.brightness+'%) blur('+state.blur/3+'px)';
+    view.style.inset='-'+(state.blur+1)+'px';
+    view.style.opacity=1-state.fade/100;
+    for(const k of Object.keys(defaults)){
+      el(k).value=state[k];
+      el(k).nextElementSibling.value=state[k]+(k==='blur'?'px':'%');
+    }
+    el('delete').hidden=!photos.has(state.id);
+    document.querySelectorAll('.wall-grid button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wall===state.id)));
+  }
+  function commit(){
+    preview();
+    apply();
+    persist();
+  }
+  function choose(id){
+    state.id=id;
+    if(document.querySelector('#zalnet-wallpaper-picker option[value="'+id+'"]'))native?.select(id);
+    commit();
+  }
+  function tile(id,container){
+    const button=document.createElement('button');
+    button.type='button';button.dataset.wall=id;button.title=label(id);
+    const art=document.createElement('i'),caption=document.createElement('span');
+    art.setAttribute('aria-hidden','true');
+    caption.textContent=label(id);
+    button.append(art,caption);container.append(button);
+    button.onclick=()=>choose(id);
+    if(photos.has(id)&&!urls.has(id)){
+      button.disabled=true;
+      loadPhoto(id).then(ok=>{
+        if(ok)sample(art,id);
+        else caption.textContent='불러오기 실패';
+        button.disabled=false;
+      });
+    }else sample(art,id);
+    return button;
+  }
+  window.openWallpaperGallery=()=>{
+    if(mounted)return;
+    mounted=true;
+    presets.forEach((_,id)=>tile(id,el('presets')));
+    photos.forEach((_,id)=>tile(id,el('photos')));
+    preview();
+  };
+  for(const k of Object.keys(defaults)){
+    // Keep the drag local to the preview. Paint all app frames once on release.
+    el(k).oninput=()=>{
+      state[k]=+el(k).value;
+      preview();
+      if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint(document,'launcher')});
+    };
+    el(k).onchange=commit;
+  }
+  el('reset').onclick=()=>{Object.assign(state,defaults);commit()};
+  // Store normalized images outside app data and HTML caches. Share one URL per photo.
+  function imageStore(operation,id,blob){
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open('zalnet_launcher_wallpapers',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('images');
+      req.onerror=()=>reject(req.error);
+      req.onsuccess=()=>{
+        const db=req.result;
+        try{
+          const tx=db.transaction('images',operation==='get'?'readonly':'readwrite');
+          const store=tx.objectStore('images');
+          const task=operation==='put'?store.put(blob,id):store[operation](id);
+          tx.oncomplete=()=>resolve(task.result);
+          tx.onabort=()=>reject(tx.error);
+        }catch(err){reject(err)}finally{db.close()}
+      };
+    });
+  }
+  function loadPhoto(id){
+    if(!loading.has(id))loading.set(id,imageStore('get',id).then(blob=>{
+      if(!(blob instanceof Blob)||!photos.has(id))return false;
+      urls.set(id,URL.createObjectURL(blob));
+      return true;
+    }).catch(()=>false).finally(()=>loading.delete(id)));
+    return loading.get(id);
+  }
+  async function optimize(file){
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>25*1024*1024)throw Error('format');
+    const img=await createImageBitmap(file);
+    const canvas=document.createElement('canvas');
+    try{
+      const ratio=Math.min(1,2560/Math.max(img.width,img.height));
+      canvas.width=Math.max(1,Math.round(img.width*ratio));
+      canvas.height=Math.max(1,Math.round(img.height*ratio));
+      const ctx=canvas.getContext('2d');
+      ctx.imageSmoothingQuality='high';
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    }finally{img.close()}
+    return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('encode')),'image/webp',.9));
+  }
+  el('add').onclick=()=>el('file').click();
+  el('file').onchange=async e=>{
+    const file=e.target.files[0];
+    e.target.value='';
+    if(!file)return;
+    el('add').disabled=true;
+    const note=el('note');
+    note.textContent='이미지를 준비하고 있습니다.';
+    let blob;
+    try{
+      blob=await optimize(file);
+      const id='picture-'+[...crypto.getRandomValues(new Uint32Array(4))].map(n=>n.toString(16)).join('-');
+      await imageStore('put',id,blob);
+      const previous=state.id;
+      photos.set(id,{id,label:file.name.replace(/\.[^.]+$/,'').slice(0,90)||'내 이미지'});
+      state.id=id;
+      if(!persist()){
+        state.id=previous;photos.delete(id);
+        await imageStore('delete',id);
+        throw Error('save');
+      }
+      urls.set(id,URL.createObjectURL(blob));
+      tile(id,el('photos'));
+      preview();apply();
+      note.textContent='이미지를 이 기기에 저장했습니다.';
+    }catch{
+      note.textContent=blob?'저장 공간을 확인해 주세요.':'25MB 이하의 JPG, PNG, WebP 이미지를 선택해 주세요.';
+      showToast(note.textContent,'error');
+    }finally{el('add').disabled=false}
+  };
+  el('delete').onclick=async()=>{
+    const id=state.id;
+    if(!photos.has(id)||!await showConfirm('배경 이미지 삭제','갤러리에서 선택한 이미지를 삭제할까요? 원본 파일은 유지됩니다.'))return;
+    try{await imageStore('delete',id)}catch{showToast('이미지를 삭제하지 못했습니다.','error');return}
+    photos.delete(id);
+    el('photos').querySelector('[data-wall="'+id+'"]')?.remove();
+    if(state.id===id)choose('gray');else commit();
+    if(urls.has(id))URL.revokeObjectURL(urls.get(id));
+    urls.delete(id);
+    el('note').textContent='갤러리에서 이미지를 삭제했습니다.';
+    el('add').focus();
+  };
+  preview();apply();
+  if(photos.has(state.id)){
+    const id=state.id;
+    loadPhoto(id).then(ok=>{
+      if(state.id!==id)return;
+      if(!ok)el('note').textContent='이미지를 불러오지 못해 기본 배경으로 표시합니다.';
+      preview();apply();
+    });
+  }
 })();
 </script>
 </body>
