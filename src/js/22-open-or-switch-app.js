@@ -261,23 +261,60 @@ async function openOrSwitchApp(appId, forceReload = false, skipPreSync = false, 
       showToast(`실행 중이던 ${count}개 프로그램을 안전하게 닫았습니다.`);
     }
 
+    // Move the glass independently of the app frame and the rebuilt tab buttons.
     function moveTabLens(tab) {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const old = document.querySelector('#quick-tabs [data-z-v85-active="1"]') || tab;
-      const a = old.getBoundingClientRect(), b = tab.getBoundingClientRect();
-      document.getElementById('desk-tab-drop')?.remove();
-      const lens = document.createElement('div');
-      lens.id = 'desk-tab-drop';
-      lens.style.cssText = `position:fixed;pointer-events:none;z-index:94;top:${b.top}px;left:${b.left}px;width:${b.width}px;height:${b.height}px;border-radius:999px;background:linear-gradient(145deg,#ffffff9c,#ffffff18 48%,#ffffff60);border:1px solid #ffffffd9;box-shadow:inset 0 2px 4px #fff9,inset 0 -3px 6px #ffffff75,0 3px 10px #17448e30;backdrop-filter:saturate(170%);`;
+      const nav=tab.parentElement;
+      const previous=nav.querySelector('[data-z-v85-active="1"]');
+      const moving=document.getElementById('desk-tab-drop');
+      const start=(moving || previous)?.getBoundingClientRect();
+      moving?.getAnimations().forEach(animation=>animation.cancel());
+      moving?.remove();
+      nav.removeAttribute('data-gliding');
+      if(!start?.width || previous===tab || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+
+      const end=tab.getBoundingClientRect();
+      if(!end.width)return;
+      const dx=start.left+start.width/2-end.left-end.width/2;
+      const dy=start.top+start.height/2-end.top-end.height/2;
+      const distance=Math.abs(dx);
+      const sign=Math.sign(dx);
+      const stretch=Math.min(.54,.22+distance/1500);
+      const lens=document.createElement('div');
+      lens.id='desk-tab-drop';
+      lens.setAttribute('aria-hidden','true');
+      Object.assign(lens.style,{left:end.left+'px',top:end.top+'px',width:end.width+'px',height:end.height+'px'});
+      lens.style.setProperty('--tint',getComputedStyle(tab).getPropertyValue('--z-app-color') || '#438bff');
+      nav.setAttribute('data-gliding','');
       document.body.append(lens);
-      const dx=a.left+a.width/2-b.left-b.width/2;
-      const anim=lens.animate([
-        {transform:`translateX(${dx}px) scale(${a.width/b.width},1)`,opacity:.8},
-        {transform:`translateX(${dx*.42}px) scale(1.18,.84)`,opacity:1,offset:.38},
-        {transform:'scale(.95,1.08)',opacity:.9,offset:.72},
-        {transform:'scale(1)',opacity:0}
-      ],{duration:490,easing:'cubic-bezier(.25,.65,.35,1)'});
-      anim.onfinish=()=>lens.remove();
+      const frame=(offset,x,y,sx,sy,opacity=1)=>({
+        offset,transform:`translate3d(${x}px,${y}px,0) scale(${sx},${sy})`,opacity
+      });
+      // Use linear timeline offsets so the stretch and settling phases stay visible.
+      const animation=lens.animate([
+        frame(0,dx,dy,start.width/end.width,start.height/end.height),
+        frame(.12,dx*.965,dy*.96,1.10,.97),
+        frame(.29,dx*.78,dy*.78,1+stretch*.82,.87),
+        frame(.45,dx*.46,dy*.46,1+stretch,.81),
+        frame(.61,dx*.135,dy*.13,1.16,.94),
+        frame(.73,-sign*4,0,.91,1.085),
+        frame(.85,sign*1.5,0,1.045,.972,.95),
+        frame(.93,0,0,.99,1.01,.65),
+        frame(1,0,0,1,1,0)
+      ],{duration:Math.min(840,670+distance*.24),easing:'linear'});
+      // Let the selected tab take over before the glass fades away.
+      const reveal=setTimeout(()=>{
+        if(lens.isConnected)nav.removeAttribute('data-gliding');
+      },animation.effect.getTiming().duration*.78);
+      function finish(){
+        clearTimeout(reveal);
+        lens.remove();
+        if(!document.getElementById('desk-tab-drop'))nav.removeAttribute('data-gliding');
+        nav.removeEventListener('scroll',stop);
+        window.removeEventListener('resize',stop);
+      }
+      function stop(){animation.cancel();finish()}
+      nav.addEventListener('scroll',stop,{once:true});
+      window.addEventListener('resize',stop,{once:true});
+      animation.onfinish=animation.oncancel=finish;
     }
 
-    
