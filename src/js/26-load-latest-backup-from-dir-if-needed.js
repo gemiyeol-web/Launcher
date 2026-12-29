@@ -286,8 +286,7 @@ async function loadLatestBackupFromDirIfNeeded(targetDir, overwriteExisting = fa
             return;
           }
           await nativeWriteText(resolved.path, serialized);
-          const savedName = resolved.path.split(/[\\/]/).pop() || fileName;
-          showToast(resolved.picked ? `선택한 경로에 백업 JSON 저장 완료: ${savedName}` : `다운로드 폴더에 백업 JSON 저장 완료: ${savedName}`);
+          showSavedDownload(resolved.path);
           return;
         } catch (e) {
           console.warn('[ZALNET] 네이티브 백업 내보내기 폴백:', e);

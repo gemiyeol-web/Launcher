@@ -2,28 +2,31 @@ async function handleChildDownloadMessage(data) {
       const fileName = String(data.fileName || `export_${Date.now()}.bin`).replace(/[\\/:*?"<>|]/g, "_");
       const base64 = data.base64;
       const mimeType = data.mimeType || "application/octet-stream";
-      if (!base64) return;
+      if (!base64) return 'cancelled';
 
       if (isTauriEnv() && (await canUseNativeWrite())) {
         try {
           const resolved = await resolveNativeSaveTargetPath(fileName);
           if (resolved.cancelled) {
             showToast("파일 저장을 취소했습니다.");
-            return;
+            return "cancelled";
           }
           const needRustDialog = Boolean(resolved.dialogFallback && launcherSettings.promptSavePath !== false);
           const savedRes = await writeNativeBase64File(resolved.path, base64, {
             prompt: needRustDialog,
             fileName
           });
-          const finalPath = String(savedRes || resolved.path || fileName);
-          const savedName = finalPath.split(/[\\/]/).pop() || fileName;
-          showToast((resolved.picked || needRustDialog) ? `선택한 경로에 저장 완료: ${savedName}` : `다운로드 폴더에 저장 완료: ${savedName}`);
-          return;
+          showSavedDownload(savedRes || resolved.path);
+          return "saved";
         } catch (err) {
           if (String(err).includes("CANCELLED")) {
             showToast("파일 저장을 취소했습니다.");
-            return;
+            return "cancelled";
+          }
+          if(data.confirmSave){
+            console.warn("저장 실패",err);
+            showToast("파일을 저장하지 못했습니다. 경로와 파일 사용 여부를 확인해 주세요.","error");
+            return "cancelled";
           }
           console.warn("[ZALNET] 네이티브 파일 저장 폴백:", err);
         }
@@ -763,6 +766,16 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
   });
 
   /* 7) 파일 다운로드 가로채기 (EXE 다운로드 폴더로 직접 저장) */
+  const nativeDownloads = ${isTauriEnv()};
+  // Let callers that record orders await the actual desktop save or cancellation.
+  if(nativeDownloads && window.parent!==window){
+    window.zdSaveDownload=async function(fileName,blob){
+      const bytes=new Uint8Array(await blob.arrayBuffer());
+      return window.parent.handleChildDownloadMessage({
+        appId:APP_ID,fileName,mimeType:blob.type,base64:bytesToBase64Chunked(bytes),confirmSave:true
+      });
+    };
+  }
   const blobRegistry = new Map();
   if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
     const origCreateObjectURL = URL.createObjectURL.bind(URL);
@@ -804,6 +817,7 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
         }
       };
       reader.readAsDataURL(blob);
+      if(nativeDownloads)window.__zdRelayUntil=performance.now()+800;
       return true;
     } catch (_) {
       return false;
@@ -832,6 +846,7 @@ window.__ZALNET_INITIAL_THEME__ = ${safeThemeJson};
         const mimeType = header.split(';')[0] || 'application/octet-stream';
         const isBase64 = header.includes(';base64');
         const rawPart = href.slice(commaIdx + 1);
+        if(nativeDownloads)window.__zdRelayUntil=performance.now()+800;
         let base64 = '';
         if (isBase64) {
           base64 = rawPart;

@@ -133,7 +133,8 @@ async function syncAndFlushBeforeBackup(targetIds = null) {
       } else if (msg.type === 'ZALNET_BRIDGE_WRITE_FILE' && msg.requestId) {
         const targetWin = event.source;
         try {
-          await writeNativeBase64File(msg.path, msg.base64 || '');
+          const saved = await writeNativeBase64File(msg.path, msg.base64 || '');
+          showSavedDownload(saved || msg.path);
           if (targetWin) {
             targetWin.postMessage({
               type: 'ZALNET_BRIDGE_WRITE_FILE_RESULT',

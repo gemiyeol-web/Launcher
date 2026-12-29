@@ -1,4 +1,24 @@
 {{shared:toast.js}}
+// Only offer actions for an actual, completed desktop save.
+function showSavedDownload(path){
+ if(typeof path!=='string'||!path||!isTauriEnv())return
+ const name=path.split(/[\\/]/).pop()
+ const run=command=>async()=>{
+  try{
+   await getTauri().core.invoke(command,{path})
+   return true
+  }catch(err){
+   console.warn(command,err)
+   showToast(command==='hub_open_folder'?'파일 위치를 확인할 수 없습니다.':'파일을 열 수 없습니다. 파일 위치와 기본 앱을 확인해 주세요.','error')
+   return false
+  }
+ }
+ const actions=[{label:'폴더에서 보기',run:run('hub_open_folder')}]
+ if(/\.(xlsx?|xlsm|xlsb|csv|tsv|pptx?|docx?|pdf|txt|json|html?|zip|png|jpe?g|webp|gif|svg|bmp|xml|ods|rtf|md)$/i.test(name)){
+  actions.push({label:'열기',style:'primary',run:run('hub_open_path')})
+ }
+ showToast('파일 다운로드됨','success',{key:path,detail:name,actions})
+}
 /* 커스텀 확인 대화상자 */
     function showConfirm(title, message) {
       return new Promise((resolve) => {
