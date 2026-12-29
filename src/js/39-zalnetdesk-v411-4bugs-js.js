@@ -14,7 +14,6 @@
     if(!btn)return;
     const nextState=dark?"dark":"light";
     const tip=dark?"라이트 모드로 전환":"다크 모드로 전환";
-    btn.dataset.zTipTitle=tip;
     btn.setAttribute("aria-label",tip);
     if(!btn.hasAttribute("data-z-v87-role"))btn.title=tip;
     if(btn.dataset.zV411ThemeIcon!==nextState||!btn.querySelector("svg")){

@@ -274,10 +274,7 @@
     if (ui.innerHTML !== nextHtml) ui.innerHTML = nextHtml;
 
     btn.removeAttribute('title');
-    btn.dataset.zTipTitle = armed ? '한 번 더 클릭하면 모두 닫힙니다' : '열린 앱 전체 닫기';
-    btn.dataset.zTipSub = cnt ? `현재 ${cnt}개 앱이 열려 있습니다 (오클릭 방지 2클릭)` : '열린 모든 앱을 종료합니다';
-    btn.dataset.zTipKbd = '2클릭';
-    btn.dataset.zTipColor = '#e11d48';
+    btn.setAttribute('aria-label', armed ? '한 번 더 클릭하면 모두 닫힙니다' : '열린 앱 전체 닫기');
   }
 
   /* ---------- 각 버튼 UI 동기화 ---------- */
@@ -293,10 +290,7 @@
       const html = `<span class="z-v87-cur-dot"></span><span class="z-v87-x-icon">${SVG.x}</span><span>현재</span>`;
       if (ui.innerHTML !== html) ui.innerHTML = html;
       roles.closeCurrent.removeAttribute('title');
-      roles.closeCurrent.dataset.zTipTitle = activeApp ? `${activeApp.name} 닫기` : '현재 앱 닫기';
-      roles.closeCurrent.dataset.zTipSub = '현재 보고 있는 탭만 닫습니다 (탭 휠 클릭도 가능)';
-      roles.closeCurrent.dataset.zTipKbd = 'Ctrl+W';
-      roles.closeCurrent.dataset.zTipColor = activeColor;
+      roles.closeCurrent.setAttribute('aria-label', activeApp ? `${activeApp.name} 닫기` : '현재 앱 닫기');
     }
 
     /* 전체 닫기 */
@@ -326,10 +320,7 @@
       const html = `${SVG.sleep}<span>절전</span>`;
       if (ui.innerHTML !== html) ui.innerHTML = html;
       roles.sleep.removeAttribute('title');
-      roles.sleep.dataset.zTipTitle = '비활성 앱 절전';
-      roles.sleep.dataset.zTipSub = '현재 보고 있지 않은 탭을 절전 모드로 전환해 메모리를 절약합니다';
-      roles.sleep.dataset.zTipKbd = '';
-      roles.sleep.dataset.zTipColor = '#6366f1';
+      roles.sleep.setAttribute('aria-label', '비활성 앱 절전');
     }
 
     /* 다크/라이트 모드 버튼 (아이콘 전용) */
@@ -340,26 +331,17 @@
       const html = dark ? SVG.sun : SVG.moon;
       if (ui.innerHTML !== html) ui.innerHTML = html;
       roles.theme.removeAttribute('title');
-      roles.theme.dataset.zTipTitle = dark ? '라이트 모드로 전환' : '다크 모드로 전환';
-      roles.theme.dataset.zTipSub = '런처와 열린 모든 앱의 테마를 함께 전환합니다';
-      roles.theme.dataset.zTipKbd = '';
-      roles.theme.dataset.zTipColor = dark ? '#f59e0b' : '#6366f1';
+      roles.theme.setAttribute('aria-label', dark ? '라이트 모드로 전환' : '다크 모드로 전환');
     }
 
     /* 프리셋 버튼 */
     if (roles.preset) {
-      roles.preset.dataset.zTipTitle = '워크스페이스 프리셋';
-      roles.preset.dataset.zTipSub = '자주 쓰는 업무 앱 조합을 한 번에 실행·저장합니다';
-      roles.preset.dataset.zTipKbd = '세트';
-      roles.preset.dataset.zTipColor = '#8b5cf6';
+      roles.preset.setAttribute('aria-label', '워크스페이스 프리셋');
     }
 
     /* 커맨드 팔레트 버튼 */
     if (roles.cmd) {
-      roles.cmd.dataset.zTipTitle = '빠른 실행 팔레트';
-      roles.cmd.dataset.zTipSub = '앱 검색(초성 지원) · 프리셋 · 런처 기능을 즉시 실행합니다';
-      roles.cmd.dataset.zTipKbd = 'Ctrl+K';
-      roles.cmd.dataset.zTipColor = '#0ea5e9';
+      roles.cmd.setAttribute('aria-label', '검색 및 빠른 실행');
     }
 
     /* 설정 버튼 */
@@ -368,10 +350,7 @@
       const { ui } = ensureSrcAndUi(roles.settings);
       if (ui.innerHTML !== SVG.settings) ui.innerHTML = SVG.settings;
       roles.settings.removeAttribute('title');
-      roles.settings.dataset.zTipTitle = '런처 설정';
-      roles.settings.dataset.zTipSub = '앱 업데이트 확인, 테마 색상, 데이터·다운로드 경로 관리';
-      roles.settings.dataset.zTipKbd = '';
-      roles.settings.dataset.zTipColor = '#64748b';
+      roles.settings.setAttribute('aria-label', '런처 설정');
     }
 
     /* 폴더 버튼 */
@@ -380,28 +359,22 @@
       const { ui } = ensureSrcAndUi(roles.folder);
       if (ui.innerHTML !== SVG.folder) ui.innerHTML = SVG.folder;
       roles.folder.removeAttribute('title');
-      roles.folder.dataset.zTipTitle = '데이터 폴더 열기';
-      roles.folder.dataset.zTipSub = 'ZALNET 로컬 데이터 저장 폴더를 탐색기에서 엽니다';
-      roles.folder.dataset.zTipKbd = '';
-      roles.folder.dataset.zTipColor = '#f59e0b';
+      roles.folder.setAttribute('aria-label', '다운로드 폴더 열기');
     }
 
     /* 전체화면 버튼 */
     if (roles.fullscreen) {
       roles.fullscreen.setAttribute('data-z-v87-icon-only', '1');
       const { ui } = ensureSrcAndUi(roles.fullscreen);
-      const isFs = !!document.fullscreenElement || /해제|창모드|축소/.test(readOriginalText(roles.fullscreen));
+      const isFs = document.body.classList.contains('focus-fullscreen') || !!document.fullscreenElement || /해제|창모드|축소/.test(readOriginalText(roles.fullscreen));
       const html = isFs ? SVG.exitFs : SVG.fullscreen;
       if (ui.innerHTML !== html) ui.innerHTML = html;
       roles.fullscreen.removeAttribute('title');
-      roles.fullscreen.dataset.zTipTitle = isFs ? '전체화면 해제' : '전체화면 전환';
-      roles.fullscreen.dataset.zTipSub = '작업 공간을 최대화합니다';
-      roles.fullscreen.dataset.zTipKbd = 'F11';
-      roles.fullscreen.dataset.zTipColor = '#0f172a';
+      roles.fullscreen.setAttribute('aria-label', isFs ? '전체화면 해제' : '전체화면 전환');
     }
   }
 
-  /* ---------- 탭 리치 툴팁 + 절전 아이콘(💤) + 크롬식 드래그·휠클릭 바인딩 ---------- */
+  /* ---------- 탭 절전 아이콘(💤) + 크롬식 드래그·휠클릭 바인딩 ---------- */
   let dragAppId = '';
   let dragColor = '#6366f1';
 
@@ -410,15 +383,7 @@
     if (!tabsBar) return;
 
     const tabs = Array.from(tabsBar.querySelectorAll(':scope > [data-z-v85="tab"]'));
-    const apps = safeAppsList();
-    tabs.forEach((tab, idx) => {
-      const appId = tab.dataset.appId || '';
-      const app = apps.find((a) => a.id === appId);
-      const isSleeping = tab.getAttribute('data-z-v85-sleeping') === '1';
-      const isActive = tab.getAttribute('data-z-v85-active') === '1';
-      const color = tab.dataset.appColor || getAppAccent(appId);
-      const name = (app && app.name) || (tab.textContent || '').replace(/[×✕✖🌙💤]/g, '').trim();
-
+    tabs.forEach(tab => {
       /* 절전 탭 달 아이콘이 혹시 남아있으면 💤로 교체 */
       const spans = tab.querySelectorAll('span');
       for (let i = 0; i < spans.length; i++) {
@@ -427,17 +392,10 @@
         }
       }
 
-      /* 기본 title 제거 후 리치 툴팁 데이터 주입 */
+      /* 기본 title 제거 */
       const mainBtn = tab.querySelector(':scope > button:first-child');
       if (mainBtn && mainBtn.hasAttribute('title')) mainBtn.removeAttribute('title');
       if (tab.hasAttribute('title')) tab.removeAttribute('title');
-
-      tab.dataset.zTipTitle = name;
-      tab.dataset.zTipSub = isSleeping
-        ? '절전 중 · 클릭해 즉시 복구 · 휠클릭 닫기 · 드래그 이동'
-        : (isActive ? '현재 활성 탭 · 휠클릭 닫기 · 드래그로 순서 변경' : '실행 중 · 클릭해 전환 · 휠클릭 닫기 · 드래그 이동');
-      tab.dataset.zTipKbd = idx < 9 ? `Ctrl+${idx + 1}` : '';
-      tab.dataset.zTipColor = color;
 
       /* 드래그 가능 활성화 */
       if (!tab.draggable) tab.draggable = true;
@@ -474,7 +432,6 @@
           e.dataTransfer.effectAllowed = 'move';
           e.dataTransfer.setData('text/plain', dragAppId);
         }
-        hideTooltip();
       });
 
       tabsBar.addEventListener('dragover', (e) => {
@@ -537,7 +494,6 @@
   }
 
   /* [v87 툴팁 엔진 제거됨 - v50/v75 대체] */
-function hideTooltip() {}
 function bindTooltipEvents() {}
 
 /* ---------- 워크스페이스 프리셋 (기본 3종 + 커스텀 저장/삭제) ---------- */
@@ -676,7 +632,6 @@ function bindTooltipEvents() {}
       closePresetPopover();
       return;
     }
-    hideTooltip();
     renderPresetPopover();
     pop.classList.add('open');
     const rect = anchorBtn.getBoundingClientRect();

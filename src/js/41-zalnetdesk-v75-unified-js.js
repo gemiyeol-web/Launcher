@@ -279,6 +279,38 @@
 
   function getTip(){let t=document.getElementById("z-v63-footer-tip");if(!t){t=document.createElement("div");t.id="z-v63-footer-tip";document.body.appendChild(t);}return t;}
   function hideTip(){const t=document.getElementById("z-v63-footer-tip");if(t)t.classList.remove("open");}
+  function showButtonTip(button,msg,below){
+    const tip=getTip(),r=button.getBoundingClientRect();
+    tip.setAttribute('role','tooltip');
+    tip.textContent=msg;
+    tip.classList.toggle('below',below);
+    const margin=tip.offsetWidth/2+8;
+    tip.style.left=Math.max(margin,Math.min(innerWidth-margin,r.left+r.width/2))+'px';
+    tip.style.top=(below?r.bottom+2:r.top-2)+'px';
+    tip.classList.add('open');
+  }
+  function bindHeaderTips(){
+    const hdr=document.getElementById('top-header');
+    if(!hdr)return;
+    const selector='button[data-z-v87-role],#desk-stock-open,#z-v50-split-btn,#btn-reload-current-app';
+    function show(e){
+      const b=e.target.closest(selector);
+      if(!b||b.contains(e.relatedTarget))return;
+      const label=b.getAttribute('aria-label');
+      if(label)showButtonTip(b,label,true);
+    }
+    hdr.addEventListener('mouseover',show);
+    hdr.addEventListener('focusin',show);
+    hdr.addEventListener('mouseout',e=>{
+      const b=e.target.closest(selector);
+      if(b&&!b.contains(e.relatedTarget))hideTip();
+    });
+    hdr.addEventListener('focusout',hideTip);
+    hdr.addEventListener('click',hideTip,true);
+    window.addEventListener('blur',hideTip);
+    window.addEventListener('resize',hideTip);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
+  }
   function inferLabel(el){
     if(!el)return "";
     if(el.closest("#footer-quick-links")&&el.getAttribute("aria-label"))return el.getAttribute("aria-label");
@@ -323,10 +355,7 @@
           if(el.id==="z-v51-company-btn"&&pop&&getComputedStyle(pop).display!=="none"&&!pop.classList.contains("hidden")){hideTip();return;}
           killLegacyTips();
           const msg=el.getAttribute("data-z-v63-tip")||inferLabel(el);if(!msg)return;
-          const tip=getTip(),r=el.getBoundingClientRect();
-          tip.textContent=msg;
-          tip.style.left=Math.max(46,Math.min(window.innerWidth-46,r.left+r.width/2))+"px";
-          tip.style.top=(r.top-2)+"px";tip.classList.add("open");
+          showButtonTip(el,msg,false);
         };
         el.addEventListener("mouseenter",show);el.addEventListener("focus",show);
         el.addEventListener("mouseleave",hideTip);el.addEventListener("blur",hideTip);el.addEventListener("click",hideTip);
@@ -542,6 +571,7 @@
   function boot(){
     if(!window.__zV75P){
       window.__zV75P=true;
+      bindHeaderTips();
       const whHost=e=>{if(prefState.page)return;if(!(e.ctrlKey||e.metaKey))return;const id=isSp()?spIdAt(e.clientX):actId();if(id)onWh(e,id);};
       const kdHost=e=>{if(prefState.page)return;if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const id=isSp()?spIdAt(window.innerWidth*0.25):actId();if(id)onKd(e,id);};
       window.addEventListener("wheel",whHost,{passive:false,capture:true});

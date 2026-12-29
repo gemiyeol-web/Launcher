@@ -36,27 +36,83 @@
   const photos=new Map(), urls=new Map(), loading=new Map();
   const state={id:'gray',...defaults};
   let mounted=false,raf=0;
-  try{
-    const saved=JSON.parse(localStorage.getItem(key)||'null');
-    const prior=localStorage.getItem(legacy)==='1'?'whiteBlue':localStorage.getItem('zalnet.desktop.wallpaper');
-    for(const p of Array.isArray(saved?.photos)?saved.photos:[]){
-      if(/^picture-[a-f0-9-]+$/.test(p?.id)&&typeof p.label==='string')photos.set(p.id,p);
+  const invoke=window.ZALNET_NATIVE?.invoke||window.__TAURI__?.core?.invoke;
+  const filename='desktop-gallery.json';
+  let revision=0, writes=Promise.resolve(), changed=false;
+  function readPhotos(saved){
+    for(const p of Array.isArray(saved.photos)?saved.photos:[]){
+      if(/^picture-[a-f0-9-]+$/.test(p?.id)&&typeof p.label==='string')photos.set(p.id,{id:p.id,label:p.label});
     }
-    const id=saved?.id||prior;
-    if(presets.has(id)||photos.has(id))state.id=id;
+  }
+  function restore(saved){
+    photos.clear();
+    readPhotos(saved);
+    state.id=presets.has(saved.id)||photos.has(saved.id)?saved.id:'gray';
     for(const k of Object.keys(defaults)){
-      if(Number.isFinite(saved?.[k]))state[k]=Math.min(+el(k).max,Math.max(+el(k).min,saved[k]));
+      state[k]=Number.isFinite(saved[k])?Math.min(+el(k).max,Math.max(+el(k).min,saved[k])):defaults[k];
     }
+    revision=Number.isSafeInteger(saved.updatedAt)?saved.updatedAt:0;
+  }
+  // Paint the cached value immediately, then reconcile newer disk or offline saves.
+  try{
+    const prior=localStorage.getItem(legacy)==='1'?'whiteBlue':localStorage.getItem('zalnet.desktop.wallpaper');
+    restore({id:prior});
   }catch{}
-  function persist(){
-    try{
-      localStorage.setItem(key,JSON.stringify({...state,photos:[...photos.values()]}));
-      if(state.id==='whiteBlue')localStorage.setItem(legacy,'1');else localStorage.removeItem(legacy);
-      return true;
-    }catch{
-      showToast('배경 설정을 저장할 공간이 부족합니다.','error');
-      return false;
+  try{
+    const saved=JSON.parse(localStorage.getItem(key));
+    if(typeof saved?.id==='string')restore(saved);
+  }catch{}
+  async function recover(){
+    const initialRevision=revision;
+    const sources=[imageStore('get',key)];
+    if(invoke)sources.push((async()=>JSON.parse(await invoke('fs_read_json',{filename})))());
+    for(const result of await Promise.allSettled(sources)){
+      const saved=result.value;
+      if(typeof saved?.id!=='string'||!Number.isSafeInteger(saved.updatedAt)||saved.updatedAt<=revision)continue;
+      if(changed){
+        // Keep input made while storage was loading, but preserve the saved gallery.
+        revision=saved.updatedAt;
+        photos.clear();readPhotos(saved);
+      }else restore(saved);
     }
+    if(revision===initialRevision)return;
+    if(mounted){
+      el('photos').replaceChildren();
+      photos.forEach((_,id)=>tile(id,el('photos')));
+    }
+    preview();apply();
+  }
+  function saveMessage(err,subject='배경 설정을'){
+    if(err?.name==='QuotaExceededError')return '저장 한도를 초과해 '+subject+' 저장하지 못했습니다.';
+    if(['NotAllowedError','SecurityError'].includes(err?.name))return '저장 권한이 없어 '+subject+' 저장하지 못했습니다.';
+    return subject+' 저장하지 못했습니다. 다시 시도해 주세요.';
+  }
+  async function persist(){
+    changed=true;
+    await ready;
+    revision=Math.max(Date.now(),revision+1);
+    const saved={...state,photos:[...photos.values()],updatedAt:revision};
+    const content=JSON.stringify(saved);
+    let cached=false;
+    try{localStorage.setItem(key,content);cached=true}catch{}
+    // Compatibility with older clients must never determine save success.
+    try{
+      if(saved.id==='whiteBlue')localStorage.setItem(legacy,'1');else localStorage.removeItem(legacy);
+    }catch{}
+    writes=writes.then(async()=>{
+      if(invoke){
+        try{await invoke('fs_write_json',{filename,content});return true}
+        catch(err){console.warn('[Wallpaper] 파일 저장 실패',err)}
+      }
+      if(cached)return true;
+      try{await imageStore('put',key,saved);return true}
+      catch(err){
+        console.warn('[Wallpaper] 대체 저장 실패',err);
+        if(saved.updatedAt===revision)showToast(saveMessage(err),'error');
+        return false;
+      }
+    });
+    return writes;
   }
   const label=id=>(presets.get(id)||photos.get(id))?.label||'화이트 & 그레이';
   function pair(id){
@@ -130,7 +186,6 @@
   }
   function choose(id){
     state.id=id;
-    if(document.querySelector('#zalnet-wallpaper-picker option[value="'+id+'"]'))native?.select(id);
     commit();
   }
   function tile(id,container){
@@ -161,6 +216,7 @@
   for(const k of Object.keys(defaults)){
     // Keep the drag local to the preview. Paint all app frames once on release.
     el(k).oninput=()=>{
+      changed=true;
       state[k]=+el(k).value;
       preview();
       if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint(document,'launcher')});
@@ -218,27 +274,31 @@
     note.textContent='이미지를 준비하고 있습니다.';
     let blob;
     try{
+      await ready;
       blob=await optimize(file);
       const id='picture-'+[...crypto.getRandomValues(new Uint32Array(4))].map(n=>n.toString(16)).join('-');
       await imageStore('put',id,blob);
       const previous=state.id;
       photos.set(id,{id,label:file.name.replace(/\.[^.]+$/,'').slice(0,90)||'내 이미지'});
       state.id=id;
-      if(!persist()){
-        state.id=previous;photos.delete(id);
-        await imageStore('delete',id);
-        throw Error('save');
+      if(!await persist()){
+        if(state.id===id)state.id=previous;
+        photos.delete(id);
+        await imageStore('delete',id).catch(()=>{});
+        note.textContent='이미지를 추가하지 못했습니다.';
+        preview();apply();return;
       }
       urls.set(id,URL.createObjectURL(blob));
       tile(id,el('photos'));
       preview();apply();
       note.textContent='이미지를 이 기기에 저장했습니다.';
-    }catch{
-      note.textContent=blob?'저장 공간을 확인해 주세요.':'25MB 이하의 JPG, PNG, WebP 이미지를 선택해 주세요.';
+    }catch(err){
+      note.textContent=blob?saveMessage(err,'이미지를'):'25MB 이하의 JPG, PNG, WebP 이미지를 선택해 주세요.';
       showToast(note.textContent,'error');
     }finally{el('add').disabled=false}
   };
   el('delete').onclick=async()=>{
+    await ready;
     const id=state.id;
     if(!photos.has(id)||!await showConfirm('배경 이미지 삭제','갤러리에서 선택한 이미지를 삭제할까요? 원본 파일은 유지됩니다.'))return;
     try{await imageStore('delete',id)}catch{showToast('이미지를 삭제하지 못했습니다.','error');return}
@@ -251,12 +311,14 @@
     el('add').focus();
   };
   preview();apply();
-  if(photos.has(state.id)){
+  const ready=recover();
+  ready.then(()=>{
+    if(!photos.has(state.id))return;
     const id=state.id;
     loadPhoto(id).then(ok=>{
       if(state.id!==id)return;
       if(!ok)el('note').textContent='이미지를 불러오지 못해 기본 배경으로 표시합니다.';
       preview();apply();
     });
-  }
+  });
 })();

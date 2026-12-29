@@ -21,7 +21,7 @@
     <!-- 우측 유틸리티 액션 버튼 -->
     <div class="flex items-center gap-1.5 shrink-0">
       <span id="save-status-badge" class="hidden font-mono text-[10px] font-semibold px-2 py-0.5 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/35 rounded shrink-0" title="로컬 디스크 데이터 저장 상태"></span>
-      <button type="button" id="btn-reload-current-app" onclick="openOrSwitchApp(activeViewId, true)" title="현재 앱의 최신 GitHub 코드 즉시 새로고침" class="hidden h-[30px] px-2.5 bg-surface border border-line text-ink text-xs font-medium hover:bg-subtle transition-colors items-center gap-1 rounded">
+      <button type="button" id="btn-reload-current-app" onclick="openOrSwitchApp(activeViewId, true)" aria-label="현재 앱 새로고침" class="hidden h-[30px] px-2.5 bg-surface border border-line text-ink text-xs font-medium hover:bg-subtle transition-colors items-center gap-1 rounded">
         <span>↻</span>
         <span class="hidden sm:inline">새로고침</span>
       </button>

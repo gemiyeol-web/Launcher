@@ -33,15 +33,9 @@
     return {text:diffDay+"일 전 사용",cls:""};
   }
 
-  function suppressHeaderHoverPopups(){
+  function removeNativeHeaderTitles(){
     const hdr=document.getElementById("top-header")||document.querySelector("header");
-    if(hdr){
-      hdr.querySelectorAll("button, [data-z-v85=\"tab\"], a, [title]").forEach(el=>{
-        if(el.hasAttribute("title"))el.removeAttribute("title");
-        ["data-z-tip-title","data-z-tip-sub","data-z-tip-kbd","data-z-tip-color"].forEach(a=>{if(el.hasAttribute(a))el.removeAttribute(a);});
-      });
-    }
-    document.querySelectorAll("#z-v87-tooltip, .z-v87-tooltip").forEach(el=>{el.style.setProperty("display","none","important");});
+    hdr?.querySelectorAll("[title]").forEach(el=>el.removeAttribute("title"));
   }
   function clearTabDropVisuals(){
     const qt=document.getElementById("quick-tabs");
@@ -406,6 +400,7 @@
       const ws=ensureSplitDom();
       const btn=document.getElementById("z-v50-split-btn");
       if(!ws)return;
+      if(btn)btn.setAttribute("aria-label",splitState.active?"화면 분할 해제":"화면 분할");
       if(!splitState.active){
         ws.querySelectorAll("iframe").forEach(f=>clearIframeSplitInline(f));
         ws.classList.remove("z-v50-split-active","z-v50-need-right");
@@ -460,14 +455,13 @@
     const btn=document.createElement("button");
     btn.type="button";
     btn.id="z-v50-split-btn";
-    btn.setAttribute("aria-label","좌우 2분할 워크스페이스");
+    btn.setAttribute("aria-label","화면 분할");
     btn.innerHTML="<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><line x1=\"12\" y1=\"4\" x2=\"12\" y2=\"20\"/></svg><span>분할</span>";
     btn.onclick=()=>toggleSplitView();
     anchor.parentElement.insertBefore(btn,anchor);
-    btn.title='좌우 분할 (Ctrl+\\)';
     const pip=document.createElement('button');
-    pip.type='button';pip.id='desk-stock-open';pip.title='재고 PiP · 판매량과 재고 보기';
-    pip.setAttribute('aria-label','재고 PiP 열기');
+    pip.type='button';pip.id='desk-stock-open';
+    pip.setAttribute('aria-label','판매·재고 PiP 열기');
     pip.setAttribute('data-z-v57-glass','1');
     pip.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor" stroke="none"/></svg>';
     pip.onclick=async()=>{try{await window.__TAURI__.core.invoke('open_stock_pip')}catch{showToast('재고 PiP는 Windows 런처 0.1.27 이상에서 사용할 수 있습니다.','error')}};
@@ -756,11 +750,11 @@
           try{r=await orig.call(this,appId,forceReload,skipPreSync,true);}finally{splitState.loadingIds.delete(appId);}
           if(typeof renderQuickTabs==="function"){try{renderQuickTabs();}catch(_){}}
           applySplitLayout();
-          setTimeout(()=>{applySplitLayout();suppressHeaderHoverPopups();},120);
+          setTimeout(()=>{applySplitLayout();removeNativeHeaderTitles();},120);
           return r;
         }
         const r=await orig.apply(this,arguments);
-        setTimeout(suppressHeaderHoverPopups,60);
+        setTimeout(removeNativeHeaderTitles,60);
         return r;
       };
       w.__zV50Wrapped=true;
@@ -771,7 +765,7 @@
       const w=function(){
         if(splitState.active){splitState.active=false;splitState.loadingIds.clear();applySplitLayout();}
         const r=orig.apply(this,arguments);
-        setTimeout(suppressHeaderHoverPopups,40);
+        setTimeout(removeNativeHeaderTitles,40);
         return r;
       };
       w.__zV50Wrapped=true;
@@ -797,7 +791,7 @@
             ensureFooterCompanyIcon();
 
             bindTabInteractions();
-            suppressHeaderHoverPopups();
+            removeNativeHeaderTitles();
             if(splitState.active&&splitState.loadingIds.size===0){
               const fL=splitState.leftId?document.getElementById("frame-"+splitState.leftId):null;
               const fR=splitState.rightId?document.getElementById("frame-"+splitState.rightId):null;
@@ -820,14 +814,14 @@
     wrapHooks();
     ensureSplitDom();
     bindTabInteractions();
-    const run=()=>{ensureSplitHeaderButton();ensureFooterCompanyIcon();bindTabInteractions();suppressHeaderHoverPopups();};
+    const run=()=>{ensureSplitHeaderButton();ensureFooterCompanyIcon();bindTabInteractions();removeNativeHeaderTitles();};
     run();
 
     if(typeof MutationObserver!=="undefined"){
       const ws=document.getElementById("workspaces-container");
       if(ws)new MutationObserver(()=>{if(splitState.active&&!splitSyncBusy&&splitState.loadingIds.size===0)setTimeout(applySplitLayout,35);}).observe(ws,{childList:true});
       const qt=document.getElementById("quick-tabs");
-      if(qt)new MutationObserver(()=>setTimeout(suppressHeaderHoverPopups,25)).observe(qt,{childList:true});
+      if(qt)new MutationObserver(()=>setTimeout(removeNativeHeaderTitles,25)).observe(qt,{childList:true});
     }
     window.ZalnetV50={openCommand:openRaycastPalette,closeCommand:closeRaycastPalette,toggleSplit:toggleSplitView,toggleCompany:toggleCompanyPopover};
   }

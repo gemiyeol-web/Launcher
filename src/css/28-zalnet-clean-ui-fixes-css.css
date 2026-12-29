@@ -52,3 +52,5 @@ html.theme-dark body #confirm-modal:not(.hidden) > div {
   box-shadow: 0 26px 64px rgba(0,0,0,0.58), inset 0 0.75px 0 rgba(255,255,255,0.14) !important; color: #f8fafc !important;
 }
 html body #confirm-modal:not(.hidden) > div > div { background: transparent !important; border-color: rgba(148,163,184,0.22) !important; }
+#z-v63-footer-tip.below { transform: translate(-50%, 4px) scale(.95); }
+#z-v63-footer-tip.below.open { transform: translate(-50%, 8px) scale(1); }
