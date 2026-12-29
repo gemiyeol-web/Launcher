@@ -1952,7 +1952,10 @@ html.theme-dark body #confirm-modal:not(.hidden) > div {
   backdrop-filter: blur(18px) saturate(135%) !important; border: 1px solid rgba(255,255,255,0.16) !important;
   box-shadow: 0 26px 64px rgba(0,0,0,0.58), inset 0 0.75px 0 rgba(255,255,255,0.14) !important; color: #f8fafc !important;
 }
-html body #confirm-modal:not(.hidden) > div > div { background: transparent !important; border-color: rgba(148,163,184,0.22) !important; }</style>
+html body #confirm-modal:not(.hidden) > div > div { background: transparent !important; border-color: rgba(148,163,184,0.22) !important; }
+#z-v63-footer-tip.below { transform: translate(-50%, 4px) scale(.95); }
+#z-v63-footer-tip.below.open { transform: translate(-50%, 8px) scale(1); }
+</style>
 <script id="zalnet-clean-ui-fixes-js">
 (function () {
   if (window.__ZALNET_CLEAN_UI_FIXES_V24__) return;
@@ -3077,7 +3080,7 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
     <!-- 우측 유틸리티 액션 버튼 -->
     <div class="flex items-center gap-1.5 shrink-0">
       <span id="save-status-badge" class="hidden font-mono text-[10px] font-semibold px-2 py-0.5 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/35 rounded shrink-0" title="로컬 디스크 데이터 저장 상태"></span>
-      <button type="button" id="btn-reload-current-app" onclick="openOrSwitchApp(activeViewId, true)" title="현재 앱의 최신 GitHub 코드 즉시 새로고침" class="hidden h-[30px] px-2.5 bg-surface border border-line text-ink text-xs font-medium hover:bg-subtle transition-colors items-center gap-1 rounded">
+      <button type="button" id="btn-reload-current-app" onclick="openOrSwitchApp(activeViewId, true)" aria-label="현재 앱 새로고침" class="hidden h-[30px] px-2.5 bg-surface border border-line text-ink text-xs font-medium hover:bg-subtle transition-colors items-center gap-1 rounded">
         <span>↻</span>
         <span class="hidden sm:inline">새로고침</span>
       </button>
@@ -3498,7 +3501,7 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
     /* =========================================================================
        1. 런처 버전 및 앱별 시그니처 컬러 팔레트
        ========================================================================= */
-    const LAUNCHER_VERSION = 'v4.5.14';
+    const LAUNCHER_VERSION = 'v4.5.15';
     document.getElementById('settings-launcher-version').textContent = LAUNCHER_VERSION;
 
     const APP_COLOR_PALETTE = {
@@ -12270,10 +12273,7 @@ function renderQuickTabs() {
     if (ui.innerHTML !== nextHtml) ui.innerHTML = nextHtml;
 
     btn.removeAttribute('title');
-    btn.dataset.zTipTitle = armed ? '한 번 더 클릭하면 모두 닫힙니다' : '열린 앱 전체 닫기';
-    btn.dataset.zTipSub = cnt ? `현재 ${cnt}개 앱이 열려 있습니다 (오클릭 방지 2클릭)` : '열린 모든 앱을 종료합니다';
-    btn.dataset.zTipKbd = '2클릭';
-    btn.dataset.zTipColor = '#e11d48';
+    btn.setAttribute('aria-label', armed ? '한 번 더 클릭하면 모두 닫힙니다' : '열린 앱 전체 닫기');
   }
 
   /* ---------- 각 버튼 UI 동기화 ---------- */
@@ -12289,10 +12289,7 @@ function renderQuickTabs() {
       const html = `<span class="z-v87-cur-dot"></span><span class="z-v87-x-icon">${SVG.x}</span><span>현재</span>`;
       if (ui.innerHTML !== html) ui.innerHTML = html;
       roles.closeCurrent.removeAttribute('title');
-      roles.closeCurrent.dataset.zTipTitle = activeApp ? `${activeApp.name} 닫기` : '현재 앱 닫기';
-      roles.closeCurrent.dataset.zTipSub = '현재 보고 있는 탭만 닫습니다 (탭 휠 클릭도 가능)';
-      roles.closeCurrent.dataset.zTipKbd = 'Ctrl+W';
-      roles.closeCurrent.dataset.zTipColor = activeColor;
+      roles.closeCurrent.setAttribute('aria-label', activeApp ? `${activeApp.name} 닫기` : '현재 앱 닫기');
     }
 
     /* 전체 닫기 */
@@ -12322,10 +12319,7 @@ function renderQuickTabs() {
       const html = `${SVG.sleep}<span>절전</span>`;
       if (ui.innerHTML !== html) ui.innerHTML = html;
       roles.sleep.removeAttribute('title');
-      roles.sleep.dataset.zTipTitle = '비활성 앱 절전';
-      roles.sleep.dataset.zTipSub = '현재 보고 있지 않은 탭을 절전 모드로 전환해 메모리를 절약합니다';
-      roles.sleep.dataset.zTipKbd = '';
-      roles.sleep.dataset.zTipColor = '#6366f1';
+      roles.sleep.setAttribute('aria-label', '비활성 앱 절전');
     }
 
     /* 다크/라이트 모드 버튼 (아이콘 전용) */
@@ -12336,26 +12330,17 @@ function renderQuickTabs() {
       const html = dark ? SVG.sun : SVG.moon;
       if (ui.innerHTML !== html) ui.innerHTML = html;
       roles.theme.removeAttribute('title');
-      roles.theme.dataset.zTipTitle = dark ? '라이트 모드로 전환' : '다크 모드로 전환';
-      roles.theme.dataset.zTipSub = '런처와 열린 모든 앱의 테마를 함께 전환합니다';
-      roles.theme.dataset.zTipKbd = '';
-      roles.theme.dataset.zTipColor = dark ? '#f59e0b' : '#6366f1';
+      roles.theme.setAttribute('aria-label', dark ? '라이트 모드로 전환' : '다크 모드로 전환');
     }
 
     /* 프리셋 버튼 */
     if (roles.preset) {
-      roles.preset.dataset.zTipTitle = '워크스페이스 프리셋';
-      roles.preset.dataset.zTipSub = '자주 쓰는 업무 앱 조합을 한 번에 실행·저장합니다';
-      roles.preset.dataset.zTipKbd = '세트';
-      roles.preset.dataset.zTipColor = '#8b5cf6';
+      roles.preset.setAttribute('aria-label', '워크스페이스 프리셋');
     }
 
     /* 커맨드 팔레트 버튼 */
     if (roles.cmd) {
-      roles.cmd.dataset.zTipTitle = '빠른 실행 팔레트';
-      roles.cmd.dataset.zTipSub = '앱 검색(초성 지원) · 프리셋 · 런처 기능을 즉시 실행합니다';
-      roles.cmd.dataset.zTipKbd = 'Ctrl+K';
-      roles.cmd.dataset.zTipColor = '#0ea5e9';
+      roles.cmd.setAttribute('aria-label', '검색 및 빠른 실행');
     }
 
     /* 설정 버튼 */
@@ -12364,10 +12349,7 @@ function renderQuickTabs() {
       const { ui } = ensureSrcAndUi(roles.settings);
       if (ui.innerHTML !== SVG.settings) ui.innerHTML = SVG.settings;
       roles.settings.removeAttribute('title');
-      roles.settings.dataset.zTipTitle = '런처 설정';
-      roles.settings.dataset.zTipSub = '앱 업데이트 확인, 테마 색상, 데이터·다운로드 경로 관리';
-      roles.settings.dataset.zTipKbd = '';
-      roles.settings.dataset.zTipColor = '#64748b';
+      roles.settings.setAttribute('aria-label', '런처 설정');
     }
 
     /* 폴더 버튼 */
@@ -12376,28 +12358,22 @@ function renderQuickTabs() {
       const { ui } = ensureSrcAndUi(roles.folder);
       if (ui.innerHTML !== SVG.folder) ui.innerHTML = SVG.folder;
       roles.folder.removeAttribute('title');
-      roles.folder.dataset.zTipTitle = '데이터 폴더 열기';
-      roles.folder.dataset.zTipSub = 'ZALNET 로컬 데이터 저장 폴더를 탐색기에서 엽니다';
-      roles.folder.dataset.zTipKbd = '';
-      roles.folder.dataset.zTipColor = '#f59e0b';
+      roles.folder.setAttribute('aria-label', '다운로드 폴더 열기');
     }
 
     /* 전체화면 버튼 */
     if (roles.fullscreen) {
       roles.fullscreen.setAttribute('data-z-v87-icon-only', '1');
       const { ui } = ensureSrcAndUi(roles.fullscreen);
-      const isFs = !!document.fullscreenElement || /해제|창모드|축소/.test(readOriginalText(roles.fullscreen));
+      const isFs = document.body.classList.contains('focus-fullscreen') || !!document.fullscreenElement || /해제|창모드|축소/.test(readOriginalText(roles.fullscreen));
       const html = isFs ? SVG.exitFs : SVG.fullscreen;
       if (ui.innerHTML !== html) ui.innerHTML = html;
       roles.fullscreen.removeAttribute('title');
-      roles.fullscreen.dataset.zTipTitle = isFs ? '전체화면 해제' : '전체화면 전환';
-      roles.fullscreen.dataset.zTipSub = '작업 공간을 최대화합니다';
-      roles.fullscreen.dataset.zTipKbd = 'F11';
-      roles.fullscreen.dataset.zTipColor = '#0f172a';
+      roles.fullscreen.setAttribute('aria-label', isFs ? '전체화면 해제' : '전체화면 전환');
     }
   }
 
-  /* ---------- 탭 리치 툴팁 + 절전 아이콘(💤) + 크롬식 드래그·휠클릭 바인딩 ---------- */
+  /* ---------- 탭 절전 아이콘(💤) + 크롬식 드래그·휠클릭 바인딩 ---------- */
   let dragAppId = '';
   let dragColor = '#6366f1';
 
@@ -12406,15 +12382,7 @@ function renderQuickTabs() {
     if (!tabsBar) return;
 
     const tabs = Array.from(tabsBar.querySelectorAll(':scope > [data-z-v85="tab"]'));
-    const apps = safeAppsList();
-    tabs.forEach((tab, idx) => {
-      const appId = tab.dataset.appId || '';
-      const app = apps.find((a) => a.id === appId);
-      const isSleeping = tab.getAttribute('data-z-v85-sleeping') === '1';
-      const isActive = tab.getAttribute('data-z-v85-active') === '1';
-      const color = tab.dataset.appColor || getAppAccent(appId);
-      const name = (app && app.name) || (tab.textContent || '').replace(/[×✕✖🌙💤]/g, '').trim();
-
+    tabs.forEach(tab => {
       /* 절전 탭 달 아이콘이 혹시 남아있으면 💤로 교체 */
       const spans = tab.querySelectorAll('span');
       for (let i = 0; i < spans.length; i++) {
@@ -12423,17 +12391,10 @@ function renderQuickTabs() {
         }
       }
 
-      /* 기본 title 제거 후 리치 툴팁 데이터 주입 */
+      /* 기본 title 제거 */
       const mainBtn = tab.querySelector(':scope > button:first-child');
       if (mainBtn && mainBtn.hasAttribute('title')) mainBtn.removeAttribute('title');
       if (tab.hasAttribute('title')) tab.removeAttribute('title');
-
-      tab.dataset.zTipTitle = name;
-      tab.dataset.zTipSub = isSleeping
-        ? '절전 중 · 클릭해 즉시 복구 · 휠클릭 닫기 · 드래그 이동'
-        : (isActive ? '현재 활성 탭 · 휠클릭 닫기 · 드래그로 순서 변경' : '실행 중 · 클릭해 전환 · 휠클릭 닫기 · 드래그 이동');
-      tab.dataset.zTipKbd = idx < 9 ? `Ctrl+${idx + 1}` : '';
-      tab.dataset.zTipColor = color;
 
       /* 드래그 가능 활성화 */
       if (!tab.draggable) tab.draggable = true;
@@ -12470,7 +12431,6 @@ function renderQuickTabs() {
           e.dataTransfer.effectAllowed = 'move';
           e.dataTransfer.setData('text/plain', dragAppId);
         }
-        hideTooltip();
       });
 
       tabsBar.addEventListener('dragover', (e) => {
@@ -12533,7 +12493,6 @@ function renderQuickTabs() {
   }
 
   /* [v87 툴팁 엔진 제거됨 - v50/v75 대체] */
-function hideTooltip() {}
 function bindTooltipEvents() {}
 
 /* ---------- 워크스페이스 프리셋 (기본 3종 + 커스텀 저장/삭제) ---------- */
@@ -12672,7 +12631,6 @@ function bindTooltipEvents() {}
       closePresetPopover();
       return;
     }
-    hideTooltip();
     renderPresetPopover();
     pop.classList.add('open');
     const rect = anchorBtn.getBoundingClientRect();
@@ -13381,7 +13339,6 @@ function closeCommandPalette() {}
     if(!btn)return;
     const nextState=dark?"dark":"light";
     const tip=dark?"라이트 모드로 전환":"다크 모드로 전환";
-    btn.dataset.zTipTitle=tip;
     btn.setAttribute("aria-label",tip);
     if(!btn.hasAttribute("data-z-v87-role"))btn.title=tip;
     if(btn.dataset.zV411ThemeIcon!==nextState||!btn.querySelector("svg")){
@@ -13522,15 +13479,9 @@ function closeCommandPalette() {}
     return {text:diffDay+"일 전 사용",cls:""};
   }
 
-  function suppressHeaderHoverPopups(){
+  function removeNativeHeaderTitles(){
     const hdr=document.getElementById("top-header")||document.querySelector("header");
-    if(hdr){
-      hdr.querySelectorAll("button, [data-z-v85=\"tab\"], a, [title]").forEach(el=>{
-        if(el.hasAttribute("title"))el.removeAttribute("title");
-        ["data-z-tip-title","data-z-tip-sub","data-z-tip-kbd","data-z-tip-color"].forEach(a=>{if(el.hasAttribute(a))el.removeAttribute(a);});
-      });
-    }
-    document.querySelectorAll("#z-v87-tooltip, .z-v87-tooltip").forEach(el=>{el.style.setProperty("display","none","important");});
+    hdr?.querySelectorAll("[title]").forEach(el=>el.removeAttribute("title"));
   }
   function clearTabDropVisuals(){
     const qt=document.getElementById("quick-tabs");
@@ -13895,6 +13846,7 @@ function closeCommandPalette() {}
       const ws=ensureSplitDom();
       const btn=document.getElementById("z-v50-split-btn");
       if(!ws)return;
+      if(btn)btn.setAttribute("aria-label",splitState.active?"화면 분할 해제":"화면 분할");
       if(!splitState.active){
         ws.querySelectorAll("iframe").forEach(f=>clearIframeSplitInline(f));
         ws.classList.remove("z-v50-split-active","z-v50-need-right");
@@ -13949,14 +13901,13 @@ function closeCommandPalette() {}
     const btn=document.createElement("button");
     btn.type="button";
     btn.id="z-v50-split-btn";
-    btn.setAttribute("aria-label","좌우 2분할 워크스페이스");
+    btn.setAttribute("aria-label","화면 분할");
     btn.innerHTML="<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><line x1=\"12\" y1=\"4\" x2=\"12\" y2=\"20\"/></svg><span>분할</span>";
     btn.onclick=()=>toggleSplitView();
     anchor.parentElement.insertBefore(btn,anchor);
-    btn.title='좌우 분할 (Ctrl+\\)';
     const pip=document.createElement('button');
-    pip.type='button';pip.id='desk-stock-open';pip.title='재고 PiP · 판매량과 재고 보기';
-    pip.setAttribute('aria-label','재고 PiP 열기');
+    pip.type='button';pip.id='desk-stock-open';
+    pip.setAttribute('aria-label','판매·재고 PiP 열기');
     pip.setAttribute('data-z-v57-glass','1');
     pip.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor" stroke="none"/></svg>';
     pip.onclick=async()=>{try{await window.__TAURI__.core.invoke('open_stock_pip')}catch{showToast('재고 PiP는 Windows 런처 0.1.27 이상에서 사용할 수 있습니다.','error')}};
@@ -14245,11 +14196,11 @@ function closeCommandPalette() {}
           try{r=await orig.call(this,appId,forceReload,skipPreSync,true);}finally{splitState.loadingIds.delete(appId);}
           if(typeof renderQuickTabs==="function"){try{renderQuickTabs();}catch(_){}}
           applySplitLayout();
-          setTimeout(()=>{applySplitLayout();suppressHeaderHoverPopups();},120);
+          setTimeout(()=>{applySplitLayout();removeNativeHeaderTitles();},120);
           return r;
         }
         const r=await orig.apply(this,arguments);
-        setTimeout(suppressHeaderHoverPopups,60);
+        setTimeout(removeNativeHeaderTitles,60);
         return r;
       };
       w.__zV50Wrapped=true;
@@ -14260,7 +14211,7 @@ function closeCommandPalette() {}
       const w=function(){
         if(splitState.active){splitState.active=false;splitState.loadingIds.clear();applySplitLayout();}
         const r=orig.apply(this,arguments);
-        setTimeout(suppressHeaderHoverPopups,40);
+        setTimeout(removeNativeHeaderTitles,40);
         return r;
       };
       w.__zV50Wrapped=true;
@@ -14286,7 +14237,7 @@ function closeCommandPalette() {}
             ensureFooterCompanyIcon();
 
             bindTabInteractions();
-            suppressHeaderHoverPopups();
+            removeNativeHeaderTitles();
             if(splitState.active&&splitState.loadingIds.size===0){
               const fL=splitState.leftId?document.getElementById("frame-"+splitState.leftId):null;
               const fR=splitState.rightId?document.getElementById("frame-"+splitState.rightId):null;
@@ -14309,14 +14260,14 @@ function closeCommandPalette() {}
     wrapHooks();
     ensureSplitDom();
     bindTabInteractions();
-    const run=()=>{ensureSplitHeaderButton();ensureFooterCompanyIcon();bindTabInteractions();suppressHeaderHoverPopups();};
+    const run=()=>{ensureSplitHeaderButton();ensureFooterCompanyIcon();bindTabInteractions();removeNativeHeaderTitles();};
     run();
 
     if(typeof MutationObserver!=="undefined"){
       const ws=document.getElementById("workspaces-container");
       if(ws)new MutationObserver(()=>{if(splitState.active&&!splitSyncBusy&&splitState.loadingIds.size===0)setTimeout(applySplitLayout,35);}).observe(ws,{childList:true});
       const qt=document.getElementById("quick-tabs");
-      if(qt)new MutationObserver(()=>setTimeout(suppressHeaderHoverPopups,25)).observe(qt,{childList:true});
+      if(qt)new MutationObserver(()=>setTimeout(removeNativeHeaderTitles,25)).observe(qt,{childList:true});
     }
     window.ZalnetV50={openCommand:openRaycastPalette,closeCommand:closeRaycastPalette,toggleSplit:toggleSplitView,toggleCompany:toggleCompanyPopover};
   }
@@ -14605,6 +14556,38 @@ function closeCommandPalette() {}
 
   function getTip(){let t=document.getElementById("z-v63-footer-tip");if(!t){t=document.createElement("div");t.id="z-v63-footer-tip";document.body.appendChild(t);}return t;}
   function hideTip(){const t=document.getElementById("z-v63-footer-tip");if(t)t.classList.remove("open");}
+  function showButtonTip(button,msg,below){
+    const tip=getTip(),r=button.getBoundingClientRect();
+    tip.setAttribute('role','tooltip');
+    tip.textContent=msg;
+    tip.classList.toggle('below',below);
+    const margin=tip.offsetWidth/2+8;
+    tip.style.left=Math.max(margin,Math.min(innerWidth-margin,r.left+r.width/2))+'px';
+    tip.style.top=(below?r.bottom+2:r.top-2)+'px';
+    tip.classList.add('open');
+  }
+  function bindHeaderTips(){
+    const hdr=document.getElementById('top-header');
+    if(!hdr)return;
+    const selector='button[data-z-v87-role],#desk-stock-open,#z-v50-split-btn,#btn-reload-current-app';
+    function show(e){
+      const b=e.target.closest(selector);
+      if(!b||b.contains(e.relatedTarget))return;
+      const label=b.getAttribute('aria-label');
+      if(label)showButtonTip(b,label,true);
+    }
+    hdr.addEventListener('mouseover',show);
+    hdr.addEventListener('focusin',show);
+    hdr.addEventListener('mouseout',e=>{
+      const b=e.target.closest(selector);
+      if(b&&!b.contains(e.relatedTarget))hideTip();
+    });
+    hdr.addEventListener('focusout',hideTip);
+    hdr.addEventListener('click',hideTip,true);
+    window.addEventListener('blur',hideTip);
+    window.addEventListener('resize',hideTip);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
+  }
   function inferLabel(el){
     if(!el)return "";
     if(el.closest("#footer-quick-links")&&el.getAttribute("aria-label"))return el.getAttribute("aria-label");
@@ -14649,10 +14632,7 @@ function closeCommandPalette() {}
           if(el.id==="z-v51-company-btn"&&pop&&getComputedStyle(pop).display!=="none"&&!pop.classList.contains("hidden")){hideTip();return;}
           killLegacyTips();
           const msg=el.getAttribute("data-z-v63-tip")||inferLabel(el);if(!msg)return;
-          const tip=getTip(),r=el.getBoundingClientRect();
-          tip.textContent=msg;
-          tip.style.left=Math.max(46,Math.min(window.innerWidth-46,r.left+r.width/2))+"px";
-          tip.style.top=(r.top-2)+"px";tip.classList.add("open");
+          showButtonTip(el,msg,false);
         };
         el.addEventListener("mouseenter",show);el.addEventListener("focus",show);
         el.addEventListener("mouseleave",hideTip);el.addEventListener("blur",hideTip);el.addEventListener("click",hideTip);
@@ -14868,6 +14848,7 @@ function closeCommandPalette() {}
   function boot(){
     if(!window.__zV75P){
       window.__zV75P=true;
+      bindHeaderTips();
       const whHost=e=>{if(prefState.page)return;if(!(e.ctrlKey||e.metaKey))return;const id=isSp()?spIdAt(e.clientX):actId();if(id)onWh(e,id);};
       const kdHost=e=>{if(prefState.page)return;if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const id=isSp()?spIdAt(window.innerWidth*0.25):actId();if(id)onKd(e,id);};
       window.addEventListener("wheel",whHost,{passive:false,capture:true});
@@ -15773,27 +15754,83 @@ function closeCommandPalette() {}
   const photos=new Map(), urls=new Map(), loading=new Map();
   const state={id:'gray',...defaults};
   let mounted=false,raf=0;
-  try{
-    const saved=JSON.parse(localStorage.getItem(key)||'null');
-    const prior=localStorage.getItem(legacy)==='1'?'whiteBlue':localStorage.getItem('zalnet.desktop.wallpaper');
-    for(const p of Array.isArray(saved?.photos)?saved.photos:[]){
-      if(/^picture-[a-f0-9-]+$/.test(p?.id)&&typeof p.label==='string')photos.set(p.id,p);
+  const invoke=window.ZALNET_NATIVE?.invoke||window.__TAURI__?.core?.invoke;
+  const filename='desktop-gallery.json';
+  let revision=0, writes=Promise.resolve(), changed=false;
+  function readPhotos(saved){
+    for(const p of Array.isArray(saved.photos)?saved.photos:[]){
+      if(/^picture-[a-f0-9-]+$/.test(p?.id)&&typeof p.label==='string')photos.set(p.id,{id:p.id,label:p.label});
     }
-    const id=saved?.id||prior;
-    if(presets.has(id)||photos.has(id))state.id=id;
+  }
+  function restore(saved){
+    photos.clear();
+    readPhotos(saved);
+    state.id=presets.has(saved.id)||photos.has(saved.id)?saved.id:'gray';
     for(const k of Object.keys(defaults)){
-      if(Number.isFinite(saved?.[k]))state[k]=Math.min(+el(k).max,Math.max(+el(k).min,saved[k]));
+      state[k]=Number.isFinite(saved[k])?Math.min(+el(k).max,Math.max(+el(k).min,saved[k])):defaults[k];
     }
+    revision=Number.isSafeInteger(saved.updatedAt)?saved.updatedAt:0;
+  }
+  // Paint the cached value immediately, then reconcile newer disk or offline saves.
+  try{
+    const prior=localStorage.getItem(legacy)==='1'?'whiteBlue':localStorage.getItem('zalnet.desktop.wallpaper');
+    restore({id:prior});
   }catch{}
-  function persist(){
-    try{
-      localStorage.setItem(key,JSON.stringify({...state,photos:[...photos.values()]}));
-      if(state.id==='whiteBlue')localStorage.setItem(legacy,'1');else localStorage.removeItem(legacy);
-      return true;
-    }catch{
-      showToast('배경 설정을 저장할 공간이 부족합니다.','error');
-      return false;
+  try{
+    const saved=JSON.parse(localStorage.getItem(key));
+    if(typeof saved?.id==='string')restore(saved);
+  }catch{}
+  async function recover(){
+    const initialRevision=revision;
+    const sources=[imageStore('get',key)];
+    if(invoke)sources.push((async()=>JSON.parse(await invoke('fs_read_json',{filename})))());
+    for(const result of await Promise.allSettled(sources)){
+      const saved=result.value;
+      if(typeof saved?.id!=='string'||!Number.isSafeInteger(saved.updatedAt)||saved.updatedAt<=revision)continue;
+      if(changed){
+        // Keep input made while storage was loading, but preserve the saved gallery.
+        revision=saved.updatedAt;
+        photos.clear();readPhotos(saved);
+      }else restore(saved);
     }
+    if(revision===initialRevision)return;
+    if(mounted){
+      el('photos').replaceChildren();
+      photos.forEach((_,id)=>tile(id,el('photos')));
+    }
+    preview();apply();
+  }
+  function saveMessage(err,subject='배경 설정을'){
+    if(err?.name==='QuotaExceededError')return '저장 한도를 초과해 '+subject+' 저장하지 못했습니다.';
+    if(['NotAllowedError','SecurityError'].includes(err?.name))return '저장 권한이 없어 '+subject+' 저장하지 못했습니다.';
+    return subject+' 저장하지 못했습니다. 다시 시도해 주세요.';
+  }
+  async function persist(){
+    changed=true;
+    await ready;
+    revision=Math.max(Date.now(),revision+1);
+    const saved={...state,photos:[...photos.values()],updatedAt:revision};
+    const content=JSON.stringify(saved);
+    let cached=false;
+    try{localStorage.setItem(key,content);cached=true}catch{}
+    // Compatibility with older clients must never determine save success.
+    try{
+      if(saved.id==='whiteBlue')localStorage.setItem(legacy,'1');else localStorage.removeItem(legacy);
+    }catch{}
+    writes=writes.then(async()=>{
+      if(invoke){
+        try{await invoke('fs_write_json',{filename,content});return true}
+        catch(err){console.warn('[Wallpaper] 파일 저장 실패',err)}
+      }
+      if(cached)return true;
+      try{await imageStore('put',key,saved);return true}
+      catch(err){
+        console.warn('[Wallpaper] 대체 저장 실패',err);
+        if(saved.updatedAt===revision)showToast(saveMessage(err),'error');
+        return false;
+      }
+    });
+    return writes;
   }
   const label=id=>(presets.get(id)||photos.get(id))?.label||'화이트 & 그레이';
   function pair(id){
@@ -15867,7 +15904,6 @@ function closeCommandPalette() {}
   }
   function choose(id){
     state.id=id;
-    if(document.querySelector('#zalnet-wallpaper-picker option[value="'+id+'"]'))native?.select(id);
     commit();
   }
   function tile(id,container){
@@ -15898,6 +15934,7 @@ function closeCommandPalette() {}
   for(const k of Object.keys(defaults)){
     // Keep the drag local to the preview. Paint all app frames once on release.
     el(k).oninput=()=>{
+      changed=true;
       state[k]=+el(k).value;
       preview();
       if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint(document,'launcher')});
@@ -15955,27 +15992,31 @@ function closeCommandPalette() {}
     note.textContent='이미지를 준비하고 있습니다.';
     let blob;
     try{
+      await ready;
       blob=await optimize(file);
       const id='picture-'+[...crypto.getRandomValues(new Uint32Array(4))].map(n=>n.toString(16)).join('-');
       await imageStore('put',id,blob);
       const previous=state.id;
       photos.set(id,{id,label:file.name.replace(/\.[^.]+$/,'').slice(0,90)||'내 이미지'});
       state.id=id;
-      if(!persist()){
-        state.id=previous;photos.delete(id);
-        await imageStore('delete',id);
-        throw Error('save');
+      if(!await persist()){
+        if(state.id===id)state.id=previous;
+        photos.delete(id);
+        await imageStore('delete',id).catch(()=>{});
+        note.textContent='이미지를 추가하지 못했습니다.';
+        preview();apply();return;
       }
       urls.set(id,URL.createObjectURL(blob));
       tile(id,el('photos'));
       preview();apply();
       note.textContent='이미지를 이 기기에 저장했습니다.';
-    }catch{
-      note.textContent=blob?'저장 공간을 확인해 주세요.':'25MB 이하의 JPG, PNG, WebP 이미지를 선택해 주세요.';
+    }catch(err){
+      note.textContent=blob?saveMessage(err,'이미지를'):'25MB 이하의 JPG, PNG, WebP 이미지를 선택해 주세요.';
       showToast(note.textContent,'error');
     }finally{el('add').disabled=false}
   };
   el('delete').onclick=async()=>{
+    await ready;
     const id=state.id;
     if(!photos.has(id)||!await showConfirm('배경 이미지 삭제','갤러리에서 선택한 이미지를 삭제할까요? 원본 파일은 유지됩니다.'))return;
     try{await imageStore('delete',id)}catch{showToast('이미지를 삭제하지 못했습니다.','error');return}
@@ -15988,14 +16029,16 @@ function closeCommandPalette() {}
     el('add').focus();
   };
   preview();apply();
-  if(photos.has(state.id)){
+  const ready=recover();
+  ready.then(()=>{
+    if(!photos.has(state.id))return;
     const id=state.id;
     loadPhoto(id).then(ok=>{
       if(state.id!==id)return;
       if(!ok)el('note').textContent='이미지를 불러오지 못해 기본 배경으로 표시합니다.';
       preview();apply();
     });
-  }
+  });
 })();
 </script>
 </body>
