@@ -27,9 +27,7 @@ async function renderAppResetList() {
             <span class="font-mono text-[10px] text-inkmuted">${countSummary}</span>
             ${isExcluded ? '<span class="font-mono text-[9.5px] px-1.5 py-0.5 bg-subtle border border-line text-inksec rounded">백업 제외됨</span>' : ''}
           </div>
-          <button type="button" data-reset-app="${escapeHtml(app.id)}" ${!hasAny ? 'disabled' : ''} class="h-6 px-2 border border-red-400 text-red-600 text-[11px] hover:bg-red-600 hover:text-white disabled:opacity-35 disabled:pointer-events-none transition-colors rounded shrink-0">
-            초기화
-          </button>
+          <button data-desk-reset="data" type="button" data-reset-app="${escapeHtml(app.id)}" ${!hasAny ? 'disabled' : ''} class="h-6 px-2 border border-red-400 text-red-600 text-[11px] hover:bg-red-600 hover:text-white disabled:opacity-35 disabled:pointer-events-none transition-colors rounded shrink-0">데이터 초기화</button>
         `;
         row.querySelector('[data-reset-app]').onclick = () => resetSingleAppData(app.id);
         listEl.appendChild(row);
