@@ -2792,6 +2792,94 @@ label.pref-row,.pref-more summary{cursor:pointer}
  #settings-view #settings-shared-excel-slots .shrink-0{flex-shrink:1}
 }
 @media(prefers-reduced-motion:reduce){#settings-view *,#settings-view *::before{animation:none!important;transition:none!important}}
+
+#restore-controls,.bk-actions,.bk-heading,#bk-tabs {display:flex;align-items:center;gap:7px}
+#restore-controls {flex-wrap:wrap;justify-content:flex-end}
+#settings-view #restore-controls select {padding-inline:10px}
+#settings-view #restore-apply:disabled {cursor:default}
+#settings-view #restore-apply:not(:disabled) {color:var(--d-focus)}
+#restore-key-row {flex-wrap:wrap}
+#restore-key-row>div:first-child {flex:1 1 212px}
+#pref-files .pref-path {padding:0;user-select:text;word-break:break-all}
+.bk-heading {min-width:0;gap:12px}
+.bk-heading i {display:grid;place-items:center;flex:none;width:37px;height:37px;border-radius:13px;background:var(--d-tool);box-shadow:var(--d-rim);color:var(--d-focus)}
+.bk-heading>div {min-width:0}
+#pref-files .bk-summary {background:linear-gradient(125deg,#7ac3ff2e,#49dbce16),var(--p-panel);padding-block:7px}
+#pref-backup-time {color:var(--d-focus);font-weight:650;font-size:12px}
+#pref-files .bk-summary .pref-actions {justify-content:flex-end}
+#pref-files .bk-summary strong {font-size:15px}
+#pref-files .pref-row {padding-block:16px}
+#pref-files .bk-actions {flex-wrap:wrap}
+#pref-files .pref-more {margin-top:14px}
+@layer prism {
+#backup-modal {z-index:115!important;background:#11244250!important;backdrop-filter:blur(9px);color:var(--d-text);padding:16px!important}
+#backup-modal[role] .bk-sheet {width:min(848px,100%)!important;max-width:none!important;height:min(690px,92dvh);display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(140deg,#98d5ff25,transparent 58%),var(--d-float)!important;color:var(--d-text)!important;font-size:13px;line-height:1.5}
+#backup-modal [hidden],#backup-modal .hidden {display:none!important}
+#backup-modal .bk-sheet :is(header,footer,.bk-list-head) {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#backup-modal .bk-sheet header {padding:20px 24px 16px;border-bottom:1px solid var(--d-line)}
+#backup-modal h2 {font-size:19px;font-weight:750;letter-spacing:-.035em}
+#backup-modal :is(p,small,footer) {color:var(--d-muted)!important;font:530 12px/1.55 Pretendard,sans-serif}
+#backup-modal #modal-auto-backup-status {color:var(--d-focus)!important}
+#backup-modal .bk-body {flex:1;overflow:auto;overscroll-behavior:contain;padding:17px 24px;scrollbar-width:thin}
+#backup-modal .bk-sheet footer {padding:12px 24px;border-top:1px solid var(--d-line)}
+#backup-modal #modal-data-path {overflow-wrap:anywhere;user-select:text}
+#backup-modal .bk-sheet button {border:none!important;padding:6px 13px!important;min-height:33px!important;height:auto!important;color:var(--d-text)!important;box-shadow:var(--d-rim),var(--d-lift)!important;border-radius:18px!important;background:var(--d-tool)!important;font:650 12px/1.45 Pretendard,sans-serif!important;white-space:nowrap;cursor:pointer}
+#backup-modal .bk-sheet button:hover:not(:disabled) {background:var(--d-strong)!important;color:var(--d-focus)!important}
+#backup-modal .bk-sheet button:disabled {opacity:.5;cursor:default}
+#backup-modal .bk-sheet :is(button,summary,input):focus-visible {outline:2px solid var(--d-focus)!important;outline-offset:1px}
+#backup-modal #bk-close {width:34px;padding:0!important;display:grid;place-items:center}
+#backup-modal .bk-sheet button.pref-primary {background:linear-gradient(145deg,#347ef7,#1653c5)!important;color:white!important;box-shadow:0 3px 9px #125dc52b!important}
+#backup-modal .bk-sheet button.pref-primary:hover {filter:brightness(1.1)}
+#backup-modal .bk-tools {flex-wrap:wrap}
+#backup-modal .bk-tools button:nth-child(3) {margin-left:auto}
+#backup-modal .bk-list-head {margin:21px 0 10px;flex-wrap:wrap}
+#backup-modal h3 {font-size:15px;font-weight:720}
+#bk-count {margin-left:4px;font-size:12px;color:var(--d-focus)}
+#bk-tabs {padding:3px;border-radius:22px;box-shadow:var(--d-rim);background:var(--d-veil);gap:1px}
+#backup-modal #bk-tabs button {min-height:30px!important;color:var(--d-sub)!important;background:none!important;box-shadow:none!important;padding:4px 12px!important}
+#backup-modal #bk-tabs button[aria-pressed=true] {background:var(--d-strong)!important;box-shadow:var(--d-lift),var(--d-rim)!important;color:var(--d-focus)!important}
+#backup-list,#bk-reset {overflow:hidden;border-radius:19px;background:var(--d-bg);box-shadow:var(--d-lift),var(--d-rim)}
+#backup-modal .bk-file {display:grid;align-items:center;grid-template-columns:82px minmax(0,1fr) auto;gap:11px;padding:13px 15px}
+#backup-modal .bk-item+.bk-item {border-top:1px solid var(--d-line)}
+#backup-modal .bk-file:hover {background:var(--d-veil)}
+#backup-modal .bk-file strong {font-weight:700;font-variant-numeric:tabular-nums}
+#backup-modal .bk-file small {margin-left:9px;font-size:11px}
+#backup-modal .bk-file p {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px!important}
+#backup-modal .bk-sheet :is([data-delete-snap],[data-reset-app]) {color:light-dark(#bd2543,#ff9bae)!important}
+#backup-modal .bk-sheet [aria-expanded=true] {color:var(--d-focus)!important;background:var(--d-strong)!important}
+.bk-badge {color:var(--d-focus);background:#589bff22;border-radius:14px;text-align:center;font-size:11px;font-weight:700;padding:5px 3px}
+[data-backup-kind=auto] .bk-badge {color:light-dark(#007766,#61ecd1);background:#16c7a51b}
+[data-backup-kind=preupdate] .bk-badge {color:light-dark(#6744b8,#ccbaff);background:#9766ed1c}
+html.theme-dark #backup-modal {color-scheme:dark}
+#backup-modal .bk-select {padding:0 15px 14px;display:grid;justify-items:end;gap:10px}
+#backup-modal .selective-items {width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px}
+#backup-modal .selective-items label {display:flex;align-items:center;padding:9px;gap:6px;flex-wrap:wrap;border-radius:12px;background:var(--d-veil);color:var(--d-text)!important;cursor:pointer}
+#backup-modal .selective-items label:has(:checked) {background:#5096ed18;box-shadow:inset 0 0 0 1px #5096ed30}
+#backup-modal #bk-empty {text-align:center;padding:38px 10px}
+#bk-reset {margin-top:16px;padding:0 16px}
+#bk-reset summary {padding:14px 0;cursor:pointer;font-weight:650}
+#backup-modal #app-reset-list>div {background:none!important;border-top:1px solid var(--d-line)!important;padding:8px 2px!important}
+#backup-modal #app-reset-list {margin-top:10px}
+@media(max-width:730px){
+ #backup-modal .bk-file {grid-template-columns:76px minmax(0,1fr)}
+ #backup-modal .bk-file .bk-actions {grid-column:1/-1;justify-content:end}
+ #backup-modal .bk-sheet .bk-body {padding-inline:12px}
+ #backup-modal .bk-tools button:nth-child(3) {margin-left:0}
+ #pref-files .pref-row {flex-wrap:wrap}
+}
+}
+@layer prism {
+ #backup-modal #bk-title {font-size:19px!important;font-weight:760!important;line-height:1.45!important}
+ #backup-modal [data-backup-kind=exit] .bk-badge {color:var(--d-muted);background:#879eb426}
+ #backup-modal .bk-list-head h3 {font-size:15px!important;font-weight:710!important}
+ #backup-modal .bk-tools>button:nth-child(3) {margin-left:auto!important}
+ #backup-modal .bk-file .bk-badge {font-weight:710!important}
+ #backup-modal .bk-select input.bk-check {appearance:none!important;background:white!important;border:1px solid #92acc9!important;border-radius:5px!important;width:16px!important;height:16px!important;display:grid;place-items:center;cursor:pointer}
+ #backup-modal .bk-select input.bk-check:checked:after {content:'';width:5px;height:9px;border:solid #1967dd;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+ #backup-modal .bk-item+.bk-item {box-shadow:0 -1px var(--d-line)}
+ #backup-modal .bk-sheet header,#backup-modal .bk-sheet footer {background:var(--d-veil)!important}
+ @media(max-width:730px){#backup-modal .bk-tools>button:nth-child(3){margin-left:0!important}}
+}
 </style>
 <style media="screen" id="desk-surface">@layer prism{
 :root{
@@ -3228,7 +3316,11 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
 <div class="z-set-modal-body" hidden></div>
 <div class="pref-row"><div><strong>배경화면</strong><p id="wall-current"></p></div><button type="button" onclick="selectSettingsPage('wallpaper')">갤러리 열기</button></div>
 <label class="pref-row"><div><strong>물감 번짐 효과</strong><p>홈에서 마우스를 따라 앱의 고유 색상이 번집니다.</p></div><input role="switch" type="checkbox" id="z-v761-ink-toggle"></label></div><h3>시작 및 종료</h3>
-<div class="pref-group"><label class="pref-row"><div><strong>Windows 시작 시 자동 실행</strong></div><input role="switch" type="checkbox" id="setting-autostart" onchange="toggleAutostartSetting(this.checked)"></label><label class="pref-row"><div><strong>마지막에 열었던 탭 복원</strong></div><input role="switch" type="checkbox" id="setting-restore-tabs" onchange="updateLauncherSetting('restoreLastTabs', this.checked)"></label><label class="pref-row"><div><strong>창을 닫으면 트레이로 최소화</strong></div><input role="switch" type="checkbox" id="setting-keep-tray" onchange="toggleKeepInTraySetting(this.checked)"></label><label class="pref-row"><div><strong>미사용 탭 자동 절전</strong><p>30분 동안 사용하지 않은 백그라운드 탭을 절전 모드로 전환합니다.</p></div><input role="switch" type="checkbox" id="setting-auto-sleep" onchange="updateLauncherSetting('autoSleepInactive', this.checked)"></label></div><p id="native-status-note"></p>
+<div class="pref-group"><label class="pref-row"><div><strong>Windows 시작 시 자동 실행</strong></div><input role="switch" type="checkbox" id="setting-autostart" onchange="toggleAutostartSetting(this.checked)"></label><label class="pref-row"><div><strong>마지막에 열었던 탭 복원</strong></div><input role="switch" type="checkbox" id="setting-restore-tabs" onchange="updateLauncherSetting('restoreLastTabs', this.checked)"></label><label class="pref-row"><div><strong>창을 닫으면 트레이로 최소화</strong></div><input role="switch" type="checkbox" id="setting-keep-tray" onchange="toggleKeepInTraySetting(this.checked)"></label><div class="pref-row" id="restore-key-row">
+ <div><strong>잘넷데스크 열기 단축키</strong><p id="restore-key-note" role="status">최소화하거나 트레이에 숨긴 창을 앞으로 가져옵니다.</p></div>
+ <div id="restore-controls"><select id="restore-mod" aria-label="보조 키" disabled><option value="">단독</option><option>Ctrl</option><option>Alt</option><option>Shift</option><option>Ctrl+Alt</option><option>Ctrl+Shift</option></select>
+ <select id="restore-key" aria-label="창 열기 단축키" disabled><option value="">사용 안 함</option></select><button type="button" id="restore-apply" disabled>적용</button></div>
+</div><label class="pref-row"><div><strong>미사용 탭 자동 절전</strong><p>30분 동안 사용하지 않은 백그라운드 탭을 절전 모드로 전환합니다.</p></div><input role="switch" type="checkbox" id="setting-auto-sleep" onchange="updateLauncherSetting('autoSleepInactive', this.checked)"></label></div><p id="native-status-note"></p>
 </section>
       <section class="pref-page" id="pref-wallpaper" aria-label="배경화면" hidden>
         <div class="wall-hero">
@@ -3256,13 +3348,24 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
 <div class="pref-group"><div class="pref-row"><div><strong>업데이트 방식</strong><p>수동 모드에서는 새 버전이 있을 때 앱 카드에서 업데이트할 수 있습니다.</p></div><select id="setting-update-mode" onchange="updateLauncherSetting('updateMode',this.value)" aria-label="업데이트 방식"><option value="auto">자동</option><option value="manual">수동</option></select></div><label class="pref-row"><div><strong>새 버전 알림 배지</strong></div><input role="switch" type="checkbox" id="setting-notify-update" onchange="updateLauncherSetting('notifyUpdates', this.checked)"></label><label class="pref-row"><div><strong>스마트 업데이트</strong><p>저장된 앱을 먼저 열고 변경 사항이 있을 때 갱신합니다.</p></div><input role="switch" type="checkbox" id="setting-fast-cache-launch" onchange="updateLauncherSetting('fastCacheLaunch', this.checked)"></label><div class="pref-actions"><button type="button" class="pref-primary" onclick="syncAllMetadataFromGitHub(true)" id="settings-check-updates"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8.1 8.1 0 0 0-14-3l-2 2m0-5v5h5M4 14a8.1 8.1 0 0 0 14 3l2-2m0 5v-5h-5"/></svg><span id="settings-update-label">업데이트 지금 확인</span></button><span id="settings-update-result" role="status" aria-live="polite" hidden></span></div></div><h3>앱 관리</h3>
 <div class="pref-group"><div class="pref-actions"><button type="button" onclick="openAddAppModal()" ><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>앱 추가</button><button type="button" onclick="chooseDeskHtml()" id="install-app-html">앱 HTML 설치</button></div><label class="pref-row"><div><strong>테스트 모드</strong><p>임시 공간에서 작업합니다. 실행 중인 앱은 새로고침 후 적용됩니다.</p></div><input role="switch" type="checkbox" id="setting-sandbox-mode" onchange="updateLauncherSetting('sandboxMode', this.checked)"></label></div>
 </section>
-      <section class="pref-page" id="pref-files" aria-label="저장 및 백업" hidden>
-<h3>업무 데이터</h3>
-<div class="pref-group"><div id="settings-data-path" class="pref-path"></div>
-<div class="pref-actions"><button type="button" onclick="openDataFolder()" >폴더 열기</button><button type="button" onclick="changeDataFolder()" >폴더 변경</button></div>
-<details class="pref-more"><summary>저장 경로 복구</summary><div class="pref-actions"><button type="button" onclick="findExistingDataFolders()" >기존 폴더 찾기</button><button type="button" onclick="resetDataFolder()" >기본 경로로 복원</button></div></details><div class="pref-row"><div><strong>백업 및 복원</strong><p>앱별 데이터를 백업하거나 이전 상태로 복원합니다.</p></div><button type="button" class="pref-primary" onclick="openBackupModal()" id="z-set-open-backup">백업 관리</button></div></div><h3>다운로드</h3>
-<div class="pref-group"><div id="settings-download-path" class="pref-path"></div>
-<div class="pref-actions"><button type="button" onclick="openDownloadFolder()" >폴더 열기</button><button type="button" onclick="changeDownloadFolder()" >폴더 변경</button><button type="button" onclick="resetDownloadFolder()" >기본 경로로 복원</button></div><label class="pref-row"><div><strong>저장할 때마다 위치 묻기</strong></div><input role="switch" type="checkbox" id="setting-prompt-save-path" onchange="updateLauncherSetting('promptSavePath', this.checked)"></label></div>
+      
+<section class="pref-page" id="pref-files" aria-label="저장 및 백업" hidden>
+  <div class="pref-group bk-summary">
+    <div class="pref-row"><div class="bk-heading"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg></i><div><strong>자동 백업</strong><p>일별 백업은 최근 14개까지 보관합니다.</p></div></div>
+    <span id="pref-backup-time" role="status"></span></div>
+    <div class="pref-actions"><button type="button" onclick="openBackupModal()" id="z-set-open-backup">백업 관리 및 복원</button><button type="button" class="pref-primary" onclick="runBackupTask(this,createFullBackup)">＋ 전체 백업</button></div>
+  </div>
+  <h3>저장 위치</h3>
+  <div class="pref-group">
+    <div class="pref-row"><div class="bk-heading"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i><div><strong>업무 데이터</strong><p class="pref-path" id="settings-data-path"></p></div></div>
+    <div class="bk-actions"><button type="button" onclick="openDataFolder()">폴더 열기</button><button type="button" onclick="changeDataFolder()">변경</button></div></div>
+    <div class="pref-row"><div class="bk-heading"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></i><div><strong>다운로드</strong><p class="pref-path" id="settings-download-path"></p></div></div>
+    <div class="bk-actions"><button type="button" onclick="openDownloadFolder()">폴더 열기</button><button type="button" onclick="changeDownloadFolder()">변경</button></div></div>
+    <label class="pref-row"><div><strong>저장할 때마다 위치 묻기</strong></div><input role="switch" type="checkbox" id="setting-prompt-save-path" onchange="updateLauncherSetting('promptSavePath',this.checked)"></label>
+  </div>
+  <details class="pref-more"><summary>기존 데이터 찾기 및 기본 경로 복원</summary>
+    <div class="pref-actions"><button type="button" onclick="findExistingDataFolders()">기존 폴더 찾기</button><button type="button" onclick="resetDataFolder()">업무 데이터 경로 복원</button><button type="button" onclick="resetDownloadFolder()">다운로드 경로 복원</button></div>
+  </details>
 </section>
       <section class="pref-page" id="pref-storage" aria-label="저장 공간" hidden>
 <h3>사용량</h3>
@@ -3409,57 +3512,35 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
   </div>
 
   <!-- 모달 2: 백업 데이터 관리 및 저장 경로 설정 -->
-  <div id="backup-modal" class="hidden fixed inset-0 bg-black/45 items-center justify-center z-50 p-4">
-    <div class="bg-surface border border-ink w-full max-w-xl max-h-[88vh] flex flex-col shadow-xl rounded-md overflow-hidden">
-      <div class="px-4 py-3.5 border-b border-line flex justify-between items-center font-bold text-sm">
-        <span>💾 백업 데이터 및 저장 폴더 관리</span>
-        <button type="button" onclick="closeModal('backup-modal')" class="h-7 w-7 border border-line bg-surface hover:bg-subtle flex items-center justify-center text-xs rounded">✕</button>
-      </div>
-      <div class="p-4 overflow-y-auto flex flex-col gap-3.5 text-[13px]">
-        <div class="bg-canvas border border-line p-3 flex flex-col gap-2 rounded">
-          <div class="flex justify-between items-center gap-2 flex-wrap">
-            <span class="font-mono text-[10px] font-bold text-inksec tracking-[0.06em]">DATA STORAGE DIRECTORY</span>
-
-          </div>
-          <div id="modal-data-path" class="font-mono text-[11px] text-ink break-all bg-surface border border-linelight px-2 py-1.5 rounded"></div>
-          <div class="flex items-center justify-between gap-2 pt-0.5 text-[11px]">
-            <span class="text-inksec">당일 자동 백업 상태 (LocalStorage + Excel IndexedDB 포함)</span>
-            <span id="modal-auto-backup-status" class="font-mono text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-400">AUTO BACKUP: READY</span>
-          </div>
-        </div>
-
-        <div class="flex gap-2 flex-wrap">
-          <button type="button" onclick="createFullBackup()" class="h-8 px-3 btn-solid text-xs font-medium rounded">+ 현재 전체 데이터 백업 생성</button>
-          <button type="button" onclick="triggerManualAutoDailyRefresh()" class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle rounded">🔄 당일 자동백업 지금 갱신</button>
-          <button type="button" onclick="exportBackupFile()" class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle rounded">📤 JSON 파일로 내보내기</button>
-          <label class="h-8 px-3 bg-surface border border-line text-xs hover:bg-subtle flex items-center cursor-pointer rounded">
-            <span>📥 백업 파일 불러오기 (구버전·개별 JSON 호환)</span>
-            <input type="file" accept=".json" class="hidden" onchange="importBackupFile(event)" />
-          </label>
-        </div>
-
-        <div class="font-mono text-[10px] text-inkmuted tracking-[0.08em] pb-1.5 border-b border-linelight flex justify-between items-center">
-          <span>SAVED SNAPSHOTS (AUTO DAILY 14 DAYS + PRE-UPDATE + MANUAL)</span>
-          <button type="button" onclick="openDataFolder()" class="underline hover:text-ink">저장 폴더 열기 ↗</button>
-        </div>
-        <div id="backup-list" class="flex flex-col gap-2">
-          <p class="text-inkmuted text-xs">백업 목록을 불러오는 중...</p>
-        </div>
-
-        <div class="font-mono text-[10px] text-inkmuted tracking-[0.08em] pb-1.5 border-b border-linelight mt-2 flex justify-between items-center gap-2 flex-wrap">
-          <span>INDIVIDUAL APP DATA RESET (개별 데이터 초기화)</span>
-          <span class="text-[9.5px] text-inksec">※ PC별 로컬 폴더 설정 앱은 백업에서 자동 제외</span>
-        </div>
-        <div id="app-reset-list" class="border border-linelight divide-y divide-linelight rounded overflow-hidden"></div>
-      </div>
-      <div class="px-4 py-3 border-t border-line bg-canvas flex justify-end">
-        <button type="button" onclick="closeModal('backup-modal')" class="h-8 px-3.5 bg-surface border border-line text-xs hover:bg-subtle rounded">닫기</button>
-      </div>
+  <div id="backup-modal" class="hidden fixed inset-0 items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="bk-title">
+ <div class="bk-sheet">
+  <header><div class="bk-heading"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg></i><div><h2 id="bk-title">백업 관리</h2><p id="modal-auto-backup-status"></p></div></div>
+    <button type="button" id="bk-close" aria-label="백업 관리 닫기" onclick="closeModal('backup-modal')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="bk-body">
+    <div class="bk-actions bk-tools"><button type="button" class="pref-primary" onclick="runBackupTask(this,createFullBackup)">＋ 전체 백업</button>
+      <button type="button" onclick="runBackupTask(this,triggerManualAutoDailyRefresh)">오늘 백업 갱신</button>
+      <button type="button" onclick="runBackupTask(this,exportBackupFile)">JSON 내보내기</button>
+      <button type="button" onclick="document.getElementById('bk-import').click()">JSON 불러오기</button>
+      <input type="file" id="bk-import" accept=".json" hidden onchange="importBackupFile(event)">
     </div>
+    <div class="bk-list-head"><h3>저장된 백업 <span id="bk-count"></span></h3>
+     <div id="bk-tabs" role="group" aria-label="백업 유형">
+       <button type="button" data-kind="all" aria-pressed="true">전체</button>
+       <button type="button" data-kind="auto" aria-pressed="false">자동</button>
+       <button type="button" data-kind="exit" aria-pressed="false">종료 시</button>
+       <button type="button" data-kind="manual" aria-pressed="false">수동</button>
+       <button type="button" data-kind="preupdate" aria-pressed="false">업데이트 전</button>
+     </div>
+    </div>
+    <div id="backup-list"></div>
+    <details id="bk-reset"><summary>앱별 데이터 초기화</summary>
+     <p>초기화 전에 필요한 데이터를 백업하세요. PC별 로컬 폴더 설정 앱은 백업에서 제외됩니다.</p>
+<div id="app-reset-list"></div>
+    </details>
   </div>
-
-
-
+  <footer><span id="modal-data-path"></span><button type="button" onclick="openDataFolder()">데이터 폴더 열기</button></footer>
+ </div>
+</div>
   <!-- 모달 4: 커스텀 확인 대화상자 -->
   <div id="confirm-modal" class="hidden fixed inset-0 bg-black/50 items-center justify-center z-[60] p-4">
     <div class="bg-surface border border-ink w-full max-w-sm flex flex-col shadow-xl rounded-md overflow-hidden">
@@ -3501,7 +3582,7 @@ body.focus-fullscreen #exit-fullscreen-pill{display:flex!important;z-index:10001
     /* =========================================================================
        1. 런처 버전 및 앱별 시그니처 컬러 팔레트
        ========================================================================= */
-    const LAUNCHER_VERSION = 'v4.5.16';
+    const LAUNCHER_VERSION = 'v4.5.17';
     document.getElementById('settings-launcher-version').textContent = LAUNCHER_VERSION;
 
     const APP_COLOR_PALETTE = {
@@ -4726,6 +4807,7 @@ function checkAppDocument(html){
  }
  if(actions){
   note.classList.add('download')
+  if(options.compact)note.style.maxWidth='min(100%,390px)'
   const detail=document.createElement('small')
   detail.textContent=options.detail
   detail.title=options.key
@@ -4752,14 +4834,14 @@ function checkAppDocument(html){
   timer=setTimeout(()=>{
    note.classList.add('out')
    timer=setTimeout(close,170)
- },actions?8500:Math.min(12000,Math.max(kind==='error'?5000:3200,msg.length*75)))}
+ },actions?(options.durationMs??8500):Math.min(12000,Math.max(kind==='error'?5000:3200,msg.length*75)))}
  note.onmouseenter=note.onfocusin=()=>{clearTimeout(timer);note.classList.remove('out')}
  note.onmouseleave=start
  note.onfocusout=()=>queueMicrotask(start)
  start()
 }
 // Only offer actions for an actual, completed desktop save.
-function showSavedDownload(path){
+function showSavedDownload(path,appId){
  if(typeof path!=='string'||!path||!isTauriEnv())return
  const name=path.split(/[\\/]/).pop()
  const run=command=>async()=>{
@@ -4776,7 +4858,8 @@ function showSavedDownload(path){
  if(/\.(xlsx?|xlsm|xlsb|csv|tsv|pptx?|docx?|pdf|txt|json|html?|zip|png|jpe?g|webp|gif|svg|bmp|xml|ods|rtf|md)$/i.test(name)){
   actions.push({label:'열기',style:'primary',run:run('hub_open_path')})
  }
- showToast('파일 다운로드됨','success',{key:path,detail:name,actions})
+ const compact=appId==='beurer' && /\.xlsx?$/i.test(name)
+ showToast('파일 다운로드됨','success',{key:path,detail:name,actions,compact,durationMs:compact?3500:8500})
 }
 /* 커스텀 확인 대화상자 */
     function showConfirm(title, message) {
@@ -4862,7 +4945,8 @@ function showSavedDownload(path){
             time: timeLabel
           }));
         } catch (e) {}
-      } else if (!lastAutoBackupLabel) {
+      } else {
+        lastAutoBackupLabel='';
         try {
           const raw = window.localStorage.getItem(LAST_AUTO_BACKUP_TIME_KEY);
           if (raw) {
@@ -4882,7 +4966,10 @@ function showSavedDownload(path){
       if (dashEl) dashEl.innerText = displayText;
 
       const modalEl = document.getElementById('modal-auto-backup-status');
-      if (modalEl) modalEl.innerText = displayText;
+      const status=launcherSettings.sandboxMode?'테스트 모드 · 자동 백업 중지':lastAutoBackupLabel?'오늘 '+lastAutoBackupLabel+' 갱신':'오늘 백업 대기 중';
+      if (modalEl) modalEl.textContent=status;
+      const summary=document.getElementById('pref-backup-time');
+      if(summary)summary.textContent=status;
     }
 
     function getExplicitlyResetApps() {
@@ -5235,7 +5322,55 @@ function showSavedDownload(path){
       showToast('현재 웹 프리뷰 모드입니다. EXE 설치 시 지정된 다운로드 폴더가 열립니다.');
     }
 
-    async function changeDownloadFolder() {
+    
+const restoreKeyControl=(()=>{
+ const mod=document.getElementById('restore-mod'), key=document.getElementById('restore-key');
+ const help=document.getElementById('restore-key-note'),normal=help.textContent;
+ const apply=document.getElementById('restore-apply');
+ let saved='',busy=false,retry=false;
+ for(let n=1;n<=11;n++)key.add(new Option('F'+n,'F'+n));
+ function display(message){
+   retry=!!message && !saved;
+   const parts=saved.split('+');
+   key.value=parts.pop();
+   mod.value=parts.join('+');
+   key.disabled=false;
+   mod.disabled=false; apply.disabled=!retry;
+   help.textContent=message||normal;
+ }
+ async function refresh(){
+   if(busy)return;
+   busy=apply.disabled=mod.disabled=key.disabled=true;
+   try{
+     const [value,warning]=await getTauri().core.invoke('restore_shortcut',{shortcut:null});
+     saved=value;
+     display(warning);
+   }catch{
+     help.textContent='Windows용 잘넷데스크 0.1.33 이상에서 지원합니다.';
+   }finally{busy=false}
+ }
+ async function update(){
+   if(busy)return;
+   const value=key.value?[mod.value,key.value].filter(Boolean).join('+'):'';
+   busy=apply.disabled=key.disabled=mod.disabled=true;
+   try{
+     [saved]=await getTauri().core.invoke('restore_shortcut',{shortcut:value});
+     display();
+     showToast(saved?saved+' 단축키를 설정했습니다.':'창 열기 단축키를 해제했습니다.','success');
+   }catch(error){
+     const message=String(error)+(value==='F7'?' Ctrl+F7 또는 Alt+F7을 시도해 보세요.':'');
+     display(message);
+     showToast(message,'error');
+   }finally{busy=false}
+ }
+ key.onchange=mod.onchange=()=>{
+   apply.disabled=key.value?[mod.value,key.value].filter(Boolean).join('+')===saved:!saved&&!retry;
+   help.textContent=apply.disabled?normal:'적용을 누르면 단축키가 변경됩니다.';
+ };
+ apply.onclick=update;
+ return {refresh};
+})();
+async function changeDownloadFolder() {
       if (!isTauriEnv()) {
         showToast('웹 프리뷰 모드에서는 브라우저 기본 다운로드를 사용합니다. EXE 설치 후 경로 지정이 가능합니다.');
         return;
@@ -6426,7 +6561,7 @@ async function saveLauncherConfig() {
             prompt: needRustDialog,
             fileName
           });
-          showSavedDownload(savedRes || resolved.path);
+          showSavedDownload(savedRes || resolved.path,data.appId);
           return "saved";
         } catch (err) {
           if (String(err).includes("CANCELLED")) {
@@ -6457,7 +6592,7 @@ async function saveLauncherConfig() {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 2000);
-        showToast(`파일 다운로드 시작: ${fileName}`);
+        showToast(data.appId==='beurer'?'파일 다운로드를 시작했습니다.':`파일 다운로드 시작: ${fileName}`);
       } catch (fallbackErr) {
         showToast(`파일 저장 실패: ${fallbackErr.message}`, "error");
       }
@@ -8691,10 +8826,10 @@ function selectSettingsPage(page){
   prefPanel('title').textContent=btn.textContent;
   prefRoot.querySelector('.pref-scroll').scrollTop=0;
   prefPanel('save').hidden=!isDockPage(page);
-  prefPanel('hint').textContent=isDockPage(page)?'바로가기와 회사 정보를 함께 저장합니다.':page==='excel'?'제외 키워드는 입력 후 저장하세요.':page==='storage'?'':'변경 사항은 바로 적용됩니다.';
+  prefPanel('hint').textContent=isDockPage(page)?'바로가기와 회사 정보를 함께 저장합니다.':page==='excel'?'제외 키워드는 입력 후 저장하세요.':page==='storage'?'':page==='general'?'단축키는 적용을 누르면 저장됩니다.':'변경 사항은 바로 적용됩니다.';
   if(page==='wallpaper')window.openWallpaperGallery();
   if(page==='storage')renderStorageCleanerUI();
-  if(page==='files')refreshSettingsPaths();
+  if(page==='files'){refreshSettingsPaths();updateAutoBackupStatusUI()}
   if(page==='excel')renderSharedExcelSettingsUI();
   if(isDockPage(page)&&!prefState.dock){
     window.renderSettingsDockManager();
@@ -8703,8 +8838,8 @@ function selectSettingsPage(page){
 }
 async function refreshSettingsPaths(){
   const [data,download]=await Promise.all([getDataDir(),getDownloadDir()]);
-  document.getElementById('settings-data-path').textContent=data;
-  document.getElementById('settings-download-path').textContent=download;
+  document.getElementById('settings-data-path').textContent=isTauriEnv()?data:'이 브라우저에 저장됨';
+  document.getElementById('settings-download-path').textContent=isTauriEnv()?download:'브라우저 기본 다운로드 폴더';
 }
 async function closeSettingsModal(){
   if(!prefState.page||prefSubModal())return;
@@ -8760,6 +8895,8 @@ document.addEventListener('keydown',e=>{
   next.focus({preventScroll:true});
 },true);
     async function syncSettingsViewData() {
+      if(!prefState.page||prefState.page==='general')restoreKeyControl.refresh();
+      if(prefState.page==='files')await refreshSettingsPaths();
       const modeSel = document.getElementById('setting-update-mode');
       if (modeSel) modeSel.value = launcherSettings.updateMode || 'auto';
 
@@ -8778,7 +8915,6 @@ document.addEventListener('keydown',e=>{
       const autoCb = document.getElementById('setting-autostart');
       if (autoCb) autoCb.checked = !!launcherSettings.autostart;
 
-      if(prefState.page==='files')await refreshSettingsPaths();
       const status=document.getElementById('native-status-note');
       status.hidden=isTauriEnv();
       status.textContent='자동 실행과 트레이 최소화는 Windows 앱에서 사용할 수 있습니다.';
@@ -9548,6 +9684,7 @@ function renderQuickTabs() {
       }
       el.classList.add('hidden');
       el.classList.remove('flex');
+      if(id==='backup-modal')el.returnTo?.focus?.({preventScroll:true});
       if (id === 'excel-target-modal' && pendingTargetSelection && pendingTargetSelection.appId) {
         disarmDynamicExcelInjectForApp(pendingTargetSelection.appId);
         pendingTargetSelection = null;
@@ -10192,9 +10329,7 @@ function renderQuickTabs() {
             for (const oldKey of autoKeys.slice(3)) {
               delete existing[oldKey];
             }
-            try {
-              window.localStorage.setItem('zalnet_snapshots', JSON.stringify(existing));
-            } catch (__) {}
+            window.localStorage.setItem('zalnet_snapshots', JSON.stringify(existing));
           }
         }
 
@@ -10218,20 +10353,33 @@ function renderQuickTabs() {
       await renderBackupList();
       await renderAppResetList();
       if (updated) {
-        showToast(`당일 자동 백업(zalnet_auto_${getTodayDateString()}.json)이 최신 데이터로 갱신되었습니다.`);
+        showToast('오늘 자동 백업을 갱신했습니다.','success');
       } else {
         showToast('기존 당일 백업 보호 조건이 작동했거나 변경할 데이터가 없습니다.');
       }
     }
 
     async function openBackupModal() {
+      const modal=document.getElementById('backup-modal');
+      modal.returnTo=document.activeElement;
+      for(const key of Object.keys(loadedSnapshotsCache))delete loadedSnapshotsCache[key];
+      document.getElementById('bk-reset').open=false;
+      document.getElementById('backup-list').textContent='백업을 확인하고 있습니다…';
+      setBackupKind('all');
       openModal('backup-modal');
+      document.getElementById('bk-close').focus();
+      modal.querySelector('.bk-body').scrollTop=0;
       const modalPathEl = document.getElementById('modal-data-path');
-      if (modalPathEl) modalPathEl.innerText = await getDataDir();
+      if (modalPathEl) modalPathEl.innerText = isTauriEnv()?await getDataDir():'이 브라우저에 저장됨';
       updateAutoBackupStatusUI();
-      await syncAndFlushBeforeBackup();
-      await renderBackupList();
-      await renderAppResetList();
+      try {
+        await syncAndFlushBeforeBackup();
+        await renderBackupList();
+        await renderAppResetList();
+      } catch(error) {
+        console.error(error);
+        showToast('백업 목록을 불러올 수 없습니다. 데이터 폴더를 확인하세요.','error');
+      }
     }
 
     async function buildBackupPayload() {
@@ -10284,7 +10432,7 @@ function renderQuickTabs() {
       }
 
       await renderBackupList();
-      showToast(`백업 스냅샷 생성 완료: ${fileName}`);
+      showToast('전체 백업을 저장했습니다.','success');
     }
 
     async function exportBackupFile() {
@@ -10373,7 +10521,7 @@ function renderQuickTabs() {
       if (askConfirm) {
         const ok = await showConfirm(
           '백업 데이터 복원',
-          `대상 프로그램: ${targetNames}\n\n선택한 백업 데이터(LocalStorage + Excel IndexedDB)를 복원할까요?\n(실행 중인 프로그램은 새 데이터 반영을 위해 백그라운드에서 재시작됩니다.)`
+          `백업 파일  ${fileNameHint}\n대상 앱  ${targetNames}\n\n현재 데이터를 이 백업으로 덮어씁니다. 실행 중인 앱은 다시 시작됩니다. 복원할까요?`
         );
         if (!ok) return;
       }
@@ -10440,7 +10588,7 @@ function renderQuickTabs() {
         return;
       }
       const payload = await getSnapshotPayload(fileName);
-      if (!payload || (!payload.appsData && !payload.appsIdbData)) return;
+      if (!payload || (!payload.appsData && !payload.appsIdbData)) return showToast('복원 가능한 데이터가 없습니다.','warning');
 
       const listDiv = panel.querySelector('.selective-items');
       listDiv.innerHTML = '';
@@ -10462,12 +10610,13 @@ function renderQuickTabs() {
         const lbl = document.createElement('label');
         lbl.className = 'flex items-center gap-1.5 text-xs text-ink cursor-pointer';
         lbl.innerHTML = `
-          <input type="checkbox" value="${escapeHtml(appId)}" checked class="accent-ink" />
+          <input type="checkbox" value="${escapeHtml(appId)}" checked class="bk-check" />
           <span>${escapeHtml(labelName)}</span>
           <span class="font-mono text-[10px] text-inkmuted">${metaTxt}</span>
         `;
         listDiv.appendChild(lbl);
       }
+      if(!listDiv.children.length)return showToast('복원 가능한 앱이 없습니다.','warning');
       panel.classList.remove('hidden');
     }
 
@@ -10475,86 +10624,105 @@ function renderQuickTabs() {
       const panel = document.getElementById(panelId);
       if (!panel) return;
       const checked = Array.from(panel.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+      if(!checked.length)return showToast('복원할 앱을 선택하세요.','warning');
       const payload = await getSnapshotPayload(fileName);
       await applyBackupPayload(payload, checked, fileName, true);
     }
 
+    async function runBackupTask(button,task) {
+      if(button.disabled)return;
+      const original=button.textContent;
+      button.disabled=true;
+      button.textContent='처리 중…';
+      try {await task()}
+      catch(error){console.error(error);showToast('백업을 처리하지 못했습니다. 파일과 저장 위치를 확인하세요.','error')}
+      finally{button.disabled=false;button.textContent=original}
+    }
+    const backupTabs=document.getElementById('bk-tabs');
+    let backupKind='all';
+    function setBackupKind(kind){
+      backupKind=kind;
+      for(const button of backupTabs.children)button.setAttribute('aria-pressed',String(kind===button.dataset.kind));
+      let count=0;
+      const items=document.querySelectorAll('#backup-list [data-backup-kind]');
+      for(const item of items){
+        item.hidden=kind!=='all' && item.dataset.backupKind!==kind;
+        if(!item.hidden) count++;
+      }
+      document.getElementById('bk-count').textContent=count+'개';
+      const empty=document.getElementById('bk-empty');
+      if(empty)empty.hidden=count>0;
+    }
+    backupTabs.onclick=e=>{
+      if(e.target.dataset.kind)setBackupKind(e.target.dataset.kind);
+    };
     async function renderBackupList() {
       const listEl = document.getElementById('backup-list');
-      let fileNames = [];
+      let fileNames = [], info=Object.create(null);
 
       if (isTauriEnv()) {
         const dataDir = await getDataDir();
         const backupDir = await getBackupDir(false);
         const subFiles = await nativeListJson(backupDir);
         const rootFiles = (await nativeListJson(dataDir)).filter(f =>
-          /^zalnet_(?:auto|backup|preupdate|suite_backup)_.*\.json$/i.test(f)
+          /^zalnet_(?:auto|backup|preupdate|suite_backup|exit_backup)_.*\.json$/i.test(f)
         );
         fileNames = Array.from(new Set([...subFiles, ...rootFiles]));
+        const stats=dir=>getTauri().core.invoke('backup_file_info',{dir}).catch(()=>({}));
+        const [root,sub]=await Promise.all([stats(dataDir),stats(backupDir)]);
+        Object.assign(info,root,sub);
       } else {
         const existing = JSON.parse(window.localStorage.getItem('zalnet_snapshots') || '{}');
         fileNames = Object.keys(existing);
+        for(const name of fileNames)info[name]=[new Blob([JSON.stringify(existing[name])]).size,Date.parse(existing[name]?.createdAt)];
       }
 
-      fileNames.sort((a, b) => extractBackupTimestamp(b) - extractBackupTimestamp(a));
-
-      if (fileNames.length === 0) {
-        listEl.innerHTML = `<p class="text-inkmuted text-xs py-3">아직 생성된 백업 스냅샷이 없습니다. [🔍 기존 폴더 찾기] 또는 [📥 백업 파일 불러오기]로 기존 자료를 복원할 수 있습니다.</p>`;
-        return;
-      }
-
-      listEl.innerHTML = '';
+      const stamp=name=>info[name]?.[1]||extractBackupTimestamp(name);
+      fileNames.sort((a,b)=>stamp(b)-stamp(a));
+      listEl.innerHTML='<p id="bk-empty">표시할 백업이 없습니다. 전체 백업을 만들거나 JSON 파일을 불러오세요.</p>';
       fileNames.forEach((fileName, idx) => {
-        const isAuto = fileName.startsWith('zalnet_auto_');
-        const isPreUpdate = fileName.startsWith('zalnet_preupdate_');
-        const badgeLabel = isAuto ? 'AUTO DAILY' : isPreUpdate ? 'PRE-UPDATE' : 'MANUAL';
-        const badgeStyle = isAuto
-          ? 'bg-artbluebg text-artblue border border-artblue/30'
-          : isPreUpdate
-            ? 'bg-amber-500/15 text-amber-600 border border-amber-500/35'
-            : 'bg-subtle text-inksec border border-linelight';
+        const kind=fileName.startsWith('zalnet_exit_backup_')?'exit':fileName.startsWith('zalnet_auto_')?'auto':fileName.startsWith('zalnet_preupdate_')?'preupdate':'manual';
+        const badgeLabel={auto:'자동',exit:'종료 시',preupdate:'업데이트 전',manual:'수동'}[kind];
+        const date=stamp(fileName)?new Date(stamp(fileName)).toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',...((info[fileName]?.[1]||kind!=='auto')?{hour:'2-digit',minute:'2-digit',hour12:false}:{})}):'날짜 미상';
+        const size=info[fileName]?formatFileSizeShort(info[fileName][0]):'';
         const panelId = `selective-panel-${idx}`;
         const safeName = escapeHtml(fileName);
         const item = document.createElement('div');
-        item.className = 'border border-line px-3 py-2.5 flex flex-col bg-canvas gap-2 rounded';
-        item.innerHTML = `
-          <div class="flex justify-between items-center gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="font-mono text-[9px] px-1.5 py-0.5 rounded ${badgeStyle} font-bold shrink-0">
-                  ${badgeLabel}
-                </span>
-                <span class="font-mono text-xs font-semibold text-ink truncate">${safeName}</span>
-              </div>
+        item.dataset.backupKind=kind;
+        item.className='bk-item';
+        item.innerHTML=`<div class="bk-file">
+            <span class="bk-badge">${badgeLabel}</span>
+            <div><strong>${date}</strong><small>${size}</small>
+              <p title="${safeName}">${safeName}</p>
             </div>
-            <div class="flex gap-1.5 shrink-0">
-              <button type="button" data-restore-all="1" class="h-7 px-2 btn-solid text-[11px] rounded">전체복원</button>
-              <button type="button" data-toggle-sel="1" class="h-7 px-2 bg-surface border border-line text-ink text-[11px] hover:bg-subtle rounded">선택복원</button>
-              <button type="button" data-delete-snap="1" class="h-7 px-2 bg-surface border border-line text-ink text-[11px] hover:bg-subtle rounded">삭제</button>
+            <div class="bk-actions">
+              <button type="button" data-toggle-sel aria-expanded="false" aria-controls="${panelId}">선택 복원</button>
+              <button type="button" data-restore-all>전체 복원</button>
+              <button type="button" data-delete-snap aria-label="${safeName} 삭제">삭제</button>
             </div>
           </div>
-          <div id="${panelId}" class="hidden pt-2 border-t border-linelight flex flex-col gap-2">
-            <div class="selective-items grid grid-cols-2 gap-1.5"></div>
-            <div class="flex justify-end">
-              <button type="button" data-restore-sel="1" class="h-7 px-3 bg-artblue text-white text-[11px] font-medium hover:opacity-90 rounded">
-                선택한 프로그램만 복원 실행
-              </button>
-            </div>
-          </div>
-        `;
-
-        item.querySelector('[data-restore-all]').onclick = () => restoreSnapshot(fileName);
-        item.querySelector('[data-toggle-sel]').onclick = () => toggleSelectivePanel(fileName, panelId);
-        item.querySelector('[data-delete-snap]').onclick = () => deleteSnapshot(fileName);
-        item.querySelector('[data-restore-sel]').onclick = () => restoreSelectedFromSnapshot(fileName, panelId);
+          <div id="${panelId}" class="bk-select hidden">
+            <div class="selective-items"></div>
+            <button type="button" class="pref-primary" data-restore-sel>선택한 앱 복원</button>
+          </div>`;
+        item.querySelector('[data-restore-all]').onclick = e=>runBackupTask(e.currentTarget,()=>restoreSnapshot(fileName));
+        item.querySelector('[data-toggle-sel]').onclick = async e=>{
+          const btn=e.currentTarget;
+          await runBackupTask(btn,()=>toggleSelectivePanel(fileName,panelId));
+          btn.setAttribute('aria-expanded',String(!item.querySelector('.bk-select').classList.contains('hidden')));
+        };
+        item.querySelector('[data-delete-snap]').onclick = e=>runBackupTask(e.currentTarget,()=>deleteSnapshot(fileName));
+        item.querySelector('[data-restore-sel]').onclick = e=>runBackupTask(e.currentTarget,()=>restoreSelectedFromSnapshot(fileName,panelId));
 
         listEl.appendChild(item);
       });
+      setBackupKind(backupKind);
     }
 
     async function restoreSnapshot(fileName) {
       const payload = await getSnapshotPayload(fileName);
-      if (payload) await applyBackupPayload(payload, null, fileName, true);
+      if(!payload)throw Error('Invalid backup');
+      await applyBackupPayload(payload, null, fileName, true);
     }
 
     async function deleteSnapshot(fileName) {
