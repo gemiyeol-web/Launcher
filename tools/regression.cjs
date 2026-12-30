@@ -86,6 +86,34 @@ async function checkFrameState(page) {
   });
 }
 
+async function checkLedgerPreview(page) {
+  const result=await page.evaluate(()=>{
+    const a={'물류센터':'이천4','SKU 번호':'101','SKU 이름':'회귀 검사','발주번호':'A','확정수량':8,'납품단가':1000,__resolvedDate:'2026-12-05'};
+    const b={...a,'발주번호':'B'};
+    uploadedListRows=[a];
+    centerActualBoxOverrides={'이천4':8};
+    saveCenterActualBoxOverrides();
+    processFiles({skipLedgerUpsert:true});
+    markOrderRowsSettled([a],true);
+    isCurrentOrderStockSettled=true;
+    dateLedgerRecords=computeDateRecordsFromRows([b]);
+    saveDateLedger();
+    switchTab('dateSummaryTab');
+    document.querySelector('#tabDateSummaryTable .clickable-date-link').click();
+    const backup=buildCurrentStatePayload();
+    const unchanged=backup.currentSession.uploadedListRows[0]['발주번호']==='A' &&
+      backup.centerActualBoxOverrides['이천4']===8 && isCurrentOrderStockSettled &&
+      !isOrderRowsSettled([b]) && !isOrderRowsSettled([{...a,'발주번호':''}]);
+    const preview=uploadedListRows[0]===a && !document.getElementById('historyPreviewPanel').hidden &&
+      document.getElementById('converterTab').classList.contains('cp-history-preview');
+    switchTab('dateSummaryTab');
+    return [preview,unchanged,uploadedListRows[0]===a,isCurrentOrderStockSettled,
+      centerActualBoxOverrides['이천4'],JSON.parse(localStorage.getItem('jalnet_coupang_center_box_overrides_v52'))['이천4'],
+      document.querySelectorAll('#z-v73-quick-bar button').length];
+  });
+  assert.deepEqual(result,[true,true,true,true,8,8,1],'delivery preview must preserve the working order');
+}
+
 async function checkApp(browser,app) {
   const page = await browser.newPage({viewport:{width:1440,height:900}});
   const errors = [];
@@ -143,6 +171,7 @@ async function checkApp(browser,app) {
     const rect = await page.locator('#zd-notices .success').last().boundingBox({timeout:1800});
     assert(rect && rect.y>=0 && rect.y+rect.height<=765,app+' toast');
     assert.deepEqual(errors,[]);
+    if (app==='coupang') await checkLedgerPreview(page);
     console.log(app,'OK');
   } finally { await page.close() }
 }
