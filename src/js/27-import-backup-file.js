@@ -51,7 +51,7 @@ async function importBackupFile(event) {
       if (askConfirm) {
         const ok = await showConfirm(
           '백업 데이터 복원',
-          `대상 프로그램: ${targetNames}\n\n선택한 백업 데이터(LocalStorage + Excel IndexedDB)를 복원할까요?\n(실행 중인 프로그램은 새 데이터 반영을 위해 백그라운드에서 재시작됩니다.)`
+          `백업 파일  ${fileNameHint}\n대상 앱  ${targetNames}\n\n현재 데이터를 이 백업으로 덮어씁니다. 실행 중인 앱은 다시 시작됩니다. 복원할까요?`
         );
         if (!ok) return;
       }
@@ -118,7 +118,7 @@ async function importBackupFile(event) {
         return;
       }
       const payload = await getSnapshotPayload(fileName);
-      if (!payload || (!payload.appsData && !payload.appsIdbData)) return;
+      if (!payload || (!payload.appsData && !payload.appsIdbData)) return showToast('복원 가능한 데이터가 없습니다.','warning');
 
       const listDiv = panel.querySelector('.selective-items');
       listDiv.innerHTML = '';
@@ -140,12 +140,13 @@ async function importBackupFile(event) {
         const lbl = document.createElement('label');
         lbl.className = 'flex items-center gap-1.5 text-xs text-ink cursor-pointer';
         lbl.innerHTML = `
-          <input type="checkbox" value="${escapeHtml(appId)}" checked class="accent-ink" />
+          <input type="checkbox" value="${escapeHtml(appId)}" checked class="bk-check" />
           <span>${escapeHtml(labelName)}</span>
           <span class="font-mono text-[10px] text-inkmuted">${metaTxt}</span>
         `;
         listDiv.appendChild(lbl);
       }
+      if(!listDiv.children.length)return showToast('복원 가능한 앱이 없습니다.','warning');
       panel.classList.remove('hidden');
     }
 
@@ -153,86 +154,105 @@ async function importBackupFile(event) {
       const panel = document.getElementById(panelId);
       if (!panel) return;
       const checked = Array.from(panel.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+      if(!checked.length)return showToast('복원할 앱을 선택하세요.','warning');
       const payload = await getSnapshotPayload(fileName);
       await applyBackupPayload(payload, checked, fileName, true);
     }
 
+    async function runBackupTask(button,task) {
+      if(button.disabled)return;
+      const original=button.textContent;
+      button.disabled=true;
+      button.textContent='처리 중…';
+      try {await task()}
+      catch(error){console.error(error);showToast('백업을 처리하지 못했습니다. 파일과 저장 위치를 확인하세요.','error')}
+      finally{button.disabled=false;button.textContent=original}
+    }
+    const backupTabs=document.getElementById('bk-tabs');
+    let backupKind='all';
+    function setBackupKind(kind){
+      backupKind=kind;
+      for(const button of backupTabs.children)button.setAttribute('aria-pressed',String(kind===button.dataset.kind));
+      let count=0;
+      const items=document.querySelectorAll('#backup-list [data-backup-kind]');
+      for(const item of items){
+        item.hidden=kind!=='all' && item.dataset.backupKind!==kind;
+        if(!item.hidden) count++;
+      }
+      document.getElementById('bk-count').textContent=count+'개';
+      const empty=document.getElementById('bk-empty');
+      if(empty)empty.hidden=count>0;
+    }
+    backupTabs.onclick=e=>{
+      if(e.target.dataset.kind)setBackupKind(e.target.dataset.kind);
+    };
     async function renderBackupList() {
       const listEl = document.getElementById('backup-list');
-      let fileNames = [];
+      let fileNames = [], info=Object.create(null);
 
       if (isTauriEnv()) {
         const dataDir = await getDataDir();
         const backupDir = await getBackupDir(false);
         const subFiles = await nativeListJson(backupDir);
         const rootFiles = (await nativeListJson(dataDir)).filter(f =>
-          /^zalnet_(?:auto|backup|preupdate|suite_backup)_.*\.json$/i.test(f)
+          /^zalnet_(?:auto|backup|preupdate|suite_backup|exit_backup)_.*\.json$/i.test(f)
         );
         fileNames = Array.from(new Set([...subFiles, ...rootFiles]));
+        const stats=dir=>getTauri().core.invoke('backup_file_info',{dir}).catch(()=>({}));
+        const [root,sub]=await Promise.all([stats(dataDir),stats(backupDir)]);
+        Object.assign(info,root,sub);
       } else {
         const existing = JSON.parse(window.localStorage.getItem('zalnet_snapshots') || '{}');
         fileNames = Object.keys(existing);
+        for(const name of fileNames)info[name]=[new Blob([JSON.stringify(existing[name])]).size,Date.parse(existing[name]?.createdAt)];
       }
 
-      fileNames.sort((a, b) => extractBackupTimestamp(b) - extractBackupTimestamp(a));
-
-      if (fileNames.length === 0) {
-        listEl.innerHTML = `<p class="text-inkmuted text-xs py-3">아직 생성된 백업 스냅샷이 없습니다. [🔍 기존 폴더 찾기] 또는 [📥 백업 파일 불러오기]로 기존 자료를 복원할 수 있습니다.</p>`;
-        return;
-      }
-
-      listEl.innerHTML = '';
+      const stamp=name=>info[name]?.[1]||extractBackupTimestamp(name);
+      fileNames.sort((a,b)=>stamp(b)-stamp(a));
+      listEl.innerHTML='<p id="bk-empty">표시할 백업이 없습니다. 전체 백업을 만들거나 JSON 파일을 불러오세요.</p>';
       fileNames.forEach((fileName, idx) => {
-        const isAuto = fileName.startsWith('zalnet_auto_');
-        const isPreUpdate = fileName.startsWith('zalnet_preupdate_');
-        const badgeLabel = isAuto ? 'AUTO DAILY' : isPreUpdate ? 'PRE-UPDATE' : 'MANUAL';
-        const badgeStyle = isAuto
-          ? 'bg-artbluebg text-artblue border border-artblue/30'
-          : isPreUpdate
-            ? 'bg-amber-500/15 text-amber-600 border border-amber-500/35'
-            : 'bg-subtle text-inksec border border-linelight';
+        const kind=fileName.startsWith('zalnet_exit_backup_')?'exit':fileName.startsWith('zalnet_auto_')?'auto':fileName.startsWith('zalnet_preupdate_')?'preupdate':'manual';
+        const badgeLabel={auto:'자동',exit:'종료 시',preupdate:'업데이트 전',manual:'수동'}[kind];
+        const date=stamp(fileName)?new Date(stamp(fileName)).toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',...((info[fileName]?.[1]||kind!=='auto')?{hour:'2-digit',minute:'2-digit',hour12:false}:{})}):'날짜 미상';
+        const size=info[fileName]?formatFileSizeShort(info[fileName][0]):'';
         const panelId = `selective-panel-${idx}`;
         const safeName = escapeHtml(fileName);
         const item = document.createElement('div');
-        item.className = 'border border-line px-3 py-2.5 flex flex-col bg-canvas gap-2 rounded';
-        item.innerHTML = `
-          <div class="flex justify-between items-center gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="font-mono text-[9px] px-1.5 py-0.5 rounded ${badgeStyle} font-bold shrink-0">
-                  ${badgeLabel}
-                </span>
-                <span class="font-mono text-xs font-semibold text-ink truncate">${safeName}</span>
-              </div>
+        item.dataset.backupKind=kind;
+        item.className='bk-item';
+        item.innerHTML=`<div class="bk-file">
+            <span class="bk-badge">${badgeLabel}</span>
+            <div><strong>${date}</strong><small>${size}</small>
+              <p title="${safeName}">${safeName}</p>
             </div>
-            <div class="flex gap-1.5 shrink-0">
-              <button type="button" data-restore-all="1" class="h-7 px-2 btn-solid text-[11px] rounded">전체복원</button>
-              <button type="button" data-toggle-sel="1" class="h-7 px-2 bg-surface border border-line text-ink text-[11px] hover:bg-subtle rounded">선택복원</button>
-              <button type="button" data-delete-snap="1" class="h-7 px-2 bg-surface border border-line text-ink text-[11px] hover:bg-subtle rounded">삭제</button>
+            <div class="bk-actions">
+              <button type="button" data-toggle-sel aria-expanded="false" aria-controls="${panelId}">선택 복원</button>
+              <button type="button" data-restore-all>전체 복원</button>
+              <button type="button" data-delete-snap aria-label="${safeName} 삭제">삭제</button>
             </div>
           </div>
-          <div id="${panelId}" class="hidden pt-2 border-t border-linelight flex flex-col gap-2">
-            <div class="selective-items grid grid-cols-2 gap-1.5"></div>
-            <div class="flex justify-end">
-              <button type="button" data-restore-sel="1" class="h-7 px-3 bg-artblue text-white text-[11px] font-medium hover:opacity-90 rounded">
-                선택한 프로그램만 복원 실행
-              </button>
-            </div>
-          </div>
-        `;
-
-        item.querySelector('[data-restore-all]').onclick = () => restoreSnapshot(fileName);
-        item.querySelector('[data-toggle-sel]').onclick = () => toggleSelectivePanel(fileName, panelId);
-        item.querySelector('[data-delete-snap]').onclick = () => deleteSnapshot(fileName);
-        item.querySelector('[data-restore-sel]').onclick = () => restoreSelectedFromSnapshot(fileName, panelId);
+          <div id="${panelId}" class="bk-select hidden">
+            <div class="selective-items"></div>
+            <button type="button" class="pref-primary" data-restore-sel>선택한 앱 복원</button>
+          </div>`;
+        item.querySelector('[data-restore-all]').onclick = e=>runBackupTask(e.currentTarget,()=>restoreSnapshot(fileName));
+        item.querySelector('[data-toggle-sel]').onclick = async e=>{
+          const btn=e.currentTarget;
+          await runBackupTask(btn,()=>toggleSelectivePanel(fileName,panelId));
+          btn.setAttribute('aria-expanded',String(!item.querySelector('.bk-select').classList.contains('hidden')));
+        };
+        item.querySelector('[data-delete-snap]').onclick = e=>runBackupTask(e.currentTarget,()=>deleteSnapshot(fileName));
+        item.querySelector('[data-restore-sel]').onclick = e=>runBackupTask(e.currentTarget,()=>restoreSelectedFromSnapshot(fileName,panelId));
 
         listEl.appendChild(item);
       });
+      setBackupKind(backupKind);
     }
 
     async function restoreSnapshot(fileName) {
       const payload = await getSnapshotPayload(fileName);
-      if (payload) await applyBackupPayload(payload, null, fileName, true);
+      if(!payload)throw Error('Invalid backup');
+      await applyBackupPayload(payload, null, fileName, true);
     }
 
     async function deleteSnapshot(fileName) {

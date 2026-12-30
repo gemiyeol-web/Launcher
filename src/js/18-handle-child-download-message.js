@@ -16,7 +16,7 @@ async function handleChildDownloadMessage(data) {
             prompt: needRustDialog,
             fileName
           });
-          showSavedDownload(savedRes || resolved.path);
+          showSavedDownload(savedRes || resolved.path,data.appId);
           return "saved";
         } catch (err) {
           if (String(err).includes("CANCELLED")) {
@@ -47,7 +47,7 @@ async function handleChildDownloadMessage(data) {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 2000);
-        showToast(`파일 다운로드 시작: ${fileName}`);
+        showToast(data.appId==='beurer'?'파일 다운로드를 시작했습니다.':`파일 다운로드 시작: ${fileName}`);
       } catch (fallbackErr) {
         showToast(`파일 저장 실패: ${fallbackErr.message}`, "error");
       }

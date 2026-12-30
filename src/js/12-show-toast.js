@@ -1,6 +1,6 @@
 {{shared:toast.js}}
 // Only offer actions for an actual, completed desktop save.
-function showSavedDownload(path){
+function showSavedDownload(path,appId){
  if(typeof path!=='string'||!path||!isTauriEnv())return
  const name=path.split(/[\\/]/).pop()
  const run=command=>async()=>{
@@ -17,7 +17,8 @@ function showSavedDownload(path){
  if(/\.(xlsx?|xlsm|xlsb|csv|tsv|pptx?|docx?|pdf|txt|json|html?|zip|png|jpe?g|webp|gif|svg|bmp|xml|ods|rtf|md)$/i.test(name)){
   actions.push({label:'열기',style:'primary',run:run('hub_open_path')})
  }
- showToast('파일 다운로드됨','success',{key:path,detail:name,actions})
+ const compact=appId==='beurer' && /\.xlsx?$/i.test(name)
+ showToast('파일 다운로드됨','success',{key:path,detail:name,actions,compact,durationMs:compact?3500:8500})
 }
 /* 커스텀 확인 대화상자 */
     function showConfirm(title, message) {
@@ -103,7 +104,8 @@ function showSavedDownload(path){
             time: timeLabel
           }));
         } catch (e) {}
-      } else if (!lastAutoBackupLabel) {
+      } else {
+        lastAutoBackupLabel='';
         try {
           const raw = window.localStorage.getItem(LAST_AUTO_BACKUP_TIME_KEY);
           if (raw) {
@@ -123,7 +125,10 @@ function showSavedDownload(path){
       if (dashEl) dashEl.innerText = displayText;
 
       const modalEl = document.getElementById('modal-auto-backup-status');
-      if (modalEl) modalEl.innerText = displayText;
+      const status=launcherSettings.sandboxMode?'테스트 모드 · 자동 백업 중지':lastAutoBackupLabel?'오늘 '+lastAutoBackupLabel+' 갱신':'오늘 백업 대기 중';
+      if (modalEl) modalEl.textContent=status;
+      const summary=document.getElementById('pref-backup-time');
+      if(summary)summary.textContent=status;
     }
 
     function getExplicitlyResetApps() {

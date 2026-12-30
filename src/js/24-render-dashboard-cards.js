@@ -190,6 +190,7 @@ function renderDashboardCards() {
       }
       el.classList.add('hidden');
       el.classList.remove('flex');
+      if(id==='backup-modal')el.returnTo?.focus?.({preventScroll:true});
       if (id === 'excel-target-modal' && pendingTargetSelection && pendingTargetSelection.appId) {
         disarmDynamicExcelInjectForApp(pendingTargetSelection.appId);
         pendingTargetSelection = null;

@@ -164,10 +164,10 @@ function selectSettingsPage(page){
   prefPanel('title').textContent=btn.textContent;
   prefRoot.querySelector('.pref-scroll').scrollTop=0;
   prefPanel('save').hidden=!isDockPage(page);
-  prefPanel('hint').textContent=isDockPage(page)?'바로가기와 회사 정보를 함께 저장합니다.':page==='excel'?'제외 키워드는 입력 후 저장하세요.':page==='storage'?'':'변경 사항은 바로 적용됩니다.';
+  prefPanel('hint').textContent=isDockPage(page)?'바로가기와 회사 정보를 함께 저장합니다.':page==='excel'?'제외 키워드는 입력 후 저장하세요.':page==='storage'?'':page==='general'?'단축키는 적용을 누르면 저장됩니다.':'변경 사항은 바로 적용됩니다.';
   if(page==='wallpaper')window.openWallpaperGallery();
   if(page==='storage')renderStorageCleanerUI();
-  if(page==='files')refreshSettingsPaths();
+  if(page==='files'){refreshSettingsPaths();updateAutoBackupStatusUI()}
   if(page==='excel')renderSharedExcelSettingsUI();
   if(isDockPage(page)&&!prefState.dock){
     window.renderSettingsDockManager();
@@ -176,8 +176,8 @@ function selectSettingsPage(page){
 }
 async function refreshSettingsPaths(){
   const [data,download]=await Promise.all([getDataDir(),getDownloadDir()]);
-  document.getElementById('settings-data-path').textContent=data;
-  document.getElementById('settings-download-path').textContent=download;
+  document.getElementById('settings-data-path').textContent=isTauriEnv()?data:'이 브라우저에 저장됨';
+  document.getElementById('settings-download-path').textContent=isTauriEnv()?download:'브라우저 기본 다운로드 폴더';
 }
 async function closeSettingsModal(){
   if(!prefState.page||prefSubModal())return;
@@ -233,6 +233,8 @@ document.addEventListener('keydown',e=>{
   next.focus({preventScroll:true});
 },true);
     async function syncSettingsViewData() {
+      if(!prefState.page||prefState.page==='general')restoreKeyControl.refresh();
+      if(prefState.page==='files')await refreshSettingsPaths();
       const modeSel = document.getElementById('setting-update-mode');
       if (modeSel) modeSel.value = launcherSettings.updateMode || 'auto';
 
@@ -251,7 +253,6 @@ document.addEventListener('keydown',e=>{
       const autoCb = document.getElementById('setting-autostart');
       if (autoCb) autoCb.checked = !!launcherSettings.autostart;
 
-      if(prefState.page==='files')await refreshSettingsPaths();
       const status=document.getElementById('native-status-note');
       status.hidden=isTauriEnv();
       status.textContent='자동 실행과 트레이 최소화는 Windows 앱에서 사용할 수 있습니다.';

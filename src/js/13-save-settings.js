@@ -292,3 +292,50 @@ async function saveSettings() {
     }
 
     
+const restoreKeyControl=(()=>{
+ const mod=document.getElementById('restore-mod'), key=document.getElementById('restore-key');
+ const help=document.getElementById('restore-key-note'),normal=help.textContent;
+ const apply=document.getElementById('restore-apply');
+ let saved='',busy=false,retry=false;
+ for(let n=1;n<=11;n++)key.add(new Option('F'+n,'F'+n));
+ function display(message){
+   retry=!!message && !saved;
+   const parts=saved.split('+');
+   key.value=parts.pop();
+   mod.value=parts.join('+');
+   key.disabled=false;
+   mod.disabled=false; apply.disabled=!retry;
+   help.textContent=message||normal;
+ }
+ async function refresh(){
+   if(busy)return;
+   busy=apply.disabled=mod.disabled=key.disabled=true;
+   try{
+     const [value,warning]=await getTauri().core.invoke('restore_shortcut',{shortcut:null});
+     saved=value;
+     display(warning);
+   }catch{
+     help.textContent='Windows용 잘넷데스크 0.1.33 이상에서 지원합니다.';
+   }finally{busy=false}
+ }
+ async function update(){
+   if(busy)return;
+   const value=key.value?[mod.value,key.value].filter(Boolean).join('+'):'';
+   busy=apply.disabled=key.disabled=mod.disabled=true;
+   try{
+     [saved]=await getTauri().core.invoke('restore_shortcut',{shortcut:value});
+     display();
+     showToast(saved?saved+' 단축키를 설정했습니다.':'창 열기 단축키를 해제했습니다.','success');
+   }catch(error){
+     const message=String(error)+(value==='F7'?' Ctrl+F7 또는 Alt+F7을 시도해 보세요.':'');
+     display(message);
+     showToast(message,'error');
+   }finally{busy=false}
+ }
+ key.onchange=mod.onchange=()=>{
+   apply.disabled=key.value?[mod.value,key.value].filter(Boolean).join('+')===saved:!saved&&!retry;
+   help.textContent=apply.disabled?normal:'적용을 누르면 단축키가 변경됩니다.';
+ };
+ apply.onclick=update;
+ return {refresh};
+})();

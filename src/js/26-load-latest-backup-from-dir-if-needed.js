@@ -177,9 +177,7 @@ async function loadLatestBackupFromDirIfNeeded(targetDir, overwriteExisting = fa
             for (const oldKey of autoKeys.slice(3)) {
               delete existing[oldKey];
             }
-            try {
-              window.localStorage.setItem('zalnet_snapshots', JSON.stringify(existing));
-            } catch (__) {}
+            window.localStorage.setItem('zalnet_snapshots', JSON.stringify(existing));
           }
         }
 
@@ -203,20 +201,33 @@ async function loadLatestBackupFromDirIfNeeded(targetDir, overwriteExisting = fa
       await renderBackupList();
       await renderAppResetList();
       if (updated) {
-        showToast(`당일 자동 백업(zalnet_auto_${getTodayDateString()}.json)이 최신 데이터로 갱신되었습니다.`);
+        showToast('오늘 자동 백업을 갱신했습니다.','success');
       } else {
         showToast('기존 당일 백업 보호 조건이 작동했거나 변경할 데이터가 없습니다.');
       }
     }
 
     async function openBackupModal() {
+      const modal=document.getElementById('backup-modal');
+      modal.returnTo=document.activeElement;
+      for(const key of Object.keys(loadedSnapshotsCache))delete loadedSnapshotsCache[key];
+      document.getElementById('bk-reset').open=false;
+      document.getElementById('backup-list').textContent='백업을 확인하고 있습니다…';
+      setBackupKind('all');
       openModal('backup-modal');
+      document.getElementById('bk-close').focus();
+      modal.querySelector('.bk-body').scrollTop=0;
       const modalPathEl = document.getElementById('modal-data-path');
-      if (modalPathEl) modalPathEl.innerText = await getDataDir();
+      if (modalPathEl) modalPathEl.innerText = isTauriEnv()?await getDataDir():'이 브라우저에 저장됨';
       updateAutoBackupStatusUI();
-      await syncAndFlushBeforeBackup();
-      await renderBackupList();
-      await renderAppResetList();
+      try {
+        await syncAndFlushBeforeBackup();
+        await renderBackupList();
+        await renderAppResetList();
+      } catch(error) {
+        console.error(error);
+        showToast('백업 목록을 불러올 수 없습니다. 데이터 폴더를 확인하세요.','error');
+      }
     }
 
     async function buildBackupPayload() {
@@ -269,7 +280,7 @@ async function loadLatestBackupFromDirIfNeeded(targetDir, overwriteExisting = fa
       }
 
       await renderBackupList();
-      showToast(`백업 스냅샷 생성 완료: ${fileName}`);
+      showToast('전체 백업을 저장했습니다.','success');
     }
 
     async function exportBackupFile() {
